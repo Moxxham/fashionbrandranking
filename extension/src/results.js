@@ -1,12 +1,13 @@
 /* Menswear Index — scan results (extension page).
  *
  * Shows the listings the content script collected across several Vinted result pages
- * (storage key mi-agg), live while the scan runs. Four views:
- *   Listings  every listing, filtered and sorted
- *   Brands    one row per brand: score, listings here, price spread, steals
- *   Steals    listings priced well below their brand's median price in this scan
+ * (storage key mi-scan-<id>), live while the scan runs. Three views:
+ *   Listings  every listing, filtered and sorted, each with its brand score and deal score
+ *   Brands    one row per brand: score, listings here, price spread, best deal
  *   Saved     listings starred here, kept across scans
- * Hidden brands and saved listings are kept in storage (mi-muted, mi-saved).
+ * The deal score (market.js) weighs the brand score against the listing's total price compared with that
+ * brand's typical price on Vinted, from the extension's own price history.
+ * Hidden brands, saved listings and the price filter are kept in storage (mi-muted, mi-saved, mi-results-prefs).
  */
 const api = globalThis.browser ?? globalThis.chrome;
 const AGG_KEY = 'mi-agg';
@@ -16,10 +17,9 @@ const SAVED_KEY = 'mi-saved';
 const MUTED_KEY = 'mi-muted';
 const DEFAULT_SITE = 'https://menswear-index.pages.dev';
 
-// a steal: at least STEAL_BELOW % under the brand's median price, among STEAL_MIN_LISTINGS+ priced listings of it here
-const STEAL_MIN_LISTINGS = 4;
-const STEAL_BELOW = 35;
-const FILTER_OFF = 40; // the score slider's lowest stop means no minimum
+const PREFS_KEY = 'mi-results-prefs';
+const MARKET = globalThis.MIMarket;
+const FILTER_OFF = 40; // the score sliders' lowest stop means no minimum
 const PAGE = 120; // listings drawn at a time
 
 const BANDS = [
@@ -42,23 +42,22 @@ const TIER_SYMBOL = Object.fromEntries(TIERS.map(([id, , s]) => [id, s]));
 const MODES = [
   ['listings', 'Listings'],
   ['brands', 'Brands'],
-  ['steals', 'Steals'],
   ['saved', 'Saved'],
 ];
 const SORTS = {
   items: [
-    ['score', 'Score, high to low'],
-    ['below', 'Furthest below brand median'],
-    ['price-asc', 'Price, low to high'],
-    ['price-desc', 'Price, high to low'],
+    ['deal', 'Deal score, high to low'],
+    ['score', 'Brand score, high to low'],
+    ['price-asc', 'Total price, low to high'],
+    ['price-desc', 'Total price, high to low'],
     ['favourites', 'Most favourited'],
     ['order', 'Page order'],
   ],
   brands: [
-    ['score', 'Score, high to low'],
+    ['deal', 'Best deal score'],
+    ['score', 'Brand score, high to low'],
     ['count', 'Most listings'],
-    ['median', 'Median price, low to high'],
-    ['steals', 'Most steals'],
+    ['median', 'Median total, low to high'],
   ],
 };
 
@@ -102,10 +101,12 @@ let brands = new Map(); // index id -> brand
 let saved = {}; // listing id -> listing snapshot
 let muted = {}; // brand key -> display name
 let siteUrl = DEFAULT_SITE;
-const blank = () => ({ min: 0, priceMin: '', priceMax: '', q: '', rated: false, multi: false, tiers: new Set(), sizes: new Set(), conditions: new Set(), brand: null });
+let settings = {}; // mi-settings: the postage estimate
+let stats = null; // typical prices from the price history (market.js)
+const blank = () => ({ min: 0, minDeal: 0, priceMin: '', priceMax: '', q: '', rated: false, multi: false, tiers: new Set(), sizes: new Set(), conditions: new Set(), brand: null });
 let f = blank();
 let mode = 'listings';
-let sort = { items: 'score', brands: 'score' };
+let sort = { items: 'deal', brands: 'deal' };
 let limit = PAGE;
 
 function buildBrands(data) {
@@ -118,7 +119,7 @@ function buildBrands(data) {
 
 const keyOf = (it) => (it.brandId ? `id:${it.brandId}` : `raw:${fold(it.brandName) || '(no brand)'}`);
 
-/** Attaches brand, score and how far each listing sits below its brand's median price in this scan. */
+/** Attaches brand, brand score, total price (item + buyer protection + postage) and the deal score. */
 function enrich(list) {
   const byKey = new Map();
   for (const it of list) {
@@ -126,18 +127,15 @@ function enrich(list) {
     it.score = it.brand?.composite ?? null;
     it.key = keyOf(it);
     it.label = it.brand?.name || it.brandName || 'No brand';
+    it.cat = MARKET.categorise(it.title, it.brandName);
+    const withFee = MARKET.withFeeOf(it);
+    it.totalPrice = withFee > 0 ? Math.round((withFee + MARKET.postageFor(it.currency, settings)) * 100) / 100 : null;
+    it.market = it.brand ? MARKET.dealFor({ ...it, score: it.score, tier: it.brand.tier }, stats, settings) : null;
+    it.deal = it.market?.deal ?? null;
     if (!byKey.has(it.key)) byKey.set(it.key, []);
     byKey.get(it.key).push(it);
   }
-  for (const group of byKey.values()) {
-    const prices = group.map((i) => i.price).filter((p) => p > 0).sort((a, b) => a - b);
-    const med = prices.length >= STEAL_MIN_LISTINGS ? median(prices) : null;
-    for (const it of group) {
-      it.groupSize = group.length;
-      it.median = med;
-      it.below = med && it.price > 0 ? Math.round((1 - it.price / med) * 100) : null;
-    }
-  }
+  for (const group of byKey.values()) for (const it of group) it.groupSize = group.length;
   return list;
 }
 
@@ -148,12 +146,14 @@ function enrich(list) {
 function passes(it, { ignoreBrand = false } = {}) {
   if (muted[it.key]) return false;
   if (f.min > 0 && !(it.score >= f.min)) return false;
+  if (f.minDeal > 0 && !(it.deal >= f.minDeal)) return false;
   if (f.rated && !it.brand) return false;
   if (f.multi && it.groupSize < 3) return false;
   const lo = parseFloat(f.priceMin);
   const hi = parseFloat(f.priceMax);
-  if (Number.isFinite(lo) && !(it.price >= lo)) return false;
-  if (Number.isFinite(hi) && !(it.price <= hi)) return false;
+  // the price filter is on the total you pay: item + buyer protection + postage
+  if (Number.isFinite(lo) && !(it.totalPrice >= lo)) return false;
+  if (Number.isFinite(hi) && !(it.totalPrice <= hi)) return false;
   if (f.tiers.size && !(it.brand && f.tiers.has(it.brand.tier))) return false;
   if (f.sizes.size && !f.sizes.has(it.size)) return false;
   if (f.conditions.size && !f.conditions.has(it.condition)) return false;
@@ -165,15 +165,15 @@ function passes(it, { ignoreBrand = false } = {}) {
   return true;
 }
 
-const isSteal = (it) => it.below != null && it.below >= STEAL_BELOW;
 const nullsLast = (a, b, fn) => (a == null) - (b == null) || (a == null ? 0 : fn(a, b));
 
 function sortItems(list, by) {
   const cmp = {
-    score: (a, b) => nullsLast(a.score, b.score, (x, y) => y - x) || (a.price || 1e9) - (b.price || 1e9),
-    below: (a, b) => nullsLast(a.below, b.below, (x, y) => y - x) || nullsLast(a.score, b.score, (x, y) => y - x),
-    'price-asc': (a, b) => (a.price || 1e9) - (b.price || 1e9),
-    'price-desc': (a, b) => (b.price || 0) - (a.price || 0),
+    // listings without enough price history rank by brand score, after those with a deal score
+    deal: (a, b) => nullsLast(a.deal, b.deal, (x, y) => y - x) || nullsLast(a.score, b.score, (x, y) => y - x) || (a.totalPrice || 1e9) - (b.totalPrice || 1e9),
+    score: (a, b) => nullsLast(a.score, b.score, (x, y) => y - x) || nullsLast(a.deal, b.deal, (x, y) => y - x),
+    'price-asc': (a, b) => (a.totalPrice || 1e9) - (b.totalPrice || 1e9),
+    'price-desc': (a, b) => (b.totalPrice || 0) - (a.totalPrice || 0),
     favourites: (a, b) => nullsLast(a.favourites, b.favourites, (x, y) => y - x),
     order: (a, b) => (a.savedAt && b.savedAt ? b.savedAt - a.savedAt : a.order - b.order),
   }[by];
@@ -184,12 +184,12 @@ function brandRows(list) {
   const rows = new Map();
   for (const it of list) {
     let r = rows.get(it.key);
-    if (!r) rows.set(it.key, (r = { key: it.key, label: it.label, brand: it.brand, items: [], steals: 0 }));
+    if (!r) rows.set(it.key, (r = { key: it.key, label: it.label, brand: it.brand, items: [], bestDeal: null }));
     r.items.push(it);
-    if (isSteal(it)) r.steals++;
+    if (it.deal != null && (r.bestDeal == null || it.deal > r.bestDeal)) r.bestDeal = it.deal;
   }
   for (const r of rows.values()) {
-    const prices = r.items.map((i) => i.price).filter((p) => p > 0).sort((a, b) => a - b);
+    const prices = r.items.map((i) => i.totalPrice).filter((p) => p > 0).sort((a, b) => a - b);
     r.count = r.items.length;
     r.min = prices[0] ?? null;
     r.median = prices.length ? median(prices) : null;
@@ -199,7 +199,7 @@ function brandRows(list) {
     score: (a, b) => nullsLast(a.score, b.score, (x, y) => y - x) || b.count - a.count,
     count: (a, b) => b.count - a.count || nullsLast(a.score, b.score, (x, y) => y - x),
     median: (a, b) => nullsLast(a.median, b.median, (x, y) => x - y),
-    steals: (a, b) => b.steals - a.steals || nullsLast(a.score, b.score, (x, y) => y - x),
+    deal: (a, b) => nullsLast(a.bestDeal, b.bestDeal, (x, y) => y - x) || nullsLast(a.score, b.score, (x, y) => y - x),
   }[sort.brands];
   return [...rows.values()].sort(cmp);
 }
@@ -259,10 +259,9 @@ function renderRun() {
 
 function renderModes() {
   const savedCount = Object.keys(saved).length;
-  const steals = items.filter((i) => passes(i) && isSteal(i)).length;
   $('modes').replaceChildren(
     ...MODES.map(([id, label]) => {
-      const n = id === 'saved' ? savedCount : id === 'steals' ? steals : null;
+      const n = id === 'saved' ? savedCount : null;
       return h(
         'button',
         {
@@ -271,8 +270,6 @@ function renderModes() {
           onclick: () => {
             mode = id;
             limit = PAGE;
-            if (id === 'steals' && sort.items === 'score') sort.items = 'below';
-            if (id !== 'steals' && sort.items === 'below' && id !== 'saved') sort.items = 'score';
             render();
           },
         },
@@ -312,6 +309,11 @@ function counts(key) {
 
 function renderFilters() {
   $('min-value').textContent = f.min > 0 ? `${f.min}+` : 'Off';
+  $('min-deal-value').textContent = f.minDeal > 0 ? `${f.minDeal}+` : 'Off';
+  const seen = stats?.count ?? 0;
+  $('history').textContent = seen
+    ? `Typical prices come from ${plural(seen, 'Vinted listing')} the extension has seen in the last ${stats.windowDays} days. They get better the more you browse and scan.`
+    : 'No price history yet. Every Vinted listing you browse or scan is added to it.';
   const tierCounts = new Map();
   for (const it of items) if (it.brand) tierCounts.set(it.brand.tier, (tierCounts.get(it.brand.tier) || 0) + 1);
   chipGroup(
@@ -364,8 +366,8 @@ function renderSort() {
 async function toggleSave(it) {
   if (saved[it.id]) delete saved[it.id];
   else {
-    const { brand, score, key, label, groupSize, median: m, below, ...plain } = it;
-    saved[it.id] = { ...plain, savedAt: Date.now(), savedMedian: m, savedBelow: below };
+    const { brand, score, key, label, groupSize, market, deal, cat, totalPrice, ...plain } = it;
+    saved[it.id] = { ...plain, savedAt: Date.now(), savedDeal: deal };
   }
   await api.storage.local.set({ [SAVED_KEY]: saved });
 }
@@ -378,9 +380,19 @@ async function muteBrand(it) {
 function card(it) {
   const b = it.brand;
   const meta = [it.size, it.condition, it.favourites ? `♥ ${it.favourites}` : null].filter(Boolean).join(' · ');
-  const steal = isSteal(it)
-    ? h('div', { class: 'steal', title: it.groupSize ? `Median price of the ${it.groupSize} ${it.label} listings in this scan` : 'Median price in the scan it was saved from' }, `${it.below}% below ${it.label}'s median (${money(it.median, it.currency)})`)
-    : null;
+  const m = it.market;
+  const catName = (MARKET.CATEGORY_LABEL[it.cat] ?? it.cat).toLowerCase();
+  let vs = null;
+  if (m) {
+    const pct = Math.round(Math.abs(1 - m.total / m.typical) * 100);
+    const basis = m.basis === 'tier' ? `${TIERS.find((t) => t[0] === b.tier)[1]} ${catName}, ${m.nTier} listings` : `${it.label} ${catName}, ${m.n} listing${m.n === 1 ? '' : 's'}`;
+    vs = h(
+      'div',
+      { class: `vs ${m.total < m.typical ? 'good' : 'bad'}`, title: `Typical total for ${basis} on Vinted. Totals include buyer protection and postage.` },
+      `${pct ? `${pct}% ${m.total < m.typical ? 'below' : 'above'}` : 'At'} typical ${money(m.typical, it.currency)}`,
+    );
+  } else if (b) vs = h('div', { class: 'vs none' }, `Not enough ${catName} price history yet`);
+  const dealTitle = m ? `Deal score: brand score ${it.score.toFixed(1)} ${m.priceAdj >= 0 ? '+' : '−'} ${Math.abs(m.priceAdj).toFixed(1)} for price${m.condAdj ? ` ${m.condAdj > 0 ? '+' : '−'} ${Math.abs(m.condAdj)} for condition` : ''}` : 'No deal score: not enough price history for this brand and category yet';
   const isSaved = !!saved[it.id];
   return h(
     'div',
@@ -392,11 +404,17 @@ function card(it) {
       h(
         'div',
         { class: 'body' },
-        h('div', { class: 'top' }, scoreTile(it.score, b ? `Index score · rank #${b.rank.toLocaleString('en-GB')}` : ''), b ? h('span', { class: 'tier' }, TIER_SYMBOL[b.tier]) : null, h('span', { class: 'price' }, money(it.price, it.currency))),
-        h('div', { class: 'bname' }, it.label),
+        h(
+          'div',
+          { class: 'top' },
+          h('span', { class: 'tile' }, h('small', {}, 'Brand'), scoreTile(it.score, b ? `Brand score · rank #${b.rank.toLocaleString('en-GB')}` : '')),
+          b ? h('span', { class: 'tile' }, h('small', {}, 'Deal'), it.deal != null ? scoreTile(it.deal, dealTitle) : h('span', { class: 'score none', title: dealTitle }, '—')) : null,
+          h('span', { class: 'price', title: it.totalPrice ? `${money(it.price, it.currency)} + buyer protection + postage` : '' }, money(it.totalPrice ?? it.price, it.currency), h('small', {}, it.totalPrice ? `${money(it.price, it.currency)} listed` : '')),
+        ),
+        h('div', { class: 'bname' }, it.label, b ? h('span', { class: 'tier' }, ` ${TIER_SYMBOL[b.tier]}`) : null),
         h('div', { class: 'title', title: it.title }, it.title || ' '),
         h('div', { class: 'meta' }, meta || ' '),
-        steal,
+        vs,
       ),
     ),
     h(
@@ -449,7 +467,7 @@ function renderBrands(rows) {
     h(
       'table',
       {},
-      h('thead', {}, h('tr', {}, h('th', {}, 'Score'), h('th', {}, 'Brand'), h('th', { class: 'hide-sm' }, 'Tier'), h('th', { class: 'num' }, 'Listings'), h('th', { class: 'num' }, 'From'), h('th', { class: 'num' }, 'Median'), h('th', { class: 'num' }, 'Steals'))),
+      h('thead', {}, h('tr', {}, h('th', {}, 'Score'), h('th', {}, 'Brand'), h('th', { class: 'hide-sm' }, 'Tier'), h('th', { class: 'num' }, 'Listings'), h('th', { class: 'num' }, 'From'), h('th', { class: 'num' }, 'Median'), h('th', { class: 'num' }, 'Best deal'))),
       h(
         'tbody',
         {},
@@ -468,7 +486,7 @@ function renderBrands(rows) {
             h('td', { class: 'num' }, r.count),
             h('td', { class: 'num' }, money(r.min, c)),
             h('td', { class: 'num' }, money(r.median, c)),
-            h('td', { class: 'num' }, r.steals || ''),
+            h('td', { class: 'num' }, r.bestDeal != null ? scoreTile(r.bestDeal, 'Best deal score among its listings here') : ''),
           ),
         ),
       ),
@@ -487,11 +505,10 @@ function pickBrand(r) {
 /** The listings the current view shows, in order (also what Export CSV writes). */
 function currentList() {
   if (mode === 'saved') {
-    // keep how each compared with its brand in the scan it was saved from
-    const list = enrich(Object.values(saved).map((s) => ({ ...s }))).map((i) => Object.assign(i, { below: i.savedBelow ?? null, median: i.savedMedian ?? null, groupSize: null }));
-    return sortItems(list, sort.items);
+    // deal scores are worked out again from the current price history, so they show whether each is still a good price
+    return sortItems(enrich(Object.values(saved).map((s) => ({ ...s }))), sort.items);
   }
-  const list = items.filter((i) => passes(i) && (mode !== 'steals' || isSteal(i)));
+  const list = items.filter((i) => passes(i));
   return sortItems(list, sort.items);
 }
 
@@ -523,10 +540,9 @@ function render() {
       : '',
   );
   const explain = {
-    listings: '',
+    listings: 'Deal score = brand score adjusted for price: the total you’d pay (item + buyer protection + postage) against that brand’s typical total for the same kind of item on Vinted. At the typical price it equals the brand score; half price adds about 12. Condition adds or takes a little. Check the photos: a low price can also mean a fault.',
     brands: 'Each brand in the scan, with its listings that match the filters. Click a brand to see its listings.',
-    steals: `Listings priced at least ${STEAL_BELOW}% below the median price of the same brand in this scan (only brands with ${STEAL_MIN_LISTINGS}+ priced listings here). Resale listings have no RRP, so this compares like with like: the same brand, in the same search. Check the condition and the photos; a low price can also mean a different item type.`,
-    saved: 'Listings you saved, kept across scans until you remove them. Filters don’t apply here.',
+    saved: 'Listings you saved, kept across scans until you remove them. Deal scores are worked out again from the latest price history. Filters don’t apply here.',
   }[mode];
   $('explain').textContent = explain;
   $('explain').hidden = !explain;
@@ -554,11 +570,14 @@ function exportCsv() {
     ['tier', (i) => i.brand?.tier ?? ''],
     ['rank', (i) => i.brand?.rank ?? ''],
     ['title', (i) => i.title],
+    ['deal_score', (i) => i.deal ?? ''],
     ['price', (i) => (i.price > 0 ? i.price : '')],
+    ['total_price', (i) => i.totalPrice ?? ''],
+    ['typical_total', (i) => i.market?.typical ?? ''],
     ['currency', (i) => i.currency],
+    ['category', (i) => i.cat],
     ['size', (i) => i.size],
     ['condition', (i) => i.condition],
-    ['pct_below_brand_median', (i) => i.below ?? ''],
     ['favourites', (i) => i.favourites ?? ''],
     ['url', (i) => i.url],
   ];
@@ -595,15 +614,29 @@ function bindFilters() {
     limit = PAGE;
     render();
   });
-  const text = (id, key) =>
+  $('min-deal').addEventListener('input', (e) => {
+    const v = Number(e.target.value);
+    f.minDeal = v > FILTER_OFF ? v : 0;
+    limit = PAGE;
+    render();
+  });
+  const text = (id, key, remember) =>
     $(id).addEventListener('input', (e) => {
       f[key] = e.target.value;
       limit = PAGE;
       renderSoon();
+      if (remember) savePrefs();
     });
-  text('price-min', 'priceMin');
-  text('price-max', 'priceMax');
+  text('price-min', 'priceMin', true);
+  text('price-max', 'priceMax', true);
   text('q', 'q');
+  $('postage').addEventListener('change', async (e) => {
+    const v = parseFloat(e.target.value);
+    const currency = cur() || 'GBP';
+    const postage = { ...(typeof settings.postage === 'object' ? settings.postage : {}), [currency]: Number.isFinite(v) && v >= 0 ? v : MARKET.DEFAULT_POSTAGE[currency] ?? 0 };
+    const cur0 = (await api.storage.local.get(SETTINGS_KEY))[SETTINGS_KEY] || {};
+    await api.storage.local.set({ [SETTINGS_KEY]: { ...cur0, postage } });
+  });
   for (const [id, key] of [
     ['rated', 'rated'],
     ['multi', 'multi'],
@@ -616,7 +649,9 @@ function bindFilters() {
   $('reset').addEventListener('click', () => {
     f = blank();
     $('min').value = String(FILTER_OFF);
+    $('min-deal').value = String(FILTER_OFF);
     for (const id of ['price-min', 'price-max', 'q']) $(id).value = '';
+    savePrefs();
     $('rated').checked = $('multi').checked = false;
     limit = PAGE;
     render();
@@ -672,8 +707,25 @@ function setTitle() {
   document.title = agg ? `“${agg.query}” · Menswear Index` : 'Menswear Index · Scan results';
 }
 
+function savePrefs() {
+  api.storage.local.set({ [PREFS_KEY]: { priceMin: f.priceMin, priceMax: f.priceMax } });
+}
+
+function showPostage() {
+  const currency = cur() || 'GBP';
+  $('postage').value = String(MARKET.postageFor(currency, settings));
+  $('postage-currency').textContent = currency;
+}
+
 async function init() {
-  const got = await api.storage.local.get([AGG_KEY, SCANS_KEY, DATA_KEY, SETTINGS_KEY, SAVED_KEY, MUTED_KEY]);
+  const got = await api.storage.local.get([AGG_KEY, SCANS_KEY, DATA_KEY, SETTINGS_KEY, SAVED_KEY, MUTED_KEY, PREFS_KEY, MARKET.STATS_KEY]);
+  settings = got[SETTINGS_KEY] || {};
+  stats = got[MARKET.STATS_KEY] ?? null;
+  const prefs = got[PREFS_KEY] || {};
+  f.priceMin = prefs.priceMin ?? '';
+  f.priceMax = prefs.priceMax ?? '';
+  $('price-min').value = f.priceMin;
+  $('price-max').value = f.priceMax;
   scans = got[SCANS_KEY] || [];
   const fromUrl = new URLSearchParams(location.search).get('scan');
   scanId = fromUrl ? Number(fromUrl) : (scans[0]?.id ?? got[AGG_KEY]?.id ?? null);
@@ -686,6 +738,7 @@ async function init() {
   muted = got[MUTED_KEY] || {};
   takeAgg(scan);
   bindFilters();
+  showPostage();
   render();
   renderScanMenu();
   setTitle();
@@ -694,10 +747,15 @@ async function init() {
   api.storage.onChanged.addListener((changes, area) => {
     if (area !== 'local') return;
     const mine = scanId != null && changes[scanKey(scanId)];
-    if (changes[DATA_KEY]) {
-      buildBrands(changes[DATA_KEY].newValue);
-      takeAgg(agg);
+    // new typical prices, a changed postage estimate or new brand data: work the deal scores out again
+    const restat = changes[MARKET.STATS_KEY] || changes[SETTINGS_KEY];
+    if (changes[MARKET.STATS_KEY]) stats = changes[MARKET.STATS_KEY].newValue ?? null;
+    if (changes[SETTINGS_KEY]) {
+      settings = changes[SETTINGS_KEY].newValue || {};
+      showPostage();
     }
+    if (changes[DATA_KEY]) buildBrands(changes[DATA_KEY].newValue);
+    if ((changes[DATA_KEY] || restat) && !mine) takeAgg(agg);
     if (mine) {
       takeAgg(mine.newValue);
       setTitle();
@@ -708,7 +766,7 @@ async function init() {
     }
     if (changes[SAVED_KEY]) saved = changes[SAVED_KEY].newValue || {};
     if (changes[MUTED_KEY]) muted = changes[MUTED_KEY].newValue || {};
-    if (changes[DATA_KEY] || mine || changes[SAVED_KEY] || changes[MUTED_KEY]) renderSoon();
+    if (changes[DATA_KEY] || mine || restat || changes[SAVED_KEY] || changes[MUTED_KEY]) renderSoon();
   });
   // keep "x min ago" and the interrupted check current
   setInterval(renderRun, 30000);

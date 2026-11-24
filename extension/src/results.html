@@ -63,7 +63,7 @@
       .ph { aspect-ratio: 3 / 4; background: var(--line2); overflow: hidden; }
       .ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
       .body { padding: 8px 9px 4px; }
-      .top { display: flex; align-items: center; gap: 6px; }
+      .top { display: flex; align-items: flex-end; gap: 6px; }
       .score { display: inline-flex; justify-content: center; min-width: 38px; padding: 2px 4px; font-weight: 600; font-size: 12px; font-variant-numeric: tabular-nums; }
       .score.none { background: var(--line2); color: var(--muted); }
       .tier { color: var(--muted); font-size: 11.5px; }
@@ -71,7 +71,14 @@
       .bname { margin-top: 5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       .title { color: var(--ink2); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       .meta { color: var(--muted); font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-      .steal { margin-top: 4px; font-size: 11.5px; font-weight: 600; color: var(--blue); }
+      .tile { display: inline-flex; flex-direction: column; align-items: center; gap: 1px; }
+      .tile small, .price small { font-size: 9.5px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+      .price { display: inline-flex; flex-direction: column; align-items: flex-end; }
+      .price small { letter-spacing: 0; text-transform: none; font-variant-numeric: tabular-nums; }
+      .vs { margin-top: 4px; font-size: 11.5px; font-weight: 600; }
+      .vs.good { color: var(--blue); }
+      .vs.bad { color: var(--red); }
+      .vs.none { color: var(--muted); font-weight: 400; }
       .actions { display: flex; gap: 4px; padding: 4px 9px 8px; margin-top: auto; }
       .actions button { all: unset; cursor: pointer; font-size: 11.5px; color: var(--muted); padding: 2px 4px; }
       .actions button:hover, .actions button:focus-visible { color: var(--ink); background: var(--line2); }
@@ -113,15 +120,21 @@
     <div class="layout">
       <aside id="filters">
         <h2>Filters</h2>
-        <div class="head"><span>Minimum score</span><b id="min-value">Off</b></div>
-        <input type="range" id="min" min="40" max="85" step="1" value="40" aria-label="Minimum score" />
-        <div class="hint">Listings from brands not in the index have no score, so any minimum hides them.</div>
+        <div class="head"><span>Minimum deal score</span><b id="min-deal-value">Off</b></div>
+        <input type="range" id="min-deal" min="40" max="90" step="1" value="40" aria-label="Minimum deal score" />
+        <div class="head"><span>Minimum brand score</span><b id="min-value">Off</b></div>
+        <input type="range" id="min" min="40" max="85" step="1" value="40" aria-label="Minimum brand score" />
+        <div class="hint">A minimum hides listings without that score: brands not in the index, and listings without enough price history for a deal score.</div>
 
-        <h2>Price</h2>
+        <h2>Total price</h2>
         <div class="pair">
-          <input type="number" id="price-min" min="0" step="1" placeholder="Min" aria-label="Minimum price" />
-          <input type="number" id="price-max" min="0" step="1" placeholder="Max" aria-label="Maximum price" />
+          <input type="number" id="price-min" min="0" step="1" placeholder="Min" aria-label="Minimum total price" />
+          <input type="number" id="price-max" min="0" step="1" placeholder="Max" aria-label="Maximum total price" />
         </div>
+        <div class="hint">What you’d pay: item, buyer protection and postage. Remembered for every scan.</div>
+        <div class="head" style="margin-top: 8px"><label for="postage">Postage estimate (<span id="postage-currency">GBP</span>)</label></div>
+        <input type="number" id="postage" min="0" step="0.01" aria-label="Postage estimate" />
+        <div class="hint" id="history"></div>
 
         <h2>Search</h2>
         <input type="text" id="q" placeholder="Title or brand" spellcheck="false" />
@@ -158,6 +171,7 @@
         <div id="view"></div>
       </main>
     </div>
+    <script src="market.js"></script>
     <script src="results.js"></script>
   </body>
 </html>

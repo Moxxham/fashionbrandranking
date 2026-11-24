@@ -5,6 +5,8 @@
  * published in the public GitHub repo (or another data address set in the
  * popup), a static file, so there is no API to run or pay for.
  */
+// market.js is loaded first by the manifest in Firefox; Chrome's service worker imports it here
+if (typeof importScripts === 'function' && !globalThis.MIMarket) importScripts('market.js');
 const api = globalThis.browser ?? globalThis.chrome;
 const DATA_KEY = 'mi-data';
 const STATUS_KEY = 'mi-status';
@@ -109,12 +111,47 @@ async function migrateScans() {
   await indexScan(summary);
 }
 
+/* ---------- market prices (the deal score's price history) ---------- */
+// Listings arrive from the content script (pages browsed and scans); they're saved to IndexedDB and the typical
+// prices are rebuilt a few seconds later and published to storage, where the pages read them.
+const { saveObservations, allObservations, pruneObservations, buildStats, observation, STATS_KEY } = globalThis.MIMarket;
+let statsTimer = 0;
+let marketQueue = Promise.resolve();
+
+async function rebuildStats() {
+  const data = (await api.storage.local.get(DATA_KEY))[DATA_KEY];
+  const tiers = new Map((data?.brands ?? []).map((row) => [row[0], row[5]]));
+  const stats = buildStats(await allObservations(), (id) => tiers.get(id) ?? null);
+  await api.storage.local.set({ [STATS_KEY]: stats });
+  return stats;
+}
+const rebuildSoon = (ms = 4000) => {
+  clearTimeout(statsTimer);
+  statsTimer = setTimeout(() => rebuildStats().catch((e) => console.warn('market stats', e)), ms);
+};
+
+function addListings(rows) {
+  marketQueue = marketQueue.then(() => saveObservations(rows.filter(Boolean))).catch((e) => console.warn('market save', e));
+  return marketQueue.then(() => rebuildSoon());
+}
+
+/** Seed the price history from scans saved before it existed. */
+async function seedMarketFromScans() {
+  const all = await api.storage.local.get(null);
+  const rows = [];
+  for (const [k, scan] of Object.entries(all)) if (k.startsWith('mi-scan-') && Array.isArray(scan?.items)) for (const it of scan.items) rows.push(observation(it, scan.updatedAt || Date.now()));
+  await addListings(rows);
+  await pruneObservations();
+  await rebuildStats();
+}
+
 async function ensureAlarm() {
   if (!(await api.alarms.get(ALARM))) api.alarms.create(ALARM, { periodInMinutes: 24 * 60, delayInMinutes: 1 });
 }
 
 api.runtime.onInstalled.addListener(async () => {
   await migrateScans();
+  seedMarketFromScans().catch((e) => console.warn('market seed', e));
   await seedFromBundle();
   await ensureAlarm();
   sync();
@@ -124,7 +161,10 @@ api.runtime.onStartup?.addListener(async () => {
   await ensureAlarm();
 });
 api.alarms.onAlarm.addListener((a) => {
-  if (a.name === ALARM) sync();
+  if (a.name === ALARM) {
+    sync();
+    pruneObservations().then(rebuildStats).catch(() => {});
+  }
 });
 api.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
   if (msg?.type === 'mi-sync') {
@@ -133,6 +173,14 @@ api.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
   }
   if (msg?.type === 'mi-scan-index' && msg.meta?.id) {
     indexScan(msg.meta).then(() => sendResponse(true));
+    return true;
+  }
+  if (msg?.type === 'mi-market-add' && Array.isArray(msg.items)) {
+    addListings(msg.items.map((it) => observation(it))).then(() => sendResponse(true));
+    return true;
+  }
+  if (msg?.type === 'mi-market-rebuild') {
+    rebuildStats().then(() => sendResponse(true), () => sendResponse(false));
     return true;
   }
   if (msg?.type === 'mi-scan-delete' && msg.id != null) {

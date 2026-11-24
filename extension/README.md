@@ -30,14 +30,34 @@ Either way it stops at the page count, at the last page (a page with nothing new
 **Each results tab shows one scan and stays on it.** Its address names the scan (`results.html?scan=<id>`), so starting another scan opens a new tab and leaves the earlier ones as they were, and reloading a tab brings back the same scan. The **Scans** menu in the header switches the tab to any past scan, and **Delete** removes one (saved listings are kept). A results tab opened without a scan shows the latest one and pins itself to it.
 
 **The results tab** (`src/results.html`) updates live while the scan runs. Its views:
-- **Listings:** every listing as a card with photo, index score, tier, price, size, condition and favourites. Sort by score, price, how far below the brand's median it is, favourites, or page order.
-- **Brands:** one row per brand: score, rank, tier, listings, cheapest, median price and steals. Click a row to see that brand's listings.
-- **Steals:** listings at least 35% below the median price of the same brand in this scan, counting only brands with 4+ priced listings. Resale listings have no RRP, so this compares like with like: the same brand, in the same search. A low price can also mean a different kind of item, so check the photos. The thresholds are `STEAL_BELOW` and `STEAL_MIN_LISTINGS` in `src/results.js`.
-- **Saved:** listings you've starred. They're kept across scans (`mi-saved`).
+- **Listings:** every listing as a card with photo, **brand score and deal score side by side**, tier, total price (with the listed price underneath), size, condition, favourites, and how its total compares with the typical price. Sorted by deal score by default; also by brand score, total price, favourites or page order.
+- **Brands:** one row per brand: score, rank, tier, listings, cheapest and median total, and its best deal score. Click a row to see that brand's listings.
+- **Saved:** listings you've starred. They're kept across scans (`mi-saved`), and their deal scores are worked out again from the latest price history.
 
-Filters (in every view except Saved): minimum score (any minimum hides brands not in the index), price range, title or brand search, only brands in the index, only brands with 3+ listings here, tier, size and condition. **Hide brand** on a card hides that brand everywhere in the results until you show it again (`mi-muted`). **Export CSV** writes the current view.
+Filters (in every view except Saved): minimum deal score, minimum brand score (a minimum hides listings without that score), total price range, title or brand search, only brands in the index, only brands with 3+ listings here, tier, size and condition. The price range applies to the total you pay and is remembered for every scan (`mi-results-prefs`); the postage estimate it uses can be changed there too. **Hide brand** on a card hides that brand everywhere in the results until you show it again (`mi-muted`). **Export CSV** writes the current view, with deal score, total and typical price.
 
 **Tested (November 2026)** against a mock Vinted served at `https://www.vinted.co.uk` in Edge, covering the API path, clicking with full page loads, clicking with client-side navigation, asking for more pages than exist, and Stop. The API parameters and page-button selectors follow Vinted's known markup, but they haven't been checked on the live site yet.
+
+## Deal score on Vinted
+
+Vinted listings have no RRP, so the deal score there comes from the extension’s own price history instead. It sits next to the brand score: on the badge (`76.0 → 91.5`), on every card in the results tab, and in the popup’s ranking of brands on a page.
+
+**The price history.** Every Vinted listing the extension sees, whether you browse a page or scan several, is saved in the extension’s IndexedDB (`mi-market`, in `src/market.js`): brand, category, condition, listed price and the price including buyer protection. The category comes from the title, with the brand name taken out first (knitwear, outerwear, shirts, T-shirts, polos, sweatshirts, jeans, trousers, shorts, tailoring, footwear, bags, accessories, other). A listing seen again keeps its latest price. Prices from the last 180 days count, and anything older than a year is deleted. The background rebuilds the typical prices a few seconds after new listings arrive and publishes them to `storage.local` (`mi-market-stats`). Scans saved before this existed were added to the history when the extension updated.
+
+**Total price.** Everything is compared on what you’d actually pay: the item, plus buyer protection (Vinted’s own figure where the listing shows it, otherwise 0.70 + 5% of the price), plus a postage estimate (£2.99 by default; change it in the results tab). The listing grid doesn’t show postage, so it’s an estimate.
+
+**Typical price.** The median total for that brand in that category. While a brand has few listings in a category, its median is blended with the median for its tier in that category (Premium knitwear, for example), weighted 6 listings’ worth, in log space. So deal scores appear from the start and sharpen as the history grows. With fewer than 3 listings of the brand and 8 of the tier in that category, there’s no deal score yet.
+
+```
+price adjustment = 17 × ln(typical ÷ total), at most ±15
+                   × min(1, (brand listings + tier listings ÷ 4) ÷ 12), at least 0.3
+condition        = new with tags +3, new without tags +2, very good 0, good −2, satisfactory −5
+deal score       = brand score + price adjustment + condition, held within 0–100
+```
+
+At exactly the typical price, in very good condition, the deal score equals the brand score. Half the typical price adds about 12 and double takes about 12 away. For example, a Drake’s knit (brand score 78) with a typical total of £57: £31 total scores 88, £51 scores 80. The ratio is used rather than a percentage, so cheap and expensive items move the same way. The confidence factor stops a brand with three listings swinging as hard as one with thirty.
+
+Limits: these are asking prices, not sold prices (Vinted doesn’t show those), so typical prices run a little high; a very low price can mean a fault or a different item, so check the photos.
 
 ## Build and install
 
@@ -56,8 +76,9 @@ npm run extension:build    # writes extension/dist/chrome and extension/dist/fir
 | Data | `public/extension.json` | Compact lookup (about 370 KB, 90 KB gzipped) written by the generator: id, name, aliases, score, rank, tier, buy-at threshold, eight dimension scores, discipline, provisional flag |
 | Sync | `src/background.js` | Seeds from the copy bundled at build time (and again after an update whenever the bundled copy is newer than what is stored), then refreshes daily from the `public/extension.json` published in the public GitHub repo (`raw.githubusercontent.com`), so every push updates installed extensions within a day; the address is `DATA_URL` in `src/background.js` and `src/popup.js`, and can be changed in the popup; an older published file never replaces newer data (a static file on Cloudflare Pages, so nothing to run or pay for). "Sync now" is in the popup |
 | Overlay | `src/content.js` | Matches brand names, injects badges in shadow DOM so site CSS can't affect them, and watches for infinite-scroll cards with a MutationObserver |
+| Market | `src/market.js` | Price history in IndexedDB, categories from titles, buyer-protection and postage totals, typical prices and the Vinted deal score (shared by the background, content script and results page) |
 | Settings | `src/popup.html` | Brands on this page, filter, sort, spotlight, scan several pages, data status, Sync now, per-site switches, provisional brands on/off, the site address for badge links, and the data file address |
-| Results | `src/results.html` | The listings from a multi-page scan: Listings, Brands, Steals and Saved views, filters, CSV export |
+| Results | `src/results.html` | The listings from a multi-page scan: Listings, Brands and Saved views, deal scores, filters, scan history, CSV export |
 
 **Matching.** Names are folded (case, accents, apostrophes, full stops, "&"/"and") and checked against catalogue names plus aliases from `scripts/aliases.mjs`. A card's brand is read, in order of reliability, from:
 1. Brand-label elements (`itemprop="brand"`, brand/designer test ids and classes, and per-site selectors)
@@ -92,7 +113,7 @@ A brand with a high Value score has a lower threshold, so its full price already
 - the page labels it in words: "RRP", "Was", "Reference price" (Yoox), "Original price", "Retail price", "List price", "Regular price", "Compare at", "UVP" or "statt". The label must be in the same element, just before it, or in a small block holding no other price. Label words and a trailing "(-84%)" are ignored when reading a price, so "NOW £ 46" reads as £46; or
 - the site is a full-price retailer verified on its real markup (currently SSENSE only), and the card shows exactly one price. That price is the RRP, so the listing is 0% off. Two different unstruck prices could be a sale it failed to read, so they count as unknown.
 
-Resale listings (Vinted, Grailed, most of eBay) have no RRP. Estimating one would mean inventing what each brand's item costs new, so they get no deal score.
+Resale listings have no RRP. On Grailed and most of eBay they get no deal score, because estimating an RRP would mean inventing what each item costs new. On Vinted the deal score comes from the price history instead (see "Deal score on Vinted").
 
 **Provisional brands** (placeholder scores) are hidden by default; switch them on in the popup.
 

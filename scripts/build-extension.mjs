@@ -92,11 +92,11 @@ function manifest(target) {
     icons,
     action: { default_title: 'Menswear Index', default_popup: 'popup.html', default_icon: icons },
     permissions: ['storage', 'unlimitedStorage', 'alarms'],
-    content_scripts: [{ matches: MATCHES, js: ['content.js'], run_at: 'document_idle' }],
+    content_scripts: [{ matches: MATCHES, js: ['market.js', 'content.js'], run_at: 'document_idle' }],
   };
   if (target === 'chrome') m.background = { service_worker: 'background.js' };
   else {
-    m.background = { scripts: ['background.js'] };
+    m.background = { scripts: ['market.js', 'background.js'] };
     m.browser_specific_settings = { gecko: { id: 'menswear-index@extension', strict_min_version: '121.0' } };
   }
   return m;

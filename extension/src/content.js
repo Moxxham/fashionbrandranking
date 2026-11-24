@@ -62,8 +62,7 @@
     discount == null
       ? null
       : Math.round(Math.max(0, Math.min(100, brand.composite + Math.min(DEAL_MAX_GAIN, dealGain(brand, discount)))) * 10) / 10;
-  // the score a listing is judged by: its deal score where there is one, else the brand's index score
-  const mainScore = (brand, discount) => dealScore(brand, discount) ?? brand.composite;
+  // (on Vinted, which shows no RRPs, the deal score comes from the price history instead: see market.js)
 
   /* ------------------------------------------------------------------ */
   /* Sites                                                               */
@@ -258,29 +257,39 @@
     button:focus-visible { outline: 2px solid #161514; outline-offset: 1px; }
     .score { display: inline-flex; align-items: center; height: 100%; padding: 0 4px; font-variant-numeric: tabular-nums; }
     .tier { color: #5c5750; font-weight: 500; }
+    .sep { color: #8a8478; font-weight: 500; margin: 0 -2px; }
+    .score + .sep { margin-left: 0; }
     .verdict { font-weight: 600; }
     .buy { color: #173c70; } .wait { color: #722426; }
     .prov { opacity: .6; }
   `;
 
-  function makeBadge(brand, discount) {
+  function makeBadge(brand, discount, market) {
     const host = document.createElement('span');
     host.className = 'mi-badge-host';
     host.style.cssText = 'all:initial;display:inline-block;vertical-align:middle;margin:0 0 0 6px;position:relative;z-index:2;line-height:0;';
     const root = host.attachShadow({ mode: 'open' });
-    // with a known RRP the tile shows the deal score and a verdict; without one, the index score alone
-    const deal = dealScore(brand, discount);
-    const shown = deal ?? brand.composite;
-    const [, label, bg, fg] = band(shown);
-    const verdict = deal == null ? '' : discount >= brand.buyAt ? '<span class="verdict buy">✓ Buy</span>' : '<span class="verdict wait">Wait</span>';
-    const aria =
-      deal == null
-        ? `${esc(brand.name)} scores ${fmt(shown)}, ${label}`
-        : `deal score ${fmt(deal)} for ${esc(brand.name)} at ${discount}% off; index score ${brand.composite.toFixed(1)}`;
-    root.innerHTML = `<style>${BADGE_CSS}</style><button type="button" class="${brand.provisional ? 'prov' : ''}" aria-label="Menswear Index: ${aria}">
-      <span class="score" style="background:${bg};color:${fg}">${fmt(shown)}</span><span class="tier">${TIERS[brand.tier][1]}</span>${verdict}</button>`;
+    const tile = (v, title) => `<span class="score" style="background:${band(v)[2]};color:${band(v)[3]}"${title ? ` title="${title}"` : ''}>${fmt(v)}</span>`;
+    let inner;
+    let aria;
+    if (market) {
+      // Vinted: the brand score, then the deal score from the price history beside it
+      inner = `${tile(brand.composite)}<span class="sep">→</span>${tile(market.deal)}<span class="tier">${TIERS[brand.tier][1]}</span>`;
+      aria = `${esc(brand.name)} scores ${fmt(brand.composite)}; deal score ${fmt(market.deal)} at ${market.total.toFixed(2)} total against a typical ${market.typical.toFixed(2)}`;
+    } else {
+      // with a known RRP the tile shows the deal score and a verdict; without one, the index score alone
+      const deal = dealScore(brand, discount);
+      const shown = deal ?? brand.composite;
+      const verdict = deal == null ? '' : discount >= brand.buyAt ? '<span class="verdict buy">✓ Buy</span>' : '<span class="verdict wait">Wait</span>';
+      inner = `${tile(shown)}<span class="tier">${TIERS[brand.tier][1]}</span>${verdict}`;
+      aria =
+        deal == null
+          ? `${esc(brand.name)} scores ${fmt(shown)}, ${band(shown)[1]}`
+          : `deal score ${fmt(deal)} for ${esc(brand.name)} at ${discount}% off; index score ${brand.composite.toFixed(1)}`;
+    }
+    root.innerHTML = `<style>${BADGE_CSS}</style><button type="button" class="${brand.provisional ? 'prov' : ''}" aria-label="Menswear Index: ${aria}">${inner}</button>`;
     const btn = root.querySelector('button');
-    const show = () => tooltip.show(btn, brand, discount);
+    const show = () => tooltip.show(btn, brand, discount, market);
     btn.addEventListener('mouseenter', show);
     btn.addEventListener('focus', show);
     btn.addEventListener('mouseleave', () => tooltip.hide());
@@ -325,12 +334,12 @@
       box = root.querySelector('.tip');
       document.body.appendChild(host);
     }
-    function show(anchor, b, discount) {
+    function show(anchor, b, discount, market) {
       ensure();
       clearTimeout(hideTimer);
       const [, label, bg, fg] = band(b.composite);
       const [tierName, tierSym] = TIERS[b.tier];
-      const ds = dealScore(b, discount);
+      const ds = market ? market.deal : dealScore(b, discount);
       const dims = Object.keys(DIM_LABELS)
         .map((d) => `<span>${DIM_LABELS[d]}</span><span class="bar"><i style="width:${b.scores[d]}%"></i></span><span class="num">${b.scores[d]}</span>`)
         .join('');
@@ -341,10 +350,24 @@
           : discount != null && dealGain(b, discount) > DEAL_MAX_GAIN
             ? `${DEAL_MAX_GAIN} above the index score, the most a discount can add (RRPs are often inflated)`
             : `${Math.abs(ds - b.composite).toFixed(1)} ${ds >= b.composite ? 'above' : 'below'} the index score`;
-      const deal =
-        discount == null
-          ? `No RRP on this listing, so no deal score. Buy at <b>${b.buyAt}%</b> off RRP or more.`
-          : `${off} against a ${b.buyAt}% buy-at threshold, so the deal score is ${gap}.`;
+      const money = (v) => v.toFixed(2);
+      const catName = (c) => (MARKET?.CATEGORY_LABEL[c] ?? c).toLowerCase();
+      const marketText = () => {
+        const basis =
+          market.basis === 'tier'
+            ? `${TIERS[b.tier][0]} ${catName(market.cat)} (${market.nTier} listings; only ${market.n} of ${esc(b.name)})`
+            : `${esc(b.name)} ${catName(market.cat)} (${market.n} listing${market.n === 1 ? '' : 's'}${market.basis === 'brand+tier' ? `, blended with ${TIERS[b.tier][0]} ${catName(market.cat)}` : ''})`;
+        const cheaper = market.total < market.typical;
+        const pct = Math.round(Math.abs(1 - market.total / market.typical) * 100);
+        return `<b>${money(market.total)}</b> total, ${pct ? `${pct}% ${cheaper ? 'below' : 'above'}` : 'in line with'} the typical ${money(market.typical)} for ${basis} on Vinted. Totals include buyer protection and postage.${market.condAdj ? ` Condition ${market.condAdj > 0 ? 'adds' : 'takes'} ${Math.abs(market.condAdj)}.` : ''}`;
+      };
+      const deal = market
+        ? marketText()
+        : site.id === 'vinted'
+          ? 'Not enough price history yet for a deal score. It appears once the extension has seen more listings of this brand and category.'
+          : discount == null
+            ? `No RRP on this listing, so no deal score. Buy at <b>${b.buyAt}%</b> off RRP or more.`
+            : `${off} against a ${b.buyAt}% buy-at threshold, so the deal score is ${gap}.`;
       const dealHead =
         ds == null ? '' : `<div class="head"><span class="score" style="background:${band(ds)[2]};color:${band(ds)[3]}">${fmt(ds)}</span><span class="band">Deal score · ${band(ds)[1]}</span></div>`;
       box.innerHTML = `
@@ -396,22 +419,63 @@
     const card = containerOf(anchor);
     if (card && card !== document.body && hasBadge(card)) return;
     const discount = readDiscount(anchor);
-    anchor.insertAdjacentElement('afterend', makeBadge(brand, discount));
-    register(brand, card && card !== document.body ? card : anchor, discount);
+    const market = discount == null ? marketFor(anchor, brand) : null;
+    anchor.insertAdjacentElement('afterend', makeBadge(brand, discount, market));
+    register(brand, card && card !== document.body ? card : anchor, discount, market);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Market prices (Vinted): the price history and deal score            */
+  /* ------------------------------------------------------------------ */
+
+  // Every Vinted listing seen (browsing or scanning) goes to the background, which keeps the price history in
+  // the extension's IndexedDB and publishes typical prices per brand and category (MARKET.STATS_KEY).
+  const MARKET = globalThis.MIMarket;
+  let marketStats = null;
+  const recorded = new Set();
+  let recordBatch = [];
+  let recordTimer = 0;
+
+  function recordListings(items) {
+    if (site.id !== 'vinted' || !MARKET) return;
+    for (const it of items) {
+      if (!it?.id || recorded.has(it.id) || !(it.price > 0)) continue;
+      recorded.add(it.id);
+      const brandId = it.brandId !== undefined ? it.brandId : it.brandName ? (lookup(it.brandName, { allowCommon: true })?.id ?? null) : null;
+      const { id, brandName, title, condition, price, total, currency } = it;
+      recordBatch.push({ id, brandId, brandName, title, condition, price, total, currency });
+    }
+    if (recordBatch.length && !recordTimer)
+      recordTimer = setTimeout(() => {
+        recordTimer = 0;
+        const items = recordBatch;
+        recordBatch = [];
+        api.runtime.sendMessage({ type: 'mi-market-add', items }).catch(() => {});
+      }, 1500);
+  }
+  const recordGrid = () => site.item && index.size && recordListings(harvestDom());
+
+  /** The deal score for a Vinted listing, from its price against the brand's typical price; null without enough history. */
+  function marketFor(anchor, brand) {
+    if (site.id !== 'vinted' || !MARKET || !marketStats || !site.item) return null;
+    const item = harvestCell(anchor.closest(site.item));
+    return item ? MARKET.dealFor({ ...item, score: brand.composite, tier: brand.tier, brandId: brand.id }, marketStats, settings) : null;
   }
 
   /* ------------------------------------------------------------------ */
   /* Page summary & spotlight                                            */
   /* ------------------------------------------------------------------ */
 
-  /** Every badged listing on the page, by brand: brand id -> { brand, listings: [{ card, discount }] }. */
+  /** Every badged listing on the page, by brand: brand id -> { brand, listings: [{ card, discount, market, score }] }. */
   const registry = new Map();
 
-  function register(brand, card, discount) {
+  function register(brand, card, discount, market) {
     let entry = registry.get(brand.id);
     if (!entry) registry.set(brand.id, (entry = { brand, listings: [] }));
-    entry.listings.push({ card, discount });
-    spotlightCard(card, mainScore(brand, discount));
+    // the score a listing is judged by: its deal score (from an RRP, or from Vinted price history), else the brand's
+    const score = dealScore(brand, discount) ?? market?.deal ?? brand.composite;
+    entry.listings.push({ card, discount, market, score });
+    spotlightCard(card, score);
   }
 
   const SPOT = 'data-mi-spot';
@@ -459,8 +523,8 @@
     const hide = new Set();
     if (scanning()) {
       if (filter.min > 0)
-        for (const { brand, listings } of registry.values())
-          for (const l of listings) if (l.card.isConnected && mainScore(brand, l.discount) < filter.min) hide.add(tileOf(l.card));
+        for (const { listings } of registry.values())
+          for (const l of listings) if (l.card.isConnected && l.score < filter.min) hide.add(tileOf(l.card));
       // a listing the page labels with a brand that isn't in the index
       if (filter.unrated && site.item && site.label)
         for (const cell of document.querySelectorAll(site.item)) if (!hasBadge(cell) && cell.querySelector(site.label)) hide.add(cell);
@@ -481,11 +545,11 @@
   function applySort() {
     const want = new Map();
     if (filter.sort && scanning()) {
-      for (const { brand, listings } of registry.values())
+      for (const { listings } of registry.values())
         for (const l of listings) {
           if (!l.card.isConnected) continue;
           const tile = tileOf(l.card);
-          const v = Math.round((100 - mainScore(brand, l.discount)) * 10);
+          const v = Math.round((100 - l.score) * 10);
           if (!want.has(tile) || want.get(tile) > v) want.set(tile, v);
         }
       // everything else in the same grid (unrecognised brands, promotions) goes after the scored listings
@@ -531,8 +595,8 @@
         shown,
         buys: discounts.filter((d) => d >= brand.buyAt).length,
         bestDiscount: discounts.length ? Math.max(...discounts) : null,
-        // best deal score among its listings with a known RRP; the brand ranks by this where it has one
-        bestDeal: discounts.length ? dealScore(brand, Math.max(...discounts)) : null,
+        // best deal score among its listings (from an RRP, or from Vinted price history); the brand ranks by this where it has one
+        bestDeal: live.reduce((best, l) => { const d = dealScore(brand, l.discount) ?? l.market?.deal ?? null; return d != null && (best == null || d > best) ? d : best; }, null),
       });
     }
     const main = (b) => b.bestDeal ?? b.composite;
@@ -655,6 +719,7 @@
       agg.items.push({ ...it, brandId: b?.id ?? null, page, order: agg.items.length });
       added++;
     }
+    if (added) recordListings(agg.items.slice(-added));
     return added;
   }
 
@@ -767,37 +832,40 @@
 
   /* --- stepping through the page buttons --- */
 
-  /** Every listing in the grid on screen. */
-  function harvestDom() {
-    const out = [];
-    for (const cell of document.querySelectorAll(site.item)) {
-      const a = cell.querySelector('a[href*="/items/"]');
-      const id = a && itemIdOf(a.getAttribute('href'));
-      if (!id) continue;
-      // the link's title reads "Wax jacket, brand: Barbour, condition: Very good, size: M, £45.00, …"
-      const attr = a.getAttribute('title') || '';
-      const field = (k) => (attr.match(new RegExp(`(?:^|,)\\s*${k}:\\s*([^,]+)`, 'i')) || [])[1]?.trim() || '';
-      const text = (sel) => cell.querySelector(sel)?.textContent.trim() || '';
-      const sub = text('[data-testid$="--description-subtitle"]').split(/\s*·\s*/);
-      const priceText = text('[data-testid$="--price-text"]') || (attr.match(/[£$€]\s?\d[\d.,]*|\d[\d.,]*\s?(?:€|zł|kr|Kč|Ft|lei)/) || [])[0] || '';
-      const img = cell.querySelector('img');
-      out.push({
-        id,
-        url: new URL(a.getAttribute('href'), location.href).href,
-        title: attr.split(/,\s*[\p{L} ]+:/u)[0].trim() || img?.alt || '',
-        brandName: text(site.label) || field('brand'),
-        size: field('size') || sub[0] || '',
-        condition: field('condition') || sub[1] || '',
-        price: parseAmount(cleanPrice(priceText)),
-        total: NaN,
-        currency: currencyOf(priceText),
-        photo: img?.currentSrc || img?.src || '',
-        favourites: null,
-        views: null,
-      });
-    }
-    return out;
+  // a price followed by "includes Buyer Protection" (or the same in other languages): the price with the fee
+  const TOTAL_RE = /([£$€]\s?\d[\d.,]*|\d[\d.,]*\s?(?:€|zł|kr|Kč|Ft|lei))\s*(?:incl|inkl|inclut|compris|incluye|include|includes|zawiera)/i;
+
+  /** One grid listing as data, or null. */
+  function harvestCell(cell) {
+    const a = cell?.querySelector('a[href*="/items/"]');
+    const id = a && itemIdOf(a.getAttribute('href'));
+    if (!id) return null;
+    // the link's title reads "Wax jacket, brand: Barbour, condition: Very good, size: M, £45.00, £48.00 includes Buyer Protection"
+    const attr = a.getAttribute('title') || '';
+    const field = (k) => (attr.match(new RegExp(`(?:^|,)\\s*${k}:\\s*([^,]+)`, 'i')) || [])[1]?.trim() || '';
+    const text = (sel) => cell.querySelector(sel)?.textContent.trim() || '';
+    const sub = text('[data-testid$="--description-subtitle"]').split(/\s*·\s*/);
+    const priceText = text('[data-testid$="--price-text"]') || (attr.match(/[£$€]\s?\d[\d.,]*|\d[\d.,]*\s?(?:€|zł|kr|Kč|Ft|lei)/) || [])[0] || '';
+    const totalText = (attr.match(TOTAL_RE) || cell.textContent.match(TOTAL_RE) || [])[1] || '';
+    const img = cell.querySelector('img');
+    return {
+      id,
+      url: new URL(a.getAttribute('href'), location.href).href,
+      title: attr.split(/,\s*[\p{L} ]+:/u)[0].trim() || img?.alt || '',
+      brandName: text(site.label) || field('brand'),
+      size: field('size') || sub[0] || '',
+      condition: field('condition') || sub[1] || '',
+      price: parseAmount(cleanPrice(priceText)),
+      total: totalText ? parseAmount(totalText) : NaN,
+      currency: currencyOf(priceText),
+      photo: img?.currentSrc || img?.src || '',
+      favourites: null,
+      views: null,
+    };
   }
+
+  /** Every listing in the grid on screen. */
+  const harvestDom = () => [...document.querySelectorAll(site.item)].map(harvestCell).filter(Boolean);
 
   async function waitUntil(test, ms) {
     for (const end = Date.now() + ms; Date.now() < end; await sleep(200)) if (test()) return true;
@@ -1080,6 +1148,7 @@
         pending = new Set();
         roots.forEach((r) => scan(r));
         applyFilter();
+        recordGrid();
       }, 250);
   });
 
@@ -1088,13 +1157,20 @@
   /* ------------------------------------------------------------------ */
 
   async function load() {
-    const got = await api.storage.local.get([DATA_KEY, SETTINGS_KEY]);
+    const keys = [DATA_KEY, SETTINGS_KEY, ...(MARKET ? [MARKET.STATS_KEY] : [])];
+    const got = await api.storage.local.get(keys);
     settings = { ...settings, ...(got[SETTINGS_KEY] || {}) };
     if (got[DATA_KEY]?.brands) buildIndex(got[DATA_KEY]);
+    if (MARKET) marketStats = got[MARKET.STATS_KEY] ?? null;
   }
 
   api.storage.onChanged.addListener(async (changes, area) => {
-    if (area !== 'local' || !(changes[DATA_KEY] || changes[SETTINGS_KEY])) return;
+    if (area !== 'local') return;
+    // new typical prices apply to listings badged from now on; the first set redraws the page so deal scores appear
+    const stats = MARKET && changes[MARKET.STATS_KEY];
+    const firstStats = stats && !marketStats && stats.newValue;
+    if (stats) marketStats = stats.newValue ?? null;
+    if (!(changes[DATA_KEY] || changes[SETTINGS_KEY] || firstStats)) return;
     await load();
     clearAll();
     scan();
@@ -1114,6 +1190,7 @@
   Promise.all([load(), afterHydration()]).then(() => {
     scan();
     applyFilter();
+    recordGrid();
     observer.observe(document.body, { childList: true, subtree: true });
     aggResume();
   });
