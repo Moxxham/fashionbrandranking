@@ -186,12 +186,13 @@ async function sendFilter() {
 const AGG_KEY = 'mi-agg';
 let pageState = null;
 let lastAgg = null; // a summary of the latest scan, without its listings
-const resultsUrl = () => api.runtime.getURL('results.html');
+// each results tab is pinned to one scan, so opening a new scan never changes tabs already open
+const resultsUrl = (id) => api.runtime.getURL(id != null ? `results.html?scan=${id}` : 'results.html');
 // a run whose tab stopped reporting (closed, or navigated away) counts as interrupted
 const aggLive = (a) => a?.status === 'running' && Date.now() - a.updatedAt < 90000;
 
 function takeAgg(a) {
-  lastAgg = a ? { ...a, count: a.items?.length ?? 0, items: undefined } : null;
+  lastAgg = a ? { ...a, count: a.count ?? a.items?.length ?? 0, items: undefined } : null;
 }
 
 function renderAgg() {
@@ -228,7 +229,7 @@ async function startAgg() {
     });
     if (st?.error) throw new Error(st.error);
     // a background read doesn't need this tab, so show the results; clicking through pages needs this tab, so open them behind it
-    await api.tabs.create({ url: resultsUrl(), active: st?.method === 'api' });
+    await api.tabs.create({ url: resultsUrl(st?.id), active: st?.method === 'api' });
   } catch (e) {
     $('agg-error').hidden = false;
     $('agg-error').textContent = e?.message?.includes('Receiving end') ? 'Reload the Vinted page, then try again.' : String(e?.message || e);
@@ -265,9 +266,9 @@ async function init() {
   $('filter-sort').addEventListener('change', sendFilter);
   takeAgg((await api.storage.local.get(AGG_KEY))[AGG_KEY]);
   $('agg-start').addEventListener('click', startAgg);
-  $('agg-open').addEventListener('click', () => api.tabs.create({ url: resultsUrl() }));
+  $('agg-open').addEventListener('click', () => api.tabs.create({ url: resultsUrl(lastAgg?.id) }));
   $('agg-stop').addEventListener('click', () => {
-    api.tabs.sendMessage(lastAgg?.tabId ?? tabId, { type: 'mi-agg-stop' }).catch(() => {});
+    api.tabs.sendMessage(lastAgg?.tabId ?? tabId, { type: 'mi-agg-stop', id: lastAgg?.id }).catch(() => {});
   });
   api.storage.onChanged.addListener((changes, area) => {
     if (area === 'local' && changes[AGG_KEY]) {

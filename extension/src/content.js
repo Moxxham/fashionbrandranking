@@ -604,6 +604,7 @@
     return {
       supported: aggSupported(),
       running: aggActive,
+      id: agg?.id ?? null,
       method: agg?.method ?? null,
       pagesDone: agg?.pagesDone ?? 0,
       maxPages: agg?.maxPages ?? 0,
@@ -611,10 +612,20 @@
     };
   }
 
+  // Every scan is kept under its own key, so a new scan never replaces an earlier one. AGG_KEY holds a
+  // summary of the latest scan (for the popup), and the background keeps the list of scans (mi-scans).
+  const scanKey = (id) => `mi-scan-${id}`;
+  const scanMeta = (a) => {
+    const { items, ...meta } = a;
+    return { ...meta, count: items.length };
+  };
+
   async function saveAgg() {
     agg.updatedAt = Date.now();
+    const meta = scanMeta(agg);
     try {
-      await api.storage.local.set({ [AGG_KEY]: agg });
+      await api.storage.local.set({ [scanKey(agg.id)]: agg, [AGG_KEY]: meta });
+      api.runtime.sendMessage({ type: 'mi-scan-index', meta }).catch(() => {});
     } catch (e) {
       aggActive = false;
       agg.error = `Couldn't save the results: ${e.message || e}`;
@@ -913,10 +924,18 @@
     return aggStatus();
   }
 
-  async function aggStop() {
-    if (aggActive) return aggFinish('stopped');
+  async function aggStop(id) {
+    if (aggActive && (id == null || String(id) === String(agg.id))) return aggFinish('stopped');
     // a page-button run between page loads, not yet resumed here
-    const got = (await api.storage.local.get(AGG_KEY))[AGG_KEY];
+    let runId = id;
+    try {
+      runId ??= sessionStorage.getItem(RUN_KEY);
+    } catch {
+      /* storage blocked */
+    }
+    runId ??= (await api.storage.local.get(AGG_KEY))[AGG_KEY]?.id;
+    if (runId == null) return;
+    const got = (await api.storage.local.get(scanKey(runId)))[scanKey(runId)];
     if (got?.status === 'running') {
       agg = got;
       await aggFinish('stopped');
@@ -932,7 +951,7 @@
       return;
     }
     if (!id) return;
-    const got = (await api.storage.local.get(AGG_KEY))[AGG_KEY];
+    const got = (await api.storage.local.get(scanKey(id)))[scanKey(id)];
     if (!got || String(got.id) !== id || got.status !== 'running' || got.method !== 'pages') {
       sessionStorage.removeItem(RUN_KEY);
       return;
@@ -956,7 +975,7 @@
       aggStart(msg).then(sendResponse);
       return true; // async response
     } else if (msg?.type === 'mi-agg-stop') {
-      aggStop().then(() => sendResponse(aggStatus()));
+      aggStop(msg.id).then(() => sendResponse(aggStatus()));
       return true;
     }
     return false;

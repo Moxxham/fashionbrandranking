@@ -66,11 +66,55 @@ async function sync() {
   }
 }
 
+/* ---------- scan history (results of "Scan several pages") ---------- */
+// Each scan is stored under mi-scan-<id>; mi-scans lists their summaries, newest first, and mi-agg is the
+// latest one's summary. Updates are queued so scans saving at the same time can't overwrite each other's entry.
+const AGG_KEY = 'mi-agg';
+const SCANS_KEY = 'mi-scans';
+const MAX_SCANS = 50;
+const scanKey = (id) => `mi-scan-${id}`;
+let scanQueue = Promise.resolve();
+const queueScans = (fn) => (scanQueue = scanQueue.then(fn).catch((e) => console.warn('scan index', e)));
+
+function indexScan(meta) {
+  return queueScans(async () => {
+    const list = (await api.storage.local.get(SCANS_KEY))[SCANS_KEY] || [];
+    const next = [meta, ...list.filter((m) => m.id !== meta.id)].sort((a, b) => b.startedAt - a.startedAt);
+    const dropped = next.splice(MAX_SCANS);
+    await api.storage.local.set({ [SCANS_KEY]: next });
+    if (dropped.length) await api.storage.local.remove(dropped.map((m) => scanKey(m.id)));
+  });
+}
+
+function deleteScan(id) {
+  return queueScans(async () => {
+    const got = await api.storage.local.get([SCANS_KEY, AGG_KEY]);
+    const next = (got[SCANS_KEY] || []).filter((m) => m.id !== id);
+    await api.storage.local.remove(scanKey(id));
+    await api.storage.local.set({ [SCANS_KEY]: next });
+    if (got[AGG_KEY]?.id === id) {
+      if (next[0]) await api.storage.local.set({ [AGG_KEY]: next[0] });
+      else await api.storage.local.remove(AGG_KEY);
+    }
+  });
+}
+
+/** Earlier versions kept a single scan, with its listings, in mi-agg: move it into the history. */
+async function migrateScans() {
+  const a = (await api.storage.local.get(AGG_KEY))[AGG_KEY];
+  if (!a || !Array.isArray(a.items)) return;
+  const { items, ...meta } = a;
+  const summary = { ...meta, count: items.length };
+  await api.storage.local.set({ [scanKey(a.id)]: a, [AGG_KEY]: summary });
+  await indexScan(summary);
+}
+
 async function ensureAlarm() {
   if (!(await api.alarms.get(ALARM))) api.alarms.create(ALARM, { periodInMinutes: 24 * 60, delayInMinutes: 1 });
 }
 
 api.runtime.onInstalled.addListener(async () => {
+  await migrateScans();
   await seedFromBundle();
   await ensureAlarm();
   sync();
@@ -86,6 +130,14 @@ api.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
   if (msg?.type === 'mi-sync') {
     sync().then(sendResponse);
     return true; // async response
+  }
+  if (msg?.type === 'mi-scan-index' && msg.meta?.id) {
+    indexScan(msg.meta).then(() => sendResponse(true));
+    return true;
+  }
+  if (msg?.type === 'mi-scan-delete' && msg.id != null) {
+    deleteScan(msg.id).then(() => sendResponse(true));
+    return true;
   }
   return false;
 });

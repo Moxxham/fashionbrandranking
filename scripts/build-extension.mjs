@@ -91,7 +91,7 @@ function manifest(target) {
     description: 'Shows Menswear Index scores, tiers and buy-at verdicts next to brand names on Yoox, Farfetch, SSENSE, Grailed, Vinted and eBay.',
     icons,
     action: { default_title: 'Menswear Index', default_popup: 'popup.html', default_icon: icons },
-    permissions: ['storage', 'alarms'],
+    permissions: ['storage', 'unlimitedStorage', 'alarms'],
     content_scripts: [{ matches: MATCHES, js: ['content.js'], run_at: 'document_idle' }],
   };
   if (target === 'chrome') m.background = { service_worker: 'background.js' };

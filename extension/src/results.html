@@ -21,6 +21,8 @@
       .btn { height: 30px; padding: 0 12px; border: 1px solid var(--ink); background: var(--ink); color: var(--paper); cursor: pointer; }
       .btn.ghost { background: transparent; color: var(--ink); }
       .btn:disabled { opacity: 0.5; cursor: default; }
+      .scan-pick { display: flex; align-items: center; gap: 8px; }
+      .scan-pick select { width: auto; max-width: 340px; }
       nav.modes { display: flex; gap: 0; border: 1px solid var(--line); background: var(--card); }
       nav.modes button { all: unset; padding: 6px 12px; cursor: pointer; font-size: 12.5px; color: var(--ink2); }
       nav.modes button[aria-pressed='true'] { background: var(--ink); color: var(--paper); }
@@ -99,6 +101,11 @@
         <strong>Menswear Index</strong>
       </div>
       <div id="run"></div>
+      <div class="scan-pick" id="scan-pick" hidden>
+        <label for="scan-select" class="hide-sm" style="color: var(--muted)">Scans</label>
+        <select id="scan-select" aria-label="Choose a scan"></select>
+        <button class="link" id="scan-delete" type="button" title="Delete this scan">Delete</button>
+      </div>
       <nav class="modes" aria-label="View" id="modes"></nav>
       <button class="btn ghost" id="stop" type="button" hidden>Stop scan</button>
       <button class="btn ghost" id="csv" type="button">Export CSV</button>

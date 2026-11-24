@@ -625,34 +625,90 @@ function bindFilters() {
   $('stop').addEventListener('click', async () => {
     $('stop').disabled = true;
     try {
-      if (agg?.tabId != null) await api.tabs.sendMessage(agg.tabId, { type: 'mi-agg-stop' });
+      if (agg?.tabId != null) await api.tabs.sendMessage(agg.tabId, { type: 'mi-agg-stop', id: agg.id });
     } catch {
       // the tab is gone: mark the scan stopped here
-      if (agg) await api.storage.local.set({ [AGG_KEY]: { ...agg, status: 'stopped', updatedAt: Date.now() } });
+      if (agg) {
+        const stopped = { ...agg, status: 'stopped', updatedAt: Date.now() };
+        const { items: list, ...meta } = stopped;
+        await api.storage.local.set({ [scanKey(agg.id)]: stopped });
+        api.runtime.sendMessage({ type: 'mi-scan-index', meta: { ...meta, count: list.length } }).catch(() => {});
+      }
     }
     $('stop').disabled = false;
   });
+  $('scan-select').addEventListener('change', (e) => {
+    location.search = `?scan=${encodeURIComponent(e.target.value)}`;
+  });
+  $('scan-delete').addEventListener('click', async () => {
+    if (scanId == null || !confirm(`Delete the scan “${agg?.query ?? ''}”? Saved listings are kept.`)) return;
+    await api.runtime.sendMessage({ type: 'mi-scan-delete', id: scanId });
+    const next = scans.find((m) => m.id !== scanId);
+    location.search = next ? `?scan=${next.id}` : '';
+  });
+}
+
+/* ------------------------------------------------------------------ */
+/* Scan history                                                        */
+/* ------------------------------------------------------------------ */
+
+// Each tab shows one scan, named in its address (results.html?scan=<id>), and keeps showing it while newer
+// scans run in other tabs. Opened without one, it picks the latest scan and pins itself to it.
+const SCANS_KEY = 'mi-scans';
+const scanKey = (id) => `mi-scan-${id}`;
+let scanId = null;
+let scans = [];
+
+function renderScanMenu() {
+  const sel = $('scan-select');
+  $('scan-pick').hidden = !scans.length;
+  const fmtDate = (t) => new Date(t).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  const list = scans.some((m) => m.id === scanId) || scanId == null ? scans : [{ id: scanId, query: agg?.query ?? 'This scan', count: items.length, startedAt: agg?.startedAt ?? Date.now() }, ...scans];
+  sel.replaceChildren(...list.map((m) => h('option', { value: String(m.id) }, `“${m.query}” · ${plural(m.count ?? 0, 'listing')} · ${fmtDate(m.startedAt)}`)));
+  if (scanId != null) sel.value = String(scanId);
+}
+
+function setTitle() {
+  document.title = agg ? `“${agg.query}” · Menswear Index` : 'Menswear Index · Scan results';
 }
 
 async function init() {
-  const got = await api.storage.local.get([AGG_KEY, DATA_KEY, SETTINGS_KEY, SAVED_KEY, MUTED_KEY]);
+  const got = await api.storage.local.get([AGG_KEY, SCANS_KEY, DATA_KEY, SETTINGS_KEY, SAVED_KEY, MUTED_KEY]);
+  scans = got[SCANS_KEY] || [];
+  const fromUrl = new URLSearchParams(location.search).get('scan');
+  scanId = fromUrl ? Number(fromUrl) : (scans[0]?.id ?? got[AGG_KEY]?.id ?? null);
+  // pin this tab to the scan it shows, so it doesn't follow newer scans (and survives a reload)
+  if (!fromUrl && scanId != null) history.replaceState(null, '', `?scan=${scanId}`);
+  const scan = scanId != null ? (await api.storage.local.get(scanKey(scanId)))[scanKey(scanId)] : null;
   buildBrands(got[DATA_KEY]);
   siteUrl = (got[SETTINGS_KEY]?.endpoint || DEFAULT_SITE).replace(/\/+$/, '');
   saved = got[SAVED_KEY] || {};
   muted = got[MUTED_KEY] || {};
-  takeAgg(got[AGG_KEY]);
+  takeAgg(scan);
   bindFilters();
   render();
+  renderScanMenu();
+  setTitle();
+  if (scanId != null && !scan)
+    $('view').replaceChildren(h('div', { class: 'empty' }, 'This scan is no longer stored. Choose another from the Scans menu.'));
   api.storage.onChanged.addListener((changes, area) => {
     if (area !== 'local') return;
+    const mine = scanId != null && changes[scanKey(scanId)];
     if (changes[DATA_KEY]) {
       buildBrands(changes[DATA_KEY].newValue);
       takeAgg(agg);
     }
-    if (changes[AGG_KEY]) takeAgg(changes[AGG_KEY].newValue);
+    if (mine) {
+      takeAgg(mine.newValue);
+      setTitle();
+    }
+    if (changes[SCANS_KEY]) {
+      scans = changes[SCANS_KEY].newValue || [];
+      renderScanMenu();
+    }
     if (changes[SAVED_KEY]) saved = changes[SAVED_KEY].newValue || {};
     if (changes[MUTED_KEY]) muted = changes[MUTED_KEY].newValue || {};
-    if (changes[DATA_KEY] || changes[AGG_KEY] || changes[SAVED_KEY] || changes[MUTED_KEY]) renderSoon();
+    if (changes[DATA_KEY] || mine || changes[SAVED_KEY] || changes[MUTED_KEY]) renderSoon();
   });
   // keep "x min ago" and the interrupted check current
   setInterval(renderRun, 30000);
