@@ -103,7 +103,7 @@ let muted = {}; // brand key -> display name
 let siteUrl = DEFAULT_SITE;
 let settings = {}; // mi-settings: the postage estimate
 let stats = null; // typical prices from the price history (market.js)
-const blank = () => ({ min: 0, minDeal: 0, priceMin: '', priceMax: '', q: '', rated: false, multi: false, tiers: new Set(), sizes: new Set(), conditions: new Set(), brand: null });
+const blank = () => ({ min: 0, minDeal: 0, priceMin: '', priceMax: '', q: '', rated: false, multi: false, tiers: new Set(), cats: new Set(), sizes: new Set(), conditions: new Set(), brand: null });
 let f = blank();
 let mode = 'listings';
 let sort = { items: 'deal', brands: 'deal' };
@@ -120,14 +120,16 @@ function buildBrands(data) {
 const keyOf = (it) => (it.brandId ? `id:${it.brandId}` : `raw:${fold(it.brandName) || '(no brand)'}`);
 
 /** Attaches brand, brand score, total price (item + buyer protection + postage) and the deal score. */
-function enrich(list) {
+/** hint: where the listings were found (the scan's search words and category page), for titles that name no category. */
+function enrich(list, hint = '') {
   const byKey = new Map();
   for (const it of list) {
     it.brand = it.brandId ? brands.get(it.brandId) || null : null;
     it.score = it.brand?.composite ?? null;
     it.key = keyOf(it);
     it.label = it.brand?.name || it.brandName || 'No brand';
-    it.cat = MARKET.categorise(it.title, it.brandName);
+    if (hint && !it.hint) it.hint = hint;
+    it.cat = MARKET.categorise(it.title, it.brandName, it.hint);
     const withFee = MARKET.withFeeOf(it);
     it.totalPrice = withFee > 0 ? Math.round((withFee + MARKET.postageFor(it.currency, settings)) * 100) / 100 : null;
     it.market = it.brand ? MARKET.dealFor({ ...it, score: it.score, tier: it.brand.tier }, stats, settings) : null;
@@ -155,6 +157,7 @@ function passes(it, { ignoreBrand = false } = {}) {
   if (Number.isFinite(lo) && !(it.totalPrice >= lo)) return false;
   if (Number.isFinite(hi) && !(it.totalPrice <= hi)) return false;
   if (f.tiers.size && !(it.brand && f.tiers.has(it.brand.tier))) return false;
+  if (f.cats.size && !f.cats.has(it.cat)) return false;
   if (f.sizes.size && !f.sizes.has(it.size)) return false;
   if (f.conditions.size && !f.conditions.has(it.condition)) return false;
   if (f.q) {
@@ -312,7 +315,7 @@ function renderFilters() {
   $('min-deal-value').textContent = f.minDeal > 0 ? `${f.minDeal}+` : 'Off';
   const seen = stats?.count ?? 0;
   $('history').textContent = seen
-    ? `Typical prices come from ${plural(seen, 'Vinted listing')} the extension has seen in the last ${stats.windowDays} days. They get better the more you browse and scan.`
+    ? `Typical prices come from ${plural(seen, 'Vinted listing')} the extension has seen in the last ${stats.windowDays} days, kept separate for each brand and category (${Object.keys(stats.cats || {}).length} categories so far)${stats.uncategorised ? `; ${plural(stats.uncategorised, 'listing')} whose title didn’t say what it was are left out` : ''}. They get better the more you browse and scan.`
     : 'No price history yet. Every Vinted listing you browse or scan is added to it.';
   const tierCounts = new Map();
   for (const it of items) if (it.brand) tierCounts.set(it.brand.tier, (tierCounts.get(it.brand.tier) || 0) + 1);
@@ -322,6 +325,7 @@ function renderFilters() {
     f.tiers,
     (id) => TIERS.find((t) => t[0] === id)[1],
   );
+  chipGroup($('cats'), counts('cat'), f.cats, (c) => MARKET.CATEGORY_LABEL[c] ?? c);
   chipGroup($('sizes'), counts('size').slice(0, 30), f.sizes);
   chipGroup($('conditions'), counts('condition'), f.conditions);
   const mutedKeys = Object.keys(muted);
@@ -385,14 +389,24 @@ function card(it) {
   let vs = null;
   if (m) {
     const pct = Math.round(Math.abs(1 - m.total / m.typical) * 100);
-    const basis = m.basis === 'tier' ? `${TIERS.find((t) => t[0] === b.tier)[1]} ${catName}, ${m.nTier} listings` : `${it.label} ${catName}, ${m.n} listing${m.n === 1 ? '' : 's'}`;
+    const tierName = TIERS.find((t) => t[0] === b.tier)[1];
+    const basis = {
+      tier: `${tierName} ${catName} (${m.nTier} listings; ${m.n} of ${it.label})`,
+      family: `${tierName} ${m.family}, as only ${m.n} ${it.label} ${catName} listings have been seen`,
+      'brand+tier': `${it.label} ${catName} (${m.n} listings), blended with ${tierName} ${catName}`,
+      'brand+family': `${it.label} ${catName} (${m.n} listings), blended with ${tierName} ${m.family}`,
+    }[m.basis] ?? `${it.label} ${catName} (${m.n} listings)`;
     vs = h(
       'div',
-      { class: `vs ${m.total < m.typical ? 'good' : 'bad'}`, title: `Typical total for ${basis} on Vinted. Totals include buyer protection and postage.` },
-      `${pct ? `${pct}% ${m.total < m.typical ? 'below' : 'above'}` : 'At'} typical ${money(m.typical, it.currency)}`,
+      { class: `vs ${m.total < m.typical ? 'good' : 'bad'}`, title: `Typical total for ${basis} on Vinted. Prices are only compared within a category. Totals include buyer protection and postage.` },
+      `${pct ? `${pct}% ${m.total < m.typical ? 'below' : 'above'}` : 'At'} typical ${money(m.typical, it.currency)} for ${catName}`,
     );
-  } else if (b) vs = h('div', { class: 'vs none' }, `Not enough ${catName} price history yet`);
-  const dealTitle = m ? `Deal score: brand score ${it.score.toFixed(1)} ${m.priceAdj >= 0 ? '+' : '−'} ${Math.abs(m.priceAdj).toFixed(1)} for price${m.condAdj ? ` ${m.condAdj > 0 ? '+' : '−'} ${Math.abs(m.condAdj)} for condition` : ''}` : 'No deal score: not enough price history for this brand and category yet';
+  } else if (b) vs = h('div', { class: 'vs none' }, it.cat === 'other' ? 'Item type unclear from the title, so no deal score' : `Not enough ${it.label} ${catName} prices yet`);
+  const dealTitle = m
+    ? `Deal score: brand score ${it.score.toFixed(1)} ${m.priceAdj >= 0 ? '+' : '−'} ${Math.abs(m.priceAdj).toFixed(1)} for price against typical ${catName}${m.condAdj ? ` ${m.condAdj > 0 ? '+' : '−'} ${Math.abs(m.condAdj)} for condition` : ''}`
+    : it.cat === 'other'
+      ? 'No deal score: the title doesn’t say what kind of item this is, and prices are only compared within a category'
+      : `No deal score: not enough price history for ${it.label} ${catName} yet`;
   const isSaved = !!saved[it.id];
   return h(
     'div',
@@ -506,7 +520,7 @@ function pickBrand(r) {
 function currentList() {
   if (mode === 'saved') {
     // deal scores are worked out again from the current price history, so they show whether each is still a good price
-    return sortItems(enrich(Object.values(saved).map((s) => ({ ...s }))), sort.items);
+    return sortItems(enrich(Object.values(saved).map((s) => ({ ...s }))), sort.items); // each keeps the hint it was saved with
   }
   const list = items.filter((i) => passes(i));
   return sortItems(list, sort.items);
@@ -540,7 +554,7 @@ function render() {
       : '',
   );
   const explain = {
-    listings: 'Deal score = brand score adjusted for price: the total you’d pay (item + buyer protection + postage) against that brand’s typical total for the same kind of item on Vinted. At the typical price it equals the brand score; half price adds about 12. Condition adds or takes a little. Check the photos: a low price can also mean a fault.',
+    listings: 'Deal score = brand score adjusted for price: the total you’d pay (item + buyer protection + postage) against that brand’s typical total for the same kind of item on Vinted. Prices are only compared within a category: a brand’s T-shirts with its T-shirts, its denim jackets with its jackets, its boots with its boots. At the typical price the deal score equals the brand score; half price adds about 12. Condition adds or takes a little. Listings whose title doesn’t say what they are get no deal score.',
     brands: 'Each brand in the scan, with its listings that match the filters. Click a brand to see its listings.',
     saved: 'Listings you saved, kept across scans until you remove them. Deal scores are worked out again from the latest price history. Filters don’t apply here.',
   }[mode];
@@ -598,7 +612,7 @@ function exportCsv() {
 
 function takeAgg(a) {
   agg = a?.items ? a : null;
-  items = agg ? enrich(agg.items.map((i) => ({ ...i }))) : [];
+  items = agg ? enrich(agg.items.map((i) => ({ ...i })), MARKET.hintFromUrl(agg.startUrl)) : [];
 }
 
 let renderTimer = 0;

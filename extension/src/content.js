@@ -264,7 +264,7 @@
     .prov { opacity: .6; }
   `;
 
-  function makeBadge(brand, discount, market) {
+  function makeBadge(brand, discount, market, cat) {
     const host = document.createElement('span');
     host.className = 'mi-badge-host';
     host.style.cssText = 'all:initial;display:inline-block;vertical-align:middle;margin:0 0 0 6px;position:relative;z-index:2;line-height:0;';
@@ -289,7 +289,7 @@
     }
     root.innerHTML = `<style>${BADGE_CSS}</style><button type="button" class="${brand.provisional ? 'prov' : ''}" aria-label="Menswear Index: ${aria}">${inner}</button>`;
     const btn = root.querySelector('button');
-    const show = () => tooltip.show(btn, brand, discount, market);
+    const show = () => tooltip.show(btn, brand, discount, market, cat);
     btn.addEventListener('mouseenter', show);
     btn.addEventListener('focus', show);
     btn.addEventListener('mouseleave', () => tooltip.hide());
@@ -334,7 +334,7 @@
       box = root.querySelector('.tip');
       document.body.appendChild(host);
     }
-    function show(anchor, b, discount, market) {
+    function show(anchor, b, discount, market, cat) {
       ensure();
       clearTimeout(hideTimer);
       const [, label, bg, fg] = band(b.composite);
@@ -356,7 +356,9 @@
         const basis =
           market.basis === 'tier'
             ? `${TIERS[b.tier][0]} ${catName(market.cat)} (${market.nTier} listings; only ${market.n} of ${esc(b.name)})`
-            : `${esc(b.name)} ${catName(market.cat)} (${market.n} listing${market.n === 1 ? '' : 's'}${market.basis === 'brand+tier' ? `, blended with ${TIERS[b.tier][0]} ${catName(market.cat)}` : ''})`;
+            : market.basis === 'family'
+              ? `${esc(b.name)} ${catName(market.cat)}, estimated from ${TIERS[b.tier][0]} ${market.family} (only ${market.n} ${catName(market.cat)} listings of ${esc(b.name)} so far)`
+              : `${esc(b.name)} ${catName(market.cat)} (${market.n} listing${market.n === 1 ? '' : 's'}${market.basis === 'brand+tier' ? `, blended with ${TIERS[b.tier][0]} ${catName(market.cat)}` : market.basis === 'brand+family' ? `, blended with ${TIERS[b.tier][0]} ${market.family}` : ''})`;
         const cheaper = market.total < market.typical;
         const pct = Math.round(Math.abs(1 - market.total / market.typical) * 100);
         return `<b>${money(market.total)}</b> total, ${pct ? `${pct}% ${cheaper ? 'below' : 'above'}` : 'in line with'} the typical ${money(market.typical)} for ${basis} on Vinted. Totals include buyer protection and postage.${market.condAdj ? ` Condition ${market.condAdj > 0 ? 'adds' : 'takes'} ${Math.abs(market.condAdj)}.` : ''}`;
@@ -364,7 +366,9 @@
       const deal = market
         ? marketText()
         : site.id === 'vinted'
-          ? 'Not enough price history yet for a deal score. It appears once the extension has seen more listings of this brand and category.'
+          ? cat === 'other'
+            ? 'No deal score: the title doesn’t say what kind of item this is, and prices are only compared within a category (a brand’s T-shirts with its T-shirts, its jackets with its jackets).'
+            : `Not enough price history yet for ${esc(b.name)} ${cat ? catName(cat) : 'in this category'}. The deal score appears once the extension has seen a few more.`
           : discount == null
             ? `No RRP on this listing, so no deal score. Buy at <b>${b.buyAt}%</b> off RRP or more.`
             : `${off} against a ${b.buyAt}% buy-at threshold, so the deal score is ${gap}.`;
@@ -420,7 +424,8 @@
     if (card && card !== document.body && hasBadge(card)) return;
     const discount = readDiscount(anchor);
     const market = discount == null ? marketFor(anchor, brand) : null;
-    anchor.insertAdjacentElement('afterend', makeBadge(brand, discount, market));
+    const cat = market?.cat ?? (site.id === 'vinted' ? categoryOf(anchor, brand) : null);
+    anchor.insertAdjacentElement('afterend', makeBadge(brand, discount, market, cat));
     register(brand, card && card !== document.body ? card : anchor, discount, market);
   }
 
@@ -443,7 +448,8 @@
       recorded.add(it.id);
       const brandId = it.brandId !== undefined ? it.brandId : it.brandName ? (lookup(it.brandName, { allowCommon: true })?.id ?? null) : null;
       const { id, brandName, title, condition, price, total, currency } = it;
-      recordBatch.push({ id, brandId, brandName, title, condition, price, total, currency });
+      const hint = it.hint ?? MARKET.hintFromUrl(location.href); // category clue when the title names none
+      recordBatch.push({ id, brandId, brandName, title, hint, condition, price, total, currency });
     }
     if (recordBatch.length && !recordTimer)
       recordTimer = setTimeout(() => {
@@ -455,11 +461,17 @@
   }
   const recordGrid = () => site.item && index.size && recordListings(harvestDom());
 
+  /** The category of a Vinted listing: from its title, else from the search or category page it's on. */
+  function categoryOf(anchor, brand) {
+    const item = MARKET && site.item ? harvestCell(anchor.closest(site.item)) : null;
+    return item ? MARKET.categorise(item.title, item.brandName || brand.name, MARKET.hintFromUrl(location.href)) : null;
+  }
+
   /** The deal score for a Vinted listing, from its price against the brand's typical price; null without enough history. */
   function marketFor(anchor, brand) {
     if (site.id !== 'vinted' || !MARKET || !marketStats || !site.item) return null;
     const item = harvestCell(anchor.closest(site.item));
-    return item ? MARKET.dealFor({ ...item, score: brand.composite, tier: brand.tier, brandId: brand.id }, marketStats, settings) : null;
+    return item ? MARKET.dealFor({ ...item, hint: MARKET.hintFromUrl(location.href), score: brand.composite, tier: brand.tier, brandId: brand.id }, marketStats, settings) : null;
   }
 
   /* ------------------------------------------------------------------ */

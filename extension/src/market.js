@@ -1,9 +1,10 @@
 /* Menswear Index — market prices and the deal score (shared by background, content script and results page).
  *
  * Every Vinted listing the extension sees is saved in the extension's IndexedDB (database mi-market): brand,
- * category (read from the title), condition, item price and the price with Vinted's buyer-protection fee.
- * From that history the background builds a "typical price" for each brand and category (the median total),
- * and for each tier and category as a fallback, and publishes them to storage (mi-market-stats).
+ * category (read from the title, or from the search it was found in), condition, item price and the price with
+ * Vinted's buyer-protection fee. From that history the background builds a "typical price" for each brand in
+ * each category (the median total): about 30 categories, so a brand's T-shirts, denim jackets, parkas, boots and
+ * trainers each have their own. Prices are never compared across categories.
  *
  * Deal score = brand score + a price adjustment + a condition adjustment.
  *   total    = item + buyer protection + postage estimate (the price you actually pay)
@@ -23,6 +24,7 @@
   const KEEP_DAYS = 365; // and are deleted after this
   const MIN_BRAND = 3; // listings of a brand in a category before its own median counts on its own
   const MIN_TIER = 8; // listings of a tier in a category before it can stand in for the brand
+  const MIN_FAMILY = 20; // listings of a tier in a family (all outerwear, say) before that can, more weakly
   const PRIOR_WEIGHT = 6; // how many listings the tier median is worth when blended with the brand's
   const PRICE_RATE = 17;
   const PRICE_CAP = 15;
@@ -43,32 +45,72 @@
       .trim();
 
   /* ---------- categories, read from the listing title ---------- */
-  // Checked in order: the first match wins, so "suit jacket" is tailoring, "polo shirt" a polo, "denim jacket" outerwear.
+  // Prices are only ever compared within a category: a brand's T-shirts against its T-shirts, its denim jackets
+  // against its jackets. Categories are fine-grained (a parka and a denim jacket differ, as do boots and trainers)
+  // and grouped into families, which only serve as a last-resort prior for the tier (see dealFor).
+  // Matched against the folded title (lower case, accents removed), in order: the first match wins, so
+  // "suit jacket" is a blazer, "puffer jacket" a coat, "polo shirt" a polo and "denim jacket" a jacket.
   const CATEGORIES = [
-    ['footwear', 'Footwear', /\b(shoes?|boots?|trainers?|sneakers?|loafers?|brogues?|derbys?|derbies|sandals?|slippers?|moccasins?|espadrilles?|mules|chaussures|baskets|schuhe|stiefel|scarpe|stivali|zapatillas|zapatos|botas|buty)\b/],
-    ['bags', 'Bags', /\b(bags?|backpacks?|rucksacks?|totes?|holdalls?|duffle bag|briefcases?|satchels?|messenger|sac|tasche|rucksack|borsa|zaino|mochila|bolso)\b/],
-    ['accessories', 'Accessories', /\b(hats?|caps?|beanies?|scarf|scarves|gloves?|belts?|ties|bow tie|wallets?|sunglasses|socks|cufflinks|bucket hat|snood|bonnet|casquette|mütze|cappello|gorra|cintura|ceinture|gürtel)\b/],
-    ['tailoring', 'Tailoring', /\b(blazers?|suits?|sports? jacket|sport coat|dinner jacket|tuxedo|waistcoat|morning coat|costume|anzug|sakko|completo|traje|garnitur)\b/],
-    ['outerwear', 'Outerwear', /\b(jackets?|coats?|parkas?|anoraks?|gilets?|bombers?|puffers?|fleeces?|windbreakers?|windcheaters?|trench|macs?|raincoats?|blousons?|harrington|smocks?|shell|overcoat|peacoat|duffle|veste|manteau|doudoune|jacke|mantel|giacca|giubbotto|cappotto|piumino|chaqueta|abrigo|cazadora|kurtka|płaszcz)\b/],
-    ['knitwear', 'Knitwear', /\b(knit|knitted|knitwear|jumpers?|sweaters?|cardigans?|pullovers?|merino|cashmere|lambswool|turtleneck|roll neck|rollneck|crew neck jumper|pull|strick|pullover|maglione|maglia|cardigan|jersey de punto|sweter)\b/],
-    ['sweats', 'Sweatshirts', /\b(sweatshirts?|hoodies?|hooded|hoody|crewneck sweat|zip up|quarter zip|sweat|sudadera|felpa|kapuzenpullover|bluza)\b/],
-    ['polos', 'Polos', /\b(polo shirts?|polos?)\b/],
-    ['tees', 'T-shirts', /\b(t ?shirts?|tees?|tshirts?|long sleeve top|vest top|tank top|camiseta|maglietta|koszulka)\b/],
-    ['shirts', 'Shirts', /\b(shirts?|overshirts?|oxford|flannel|chemise|hemd|camicia|camisa|koszula)\b/],
-    ['jeans', 'Jeans', /\b(jeans|denim|selvedge|jean|vaqueros|dżinsy)\b/],
-    ['trousers', 'Trousers', /\b(trousers|chinos?|pants|slacks|joggers|cargos?|cords|corduroys|corduroy trousers|track pants|pantalon|pantalons|hose|pantaloni|pantalones|spodnie)\b/],
-    ['shorts', 'Shorts', /\b(shorts|swim shorts|trunks|bermuda|bermudas)\b/],
+    // [id, label, family, pattern]
+    ['boots', 'Boots', 'footwear', /\b(boots?|chelsea boot|chukkas?|stiefel|bottes|bottines|stivali|botas|buty za kostk)\b/],
+    ['trainers', 'Trainers', 'footwear', /\b(trainers?|sneakers?|running shoes|tennis shoes|skate shoes|baskets|zapatillas|turnschuhe|sneaker)\b/],
+    ['sandals', 'Sandals', 'footwear', /\b(sandals?|sliders?|slides|flip flops?|espadrilles?|sandalen|sandales|sandali)\b/],
+    ['shoes', 'Shoes', 'footwear', /\b(shoes?|loafers?|brogues?|derbys?|derbies|oxford shoes|moccasins?|boat shoes|deck shoes|mules|slippers?|monk straps?|chaussures|mocassins|schuhe|halbschuhe|scarpe|zapatos|buty)\b/],
+    ['bags', 'Bags', 'bags', /\b(bags?|backpacks?|rucksacks?|totes?|holdalls?|duffle bag|briefcases?|satchels?|messenger|weekender|sac|tasche|rucksack|borsa|zaino|mochila|bolso)\b/],
+    ['hats', 'Hats & caps', 'accessories', /\b(hats?|caps?|beanies?|bucket hat|beret|fedora|panama|flat cap|bonnet|casquette|mutze|kappe|cappello|berretto|gorra|sombrero)\b/],
+    ['scarves', 'Scarves & gloves', 'accessories', /\b(scarf|scarves|gloves?|mittens|snood|neck warmer|echarpe|schal|handschuhe|sciarpa|guanti|bufanda|guantes)\b/],
+    ['belts', 'Belts', 'accessories', /\b(belts?|ceinture|gurtel|cintura|cinturon)\b/],
+    ['wallets', 'Wallets', 'accessories', /\b(wallets?|card holder|cardholder|card case|money clip|portefeuille|geldborse|portafoglio|cartera)\b/],
+    ['ties', 'Ties', 'accessories', /\b(ties|tie|bow tie|pocket square|cravate|krawatte|cravatta|corbata)\b/],
+    ['eyewear', 'Sunglasses', 'accessories', /\b(sunglasses|glasses|spectacles|frames|eyewear|lunettes|sonnenbrille|occhiali|gafas)\b/],
+    ['socks', 'Socks', 'accessories', /\b(socks?|chaussettes|socken|calzini|calcetines)\b/],
+    ['trousers', 'Trousers', 'bottoms', /\b(suit trousers|suit pants|tailored trousers|dress trousers)\b/],
+    ['blazers', 'Blazers', 'tailoring', /\b(blazers?|suit jacket|sports? jacket|sport coat|dinner jacket|smoking jacket|sakko|veston)\b/],
+    ['suits', 'Suits', 'tailoring', /\b(suits?|tuxedo|two piece|three piece|morning suit|costume|anzug|completo|traje|garnitur)\b/],
+    ['waistcoats', 'Waistcoats', 'tailoring', /\b(waistcoats?|gilet de costume|weste|gilet elegante|chaleco)\b/],
+    ['gilets', 'Gilets', 'outerwear', /\b(gilets?|bodywarmer|body warmer|(down|puffer|quilted|fleece|padded) vest|doudoune sans manches)\b/],
+    ['coats', 'Coats & parkas', 'outerwear', /\b(coats?|overcoat|topcoat|parkas?|puffers?|puffer jacket|down jacket|padded jacket|trench|peacoat|pea coat|duffle|raincoat|mac|manteau|doudoune|mantel|daunenjacke|cappotto|piumino|abrigo|plumifero)\b/],
+    ['fleeces', 'Fleeces', 'outerwear', /\b(fleeces?|polaire|fleecejacke|pile)\b/],
+    ['tracksuits', 'Tracksuits & track tops', 'tops', /\b(tracksuits?|track suit|track top|track jacket|shell suit|survetement|trainingsanzug|tuta)\b/],
+    ['jackets', 'Jackets', 'outerwear', /\b(jackets?|bombers?|harrington|blousons?|anoraks?|windbreakers?|windcheaters?|shell|smocks?|chore|trucker|veste|jacke|giacca|giubbotto|chaqueta|cazadora|kurtka)\b/],
+    ['knitwear', 'Knitwear', 'tops', /\b(knit|knitted|knitwear|jumpers?|sweaters?|cardigans?|pullovers?|merino|cashmere|lambswool|turtleneck|roll neck|rollneck|pull|strick|strickjacke|maglione|maglia|jersey de punto|sweter)\b/],
+    ['sweats', 'Sweatshirts & hoodies', 'tops', /\b(sweatshirts?|hoodies?|hooded|hoody|crewneck sweat|zip up|quarter zip|sweat|sudadera|felpa|kapuzenpullover|bluza)\b/],
+    ['polos', 'Polos', 'tops', /\b(polo shirts?|polos?)\b/],
+    ['tees', 'T-shirts', 'tops', /\b(t shirts?|tees?|tshirts?|long sleeve top|vest top|tank top|singlet|camiseta|maglietta|koszulka)\b/],
+    ['shirts', 'Shirts', 'tops', /\b(shirts?|overshirts?|oxford|flannel|button down|chemise|hemd|camicia|camisa|koszula)\b/],
+    ['swimwear', 'Swimwear', 'bottoms', /\b(swim shorts|swimming shorts|swim trunks|trunks|swimwear|board ?shorts|badehose|costume da bagno|banador)\b/],
+    ['jeans', 'Jeans', 'bottoms', /\b(jeans|jean|denim|selvedge|vaqueros|dzinsy)\b/],
+    ['shorts', 'Shorts', 'bottoms', /\b(shorts|bermudas?)\b/],
+    ['trousers', 'Trousers', 'bottoms', /\b(trousers|chinos?|pants|slacks|joggers|cargos?|cords|corduroys|track pants|pantalon|pantalons|hose|pantaloni|pantalones|spodnie)\b/],
   ];
   const CATEGORY_LABEL = Object.fromEntries([...CATEGORIES.map(([id, label]) => [id, label]), ['other', 'Other']]);
+  const FAMILY = Object.fromEntries(CATEGORIES.map(([id, , family]) => [id, family]));
 
-  /** The listing's category, from its title with the brand name taken out ("Polo Ralph Lauren shirt" is a shirt). */
-  function categorise(title, brandName) {
-    let t = ` ${fold(title)} `;
+  /** The category in a text, with the brand name taken out first ("Polo Ralph Lauren shirt" is a shirt); null if none. */
+  function categoryIn(text, brandName) {
+    let t = ` ${fold(text)} `;
     const b = fold(brandName);
     if (b) t = t.replace(` ${b} `, ' ');
-    for (const [id, , re] of CATEGORIES) if (re.test(t)) return id;
-    return 'other';
+    for (const [id, , , re] of CATEGORIES) if (re.test(t)) return id;
+    return null;
   }
+
+  /**
+   * The listing's category: from its title, else from where it was found (the search words or the Vinted
+   * category page, e.g. "jumpers sweaters"), else "other". Listings in "other" get no deal score.
+   */
+  /** Category clues in a Vinted address: the search words and the category page's name (/catalog/79-jumpers-sweaters). */
+  function hintFromUrl(url) {
+    try {
+      const u = new URL(url);
+      const slugs = [...u.pathname.matchAll(/\/catalog\/\d+-([a-z0-9-]+)/gi)].map((m) => m[1].replace(/-/g, ' '));
+      return [u.searchParams.get('search_text') || '', ...slugs].join(' ').trim();
+    } catch {
+      return '';
+    }
+  }
+
+  const categorise = (title, brandName, hint) => categoryIn(title, brandName) ?? (hint ? categoryIn(hint, brandName) : null) ?? 'other';
 
   /* ---------- condition ---------- */
   const CONDITION = [
@@ -106,7 +148,9 @@
       brandName: item.brandName || '',
       brandKey: brandKeyOf(item.brandId, item.brandName),
       title: (item.title || '').slice(0, 120),
-      cat: item.cat || categorise(item.title, item.brandName),
+      // where it was found (search words, Vinted category page), used when the title names no category
+      hint: (item.hint || '').slice(0, 80),
+      cat: categorise(item.title, item.brandName, item.hint),
       cond: conditionOf(item.condition)?.[0] ?? null,
       price: item.price,
       withFee,
@@ -172,65 +216,97 @@
     return s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2;
   };
 
-  /** Median price-with-fee and count per brand+category, tier+category and category, per currency. */
+  /**
+   * Median price-with-fee and count, per currency, for: brand + category (b), tier + category (t), tier + family (f)
+   * and category (c). Categories are worked out again from each saved title on every build, so a better
+   * categoriser applies to the whole history. Listings whose category can't be told ("other") are left out.
+   */
   function buildStats(rows, tierOf) {
     const cutoff = Date.now() - WINDOW_DAYS * 864e5;
-    const groups = { b: new Map(), t: new Map(), c: new Map() };
+    const groups = { b: new Map(), t: new Map(), f: new Map(), c: new Map() };
     const push = (m, k, v) => (m.has(k) ? m.get(k).push(v) : m.set(k, [v]));
+    const cats = {};
     let count = 0;
+    let uncategorised = 0;
     for (const r of rows) {
       if (!(r.withFee > 0) || r.seenAt < cutoff) continue;
+      const cat = categorise(r.title, r.brandName, r.hint);
+      if (cat === 'other') {
+        uncategorised++;
+        continue;
+      }
       count++;
+      cats[cat] = (cats[cat] || 0) + 1;
       const cur = r.currency || '?';
-      push(groups.b, `${cur}|${r.brandKey}|${r.cat}`, r.withFee);
+      push(groups.b, `${cur}|${r.brandKey}|${cat}`, r.withFee);
       const tier = r.brandId ? tierOf(r.brandId) : null;
-      if (tier) push(groups.t, `${cur}|${tier}|${r.cat}`, r.withFee);
-      push(groups.c, `${cur}|${r.cat}`, r.withFee);
+      if (tier) {
+        push(groups.t, `${cur}|${tier}|${cat}`, r.withFee);
+        push(groups.f, `${cur}|${tier}|${FAMILY[cat]}`, r.withFee);
+      }
+      push(groups.c, `${cur}|${cat}`, r.withFee);
     }
     const out = (m) => Object.fromEntries([...m].map(([k, v]) => [k, [round2(median(v)), v.length]]));
-    return { v: 1, builtAt: Date.now(), count, windowDays: WINDOW_DAYS, b: out(groups.b), t: out(groups.t), c: out(groups.c) };
+    return { v: 2, builtAt: Date.now(), count, uncategorised, cats, windowDays: WINDOW_DAYS, b: out(groups.b), t: out(groups.t), f: out(groups.f), c: out(groups.c) };
   }
 
   /* ---------- the deal score ---------- */
   /**
-   * listing: { score, tier, brandId, brandName, title, condition, cat?, price, total?, currency }
-   * Returns { deal, total, typical, n, nTier, basis, priceAdj, condAdj, cat } or null when there isn't enough history.
+   * listing: { score, tier, brandId, brandName, title, hint?, condition, price, total?, currency }
+   * Returns { deal, total, typical, n, nTier, basis, priceAdj, condAdj, cat } or null: when the category can't be
+   * told from the title or where it was found, or when there isn't enough history for that brand and category.
+   *
+   * The typical price is always for the listing's own category. In order of preference:
+   *   brand + category                       (the brand's own T-shirts, say)
+   *   blended with tier + category           while the brand has few listings there (Premium T-shirts)
+   *   or, if that is thin too, tier + family (Premium tops), as a weaker prior with less confidence
+   * A brand's prices in other categories are never used.
    */
   function dealFor(listing, stats, settings) {
-    if (listing.score == null || !stats) return null;
+    if (listing.score == null || !stats?.b) return null;
     const withFee = withFeeOf(listing);
     if (!(withFee > 0)) return null;
     const cur = listing.currency || '?';
-    const cat = listing.cat || categorise(listing.title, listing.brandName);
+    const cat = categorise(listing.title, listing.brandName, listing.hint);
+    if (cat === 'other') return null;
     const postage = postageFor(cur, settings);
     const B = stats.b[`${cur}|${brandKeyOf(listing.brandId, listing.brandName)}|${cat}`];
-    const T = listing.tier ? stats.t[`${cur}|${listing.tier}|${cat}`] : null;
+    const T = listing.tier ? stats.t?.[`${cur}|${listing.tier}|${cat}`] : null;
+    const F = listing.tier && stats.f ? stats.f[`${cur}|${listing.tier}|${FAMILY[cat]}`] : null;
     const n = B?.[1] ?? 0;
-    const nTier = T?.[1] ?? 0;
-    if (n < MIN_BRAND && nTier < MIN_TIER) return null;
+    // the prior: the tier in this category, or failing that the tier in this family, discounted
+    let prior = null;
+    if ((T?.[1] ?? 0) >= MIN_TIER) prior = { median: T[0], n: T[1], weight: PRIOR_WEIGHT, worth: 1 / 4, level: 'tier' };
+    else if ((F?.[1] ?? 0) >= MIN_FAMILY) prior = { median: F[0], n: F[1], weight: PRIOR_WEIGHT / 2, worth: 1 / 10, level: 'family' };
+    if (n < MIN_BRAND && !prior) return null;
     const lnB = n ? Math.log(B[0] + postage) : 0;
-    const lnT = nTier >= MIN_TIER ? Math.log(T[0] + postage) : null;
-    const typical = Math.exp(lnT == null ? lnB : n ? (n * lnB + PRIOR_WEIGHT * lnT) / (n + PRIOR_WEIGHT) : lnT);
+    const lnP = prior ? Math.log(prior.median + postage) : null;
+    const typical = Math.exp(lnP == null ? lnB : n ? (n * lnB + prior.weight * lnP) / (n + prior.weight) : lnP);
     const total = round2(withFee + postage);
-    const confidence = clamp((n + nTier / 4) / FULL_CONFIDENCE, 0.3, 1);
+    const confidence = clamp((n + (prior ? prior.n * prior.worth : 0)) / FULL_CONFIDENCE, 0.3, 1);
     const priceAdj = clamp(PRICE_RATE * Math.log(typical / total), -PRICE_CAP, PRICE_CAP) * confidence;
     const condAdj = conditionOf(listing.condition)?.[1] ?? 0;
+    const blended = prior && n < 3 * prior.weight;
     return {
       deal: round1(clamp(listing.score + priceAdj + condAdj, 0, 100)),
       total,
       typical: round2(typical),
       n,
-      nTier,
-      basis: n >= MIN_BRAND ? (lnT != null && n < 3 * PRIOR_WEIGHT ? 'brand+tier' : 'brand') : 'tier',
+      nTier: prior?.n ?? 0,
+      basis: n >= MIN_BRAND ? (blended ? `brand+${prior.level}` : 'brand') : prior.level,
       priceAdj: round1(priceAdj),
       condAdj,
       cat,
+      family: FAMILY[cat],
     };
   }
 
   globalThis.MIMarket = {
     STATS_KEY,
     CATEGORY_LABEL,
+    FAMILY,
+    categoryIn,
+    hintFromUrl,
     DEFAULT_POSTAGE,
     categorise,
     conditionOf,
