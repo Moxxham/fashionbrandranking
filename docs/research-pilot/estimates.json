@@ -1,0 +1,32 @@
+{
+  "about": "Blind estimates, written before any research, for 25 brands drawn at random from the 3,857 ranked brands (mulberry32 PRNG, seed 20261128, over brands sorted by id). Build scores split into material, construction, longevity and consistency (0-100); priceUSD is a full-retail reference price for the brand's core shirt-equivalent item (or its core product where it makes no shirts); tier follows the price bands in METHODOLOGY 1.2. Committed before research so the comparison is honest.",
+  "seed": 20261128,
+  "estimatedAt": "2026-11-28",
+  "brands": [
+    { "name": "Borsalino", "material": 88, "construction": 86, "longevity": 86, "consistency": 82, "priceUSD": 450, "priceItem": "fur-felt fedora", "tier": "luxury" },
+    { "name": "Lowa", "material": 80, "construction": 82, "longevity": 84, "consistency": 80, "priceUSD": 260, "priceItem": "Renegade GTX mid boot", "tier": "premium" },
+    { "name": "Geoffrey B. Small", "material": 86, "construction": 84, "longevity": 82, "consistency": 78, "priceUSD": 700, "priceItem": "handmade shirt", "tier": "atelier" },
+    { "name": "Fusalp", "material": 76, "construction": 74, "longevity": 70, "consistency": 72, "priceUSD": 220, "priceItem": "merino turtleneck / polo", "tier": "premium" },
+    { "name": "Carinthia", "material": 78, "construction": 76, "longevity": 80, "consistency": 76, "priceUSD": 200, "priceItem": "insulated shirt-jacket", "tier": "premium" },
+    { "name": "Jet Set", "material": 72, "construction": 70, "longevity": 66, "consistency": 68, "priceUSD": 220, "priceItem": "logo T-shirt / polo", "tier": "premium" },
+    { "name": "Irish Setter", "material": 70, "construction": 70, "longevity": 72, "consistency": 68, "priceUSD": 180, "priceItem": "hunting boot", "tier": "accessible" },
+    { "name": "Famaco", "material": 72, "construction": 68, "longevity": 74, "consistency": 72, "priceUSD": 15, "priceItem": "shoe cream", "tier": "mainstream" },
+    { "name": "Moschino", "material": 64, "construction": 62, "longevity": 58, "consistency": 60, "priceUSD": 350, "priceItem": "logo T-shirt", "tier": "luxury" },
+    { "name": "Represent", "material": 70, "construction": 68, "longevity": 66, "consistency": 66, "priceUSD": 120, "priceItem": "heavyweight T-shirt", "tier": "accessible" },
+    { "name": "Piquadro", "material": 66, "construction": 66, "longevity": 66, "consistency": 68, "priceUSD": 400, "priceItem": "leather briefcase", "tier": "accessible" },
+    { "name": "Vaude", "material": 66, "construction": 66, "longevity": 68, "consistency": 66, "priceUSD": 60, "priceItem": "technical T-shirt", "tier": "accessible" },
+    { "name": "Wacko Maria", "material": 72, "construction": 70, "longevity": 66, "consistency": 68, "priceUSD": 330, "priceItem": "rayon Hawaiian shirt", "tier": "premium" },
+    { "name": "Takeo Kikuchi", "material": 64, "construction": 64, "longevity": 62, "consistency": 66, "priceUSD": 110, "priceItem": "shirt", "tier": "accessible" },
+    { "name": "Indochino", "material": 60, "construction": 56, "longevity": 58, "consistency": 58, "priceUSD": 80, "priceItem": "made-to-measure shirt", "tier": "accessible" },
+    { "name": "Brodo", "material": 58, "construction": 60, "longevity": 58, "consistency": 58, "priceUSD": 50, "priceItem": "sneaker", "tier": "mainstream" },
+    { "name": "MeUndies", "material": 58, "construction": 56, "longevity": 52, "consistency": 58, "priceUSD": 25, "priceItem": "modal boxer brief", "tier": "mainstream" },
+    { "name": "Bad Birdie", "material": 60, "construction": 58, "longevity": 56, "consistency": 58, "priceUSD": 80, "priceItem": "golf polo", "tier": "accessible" },
+    { "name": "Base London", "material": 60, "construction": 58, "longevity": 58, "consistency": 58, "priceUSD": 130, "priceItem": "leather shoe", "tier": "accessible" },
+    { "name": "Emis", "material": 56, "construction": 56, "longevity": 54, "consistency": 56, "priceUSD": 40, "priceItem": "ball cap", "tier": "mainstream" },
+    { "name": "Kirkland Signature", "material": 58, "construction": 58, "longevity": 58, "consistency": 60, "priceUSD": 15, "priceItem": "T-shirt", "tier": "mainstream" },
+    { "name": "Vanquish", "material": 54, "construction": 54, "longevity": 50, "consistency": 52, "priceUSD": 70, "priceItem": "shirt", "tier": "accessible" },
+    { "name": "Derbystar", "material": 60, "construction": 62, "longevity": 60, "consistency": 62, "priceUSD": 40, "priceItem": "match football", "tier": "mainstream" },
+    { "name": "Chocoolate", "material": 48, "construction": 48, "longevity": 46, "consistency": 50, "priceUSD": 30, "priceItem": "T-shirt", "tier": "mainstream" },
+    { "name": "Mnml", "material": 46, "construction": 46, "longevity": 44, "consistency": 48, "priceUSD": 25, "priceItem": "T-shirt", "tier": "mainstream" }
+  ]
+}
