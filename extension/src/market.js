@@ -303,6 +303,7 @@
 
   globalThis.MIMarket = {
     STATS_KEY,
+    fold,
     CATEGORY_LABEL,
     FAMILY,
     categoryIn,

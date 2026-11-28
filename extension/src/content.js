@@ -129,14 +129,17 @@
   let settings = { enabled: true, showProvisional: false, sites: {}, endpoint: DEFAULT_SITE, spotlight: 0 };
   let total = 0;
   let maxKeyWords = 1;
+  let known = new Set(); // folded names and aliases of every brand in the data, including provisional ones
 
   function buildIndex(data) {
     const map = new Map();
     total = data.brands.length;
     const dims = data.dimensions;
     maxKeyWords = 1;
+    known = new Set();
     for (const row of data.brands) {
       const [id, name, aliases, composite, rank, tier, buyAt, scores, category, provisional] = row;
+      for (const k of [name, ...aliases]) known.add(fold(k)); // every name in the data, provisional brands too
       if (provisional && !settings.showProvisional) continue;
       const brand = { id, name, composite, rank, tier, buyAt, scores: Object.fromEntries(dims.map((d, i) => [d, scores[i]])), category, provisional: !!provisional };
       const keys = [name, ...aliases].map(fold).filter(Boolean);
@@ -158,6 +161,44 @@
     if (!allowCommon && (COMMON.has(k) || k.length < 3)) return null;
     return hit.brand;
   };
+
+  /* ------------------------------------------------------------------ */
+  /* Brands not in the index                                             */
+  /* ------------------------------------------------------------------ */
+
+  // A name the site labels as a listing's brand that isn't in the data goes to a list in storage (mi-unknown,
+  // kept by the background), to be scored later. Only names: no counts. The popup copies or downloads the list.
+  const NOT_BRANDS = new Set(
+    [
+      'other', 'others', 'other brand', 'other brands', 'autre', 'autres', 'autre marque', 'andere', 'andere marke', 'altro', 'altre marche', 'otro', 'otra marca', 'otros', 'overig', 'inne',
+      'unbranded', 'no brand', 'no label', 'without brand', 'unknown', 'unknown brand', 'brand', 'brands', 'designer', 'designers', 'generic', 'none', 'n a', 'na',
+      'handmade', 'homemade', 'hand made', 'custom', 'vintage', 'fait main', 'handgemacht', 'fatto a mano', 'hecho a mano',
+      'sans marque', 'ohne marke', 'senza marca', 'sin marca', 'geen merk', 'bez marki', 'bez znacky', 'marque inconnue',
+      'new', 'sale', 'sold', 'new arrival', 'new season', 'exclusive', 'sponsored', 'promoted',
+    ].map(fold),
+  );
+  const unknownSeen = new Set();
+  let unknownBatch = [];
+  let unknownTimer = 0;
+
+  /** Notes a labelled brand name that isn't in the data. */
+  function noteUnknown(text) {
+    const name = String(text || '').replace(/\s+/g, ' ').trim();
+    const k = fold(name);
+    if (!k || !known.size || known.has(k) || unknownSeen.has(k)) return;
+    unknownSeen.add(k);
+    // something that reads as a name: 2-40 characters, a letter in it, at most 5 words, not a price, size or label
+    if (name.length < 2 || name.length > 40 || !/\p{L}/u.test(name) || k.split(' ').length > 5) return;
+    if (NOT_BRANDS.has(k) || /%|^\W*\d+\W*$/.test(name) || looksLikePrice(cleanPrice(name))) return;
+    unknownBatch.push(name);
+    if (!unknownTimer)
+      unknownTimer = setTimeout(() => {
+        unknownTimer = 0;
+        const names = unknownBatch;
+        unknownBatch = [];
+        api.runtime.sendMessage({ type: 'mi-unknown-add', names }).catch(() => {});
+      }, 2000);
+  }
 
   /** Longest brand name the text starts with ("Barbour Bedale wax jacket" -> Barbour). */
   function lookupPrefix(text) {
@@ -451,6 +492,7 @@
       if (!it?.id || recorded.has(it.id) || !(it.price > 0)) continue;
       recorded.add(it.id);
       const brandId = it.brandId !== undefined ? it.brandId : it.brandName ? (lookup(it.brandName, { allowCommon: true })?.id ?? null) : null;
+      if (it.brandName && !brandId && it.brandId === undefined) noteUnknown(it.brandName);
       const { id, brandName, title, condition, price, total, currency } = it;
       const hint = it.hint ?? MARKET.hintFromUrl(location.href); // category clue when the title names none
       recordBatch.push({ id, brandId, brandName, title, hint, condition, price, total, currency });
@@ -791,6 +833,7 @@
       if (!it.id || aggIds.has(it.id) || agg.items.length >= AGG_MAX_ITEMS) continue;
       aggIds.add(it.id);
       const b = it.brandName ? lookup(it.brandName, { allowCommon: true }) : null;
+      if (it.brandName && !b) noteUnknown(it.brandName);
       agg.items.push({ ...it, brandId: b?.id ?? null, page, order: agg.items.length });
       added++;
     }
@@ -1279,7 +1322,11 @@
       try {
         const d = JSON.parse(s.textContent);
         const name = typeof d?.brand === 'string' ? d.brand : d?.brand?.name;
-        if (name) return lookup(name, { allowCommon: true });
+        if (name) {
+          const b = lookup(name, { allowCommon: true });
+          if (!b) noteUnknown(name);
+          return b;
+        }
       } catch {
         /* not JSON-LD we understand */
       }
@@ -1290,7 +1337,10 @@
   function brandFromTitleAttr(card) {
     const t = [card, ...card.querySelectorAll('[title]')].map((e) => e.getAttribute?.('title') || '').find((v) => /Brand:\s*[^,]+/i.test(v));
     const m = t && t.match(/Brand:\s*([^,]+)/i);
-    return m ? lookup(m[1], { allowCommon: true }) : null;
+    if (!m) return null;
+    const b = lookup(m[1], { allowCommon: true });
+    if (!b) noteUnknown(m[1]);
+    return b;
   }
 
   function scanLabels(root) {
@@ -1301,7 +1351,18 @@
       if (!text || text.length > 60) continue;
       const brand = lookup(text, { allowCommon: true });
       if (brand) inject(el, brand);
+      else if (el.childElementCount === 0 && inListing(el)) noteUnknown(text); // a bare label, not a wrapper holding more text
     }
+  }
+
+  /** Whether a brand label sits on a listing (a grid cell or product card), not in the site's menus or filters. */
+  function inListing(el) {
+    if (el.closest('header, footer, nav, aside, form, [role="dialog"], [role="menu"], [role="listbox"]')) return false;
+    if (site.item && el.closest(site.item)) return true;
+    if (!site.card) return false;
+    if (el.closest(site.card)) return true;
+    const box = containerOf(el);
+    return box !== el && !!box.querySelector(site.card);
   }
 
   function scanCards(root) {

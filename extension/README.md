@@ -46,6 +46,14 @@ Filters (in every view except Saved): minimum deal score, minimum brand score (a
 
 **Tested (November 2026)** against a mock Vinted served at `https://www.vinted.co.uk` in Edge, covering the API path, clicking with full page loads, clicking with client-side navigation, asking for more pages than exist, and Stop. The API parameters and page-button selectors follow Vinted's known markup, but they haven't been checked on the live site yet.
 
+## Brands not in the index
+
+When a site labels a listing's brand with a name that isn't in the data, the extension adds that name to a list kept in `storage.local` (`mi-unknown`). The list holds names only, no counts, and each name appears once (compared the way brand names are matched, so case and accents don't make duplicates). Provisional brands count as known, even with them hidden.
+
+A name is taken from a brand label inside a listing (not from menus, filters or dialogs), from a listing's structured data or "Brand:" title, and from the brands of listings read by a scan. Names that aren't brands are skipped: "Other", "Unbranded", "Handmade", "Vintage", "No brand" and the same in other languages; anything over 40 characters or 5 words; prices; numbers. Sites that label brands give the most (Vinted, Yoox, Farfetch, Grailed). eBay results don't label brands, so unknown brands there can't be told from the rest of the title.
+
+The popup's **Brands not in the index** section shows how many there are, with **Copy list** (one name per line), **Download** (`menswear-index-unknown-brands.txt`, sorted A–Z) and **Clear** (click twice). When the data updates, names it now includes leave the list. Once scores for them are added to the roster and published, they drop off at the next sync.
+
 ## Deal score on Vinted
 
 Vinted listings have no RRP, so the deal score there comes from the extension’s own price history instead. It sits next to the brand score: on the badge (`76.0 → 91.5`), on every card in the results tab, and in the popup’s ranking of brands on a page.
@@ -85,7 +93,7 @@ npm run extension:build    # writes extension/dist/chrome and extension/dist/fir
 | Sync | `src/background.js` | Seeds from the copy bundled at build time (and again after an update whenever the bundled copy is newer than what is stored), then refreshes daily from the `public/extension.json` published in the public GitHub repo (`raw.githubusercontent.com`), so every push updates installed extensions within a day; the address is `DATA_URL` in `src/background.js` and `src/popup.js`, and can be changed in the popup; an older published file never replaces newer data (a static file on Cloudflare Pages, so nothing to run or pay for). "Sync now" is in the popup |
 | Overlay | `src/content.js` | Matches brand names, injects badges in shadow DOM so site CSS can't affect them, and watches for infinite-scroll cards with a MutationObserver |
 | Market | `src/market.js` | Price history in IndexedDB, categories from titles, buyer-protection and postage totals, typical prices and the Vinted deal score (shared by the background, content script and results page) |
-| Settings | `src/popup.html` | Brands on this page, filter, sort, spotlight, scan several pages, data status, Sync now, per-site switches, provisional brands on/off, the site address for badge links, and the data file address |
+| Settings | `src/popup.html` | Brands on this page, filter, sort, spotlight, scan several pages, brands not in the index (copy, download, clear), data status, Sync now, per-site switches, provisional brands on/off, the site address for badge links, and the data file address |
 | Results | `src/results.html` | The listings from a multi-page scan: Listings, Brands and Saved views, deal scores, filters, scan history, CSV export |
 
 **Matching.** Names are folded (case, accents, apostrophes, full stops, "&"/"and") and checked against catalogue names plus aliases from `scripts/aliases.mjs`. A card's brand is read, in order of reliability, from:

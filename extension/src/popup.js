@@ -249,6 +249,57 @@ async function startAgg() {
   }
 }
 
+/* ---------- brands not in the index (kept by the background in mi-unknown) ---------- */
+const UNKNOWN_KEY = 'mi-unknown';
+const unknownNames = async () =>
+  Object.values((await api.storage.local.get(UNKNOWN_KEY))[UNKNOWN_KEY] || {}).sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' }));
+
+async function renderUnknown() {
+  const n = (await unknownNames()).length;
+  $('unknown-count').textContent = plural(n, 'brand');
+  for (const id of ['unknown-copy', 'unknown-download', 'unknown-clear']) $(id).disabled = !n;
+}
+
+function bindUnknown() {
+  const flash = (id, text, back) => {
+    $(id).textContent = text;
+    setTimeout(() => ($(id).textContent = back), 1200);
+  };
+  $('unknown-copy').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText((await unknownNames()).join('\n'));
+      flash('unknown-copy', 'Copied', 'Copy list');
+    } catch {
+      flash('unknown-copy', 'Couldn’t copy', 'Copy list');
+    }
+  });
+  $('unknown-download').addEventListener('click', async () => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([`${(await unknownNames()).join('\n')}\n`], { type: 'text/plain' }));
+    a.download = 'menswear-index-unknown-brands.txt';
+    document.body.append(a);
+    a.click();
+    setTimeout(() => (URL.revokeObjectURL(a.href), a.remove()), 1000);
+  });
+  // two clicks to clear (Firefox popups can't show confirm())
+  let armed = 0;
+  $('unknown-clear').addEventListener('click', async () => {
+    if (!armed) {
+      $('unknown-clear').textContent = 'Click again to clear';
+      armed = setTimeout(() => ((armed = 0), ($('unknown-clear').textContent = 'Clear')), 3000);
+      return;
+    }
+    clearTimeout(armed);
+    armed = 0;
+    $('unknown-clear').textContent = 'Clear';
+    await api.storage.local.set({ [UNKNOWN_KEY]: {} });
+  });
+  api.storage.onChanged.addListener((changes, area) => {
+    if (area === 'local' && changes[UNKNOWN_KEY]) renderUnknown();
+  });
+  renderUnknown();
+}
+
 function renderSpotlight(current) {
   $('spotlight').replaceChildren(
     ...SPOTLIGHT.map(([v, label]) => {
@@ -271,6 +322,7 @@ async function init() {
   const [tab] = await api.tabs.query({ active: true, currentWindow: true });
   tabId = tab?.id ?? null;
   renderSpotlight(s.spotlight || 0);
+  bindUnknown();
   $('filter-min').addEventListener('input', sendFilter);
   $('filter-unrated').addEventListener('change', sendFilter);
   $('filter-sort').addEventListener('change', sendFilter);

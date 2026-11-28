@@ -111,6 +111,50 @@ async function migrateScans() {
   await indexScan(summary);
 }
 
+/* ---------- brands not in the index ---------- */
+// Names the sites label as a listing's brand that aren't in the data, to be scored later: { folded name: name as
+// first seen }. Names only, no counts. A name leaves the list once the data has it (after a sync with new brands).
+const UNKNOWN_KEY = 'mi-unknown';
+const UNKNOWN_MAX = 5000;
+const { fold } = globalThis.MIMarket;
+let unknownQueue = Promise.resolve();
+const queueUnknown = (fn) => (unknownQueue = unknownQueue.then(fn).catch((e) => console.warn('unknown brands', e)));
+
+/** Folded names and aliases of every brand in the stored data. */
+async function knownNames() {
+  const data = (await api.storage.local.get(DATA_KEY))[DATA_KEY];
+  const known = new Set();
+  for (const row of data?.brands ?? []) for (const k of [row[1], ...(row[2] || [])]) known.add(fold(k));
+  return known;
+}
+
+const addUnknown = (names) =>
+  queueUnknown(async () => {
+    const known = await knownNames();
+    const list = (await api.storage.local.get(UNKNOWN_KEY))[UNKNOWN_KEY] || {};
+    let changed = false;
+    for (const name of names) {
+      const k = fold(name);
+      if (!k || known.has(k) || list[k] || Object.keys(list).length >= UNKNOWN_MAX) continue;
+      list[k] = String(name).replace(/\s+/g, ' ').trim().slice(0, 60);
+      changed = true;
+    }
+    if (changed) await api.storage.local.set({ [UNKNOWN_KEY]: list });
+  });
+
+const pruneUnknown = () =>
+  queueUnknown(async () => {
+    const list = (await api.storage.local.get(UNKNOWN_KEY))[UNKNOWN_KEY];
+    if (!list) return;
+    const known = await knownNames();
+    const kept = Object.fromEntries(Object.entries(list).filter(([k]) => !known.has(k)));
+    if (Object.keys(kept).length !== Object.keys(list).length) await api.storage.local.set({ [UNKNOWN_KEY]: kept });
+  });
+
+api.storage.onChanged.addListener((changes, area) => {
+  if (area === 'local' && changes[DATA_KEY]) pruneUnknown();
+});
+
 /* ---------- market prices (the deal score's price history) ---------- */
 // Listings arrive from the content script (pages browsed and scans); they're saved to IndexedDB and the typical
 // prices are rebuilt a few seconds later and published to storage, where the pages read them.
@@ -180,6 +224,10 @@ api.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
   }
   if (msg?.type === 'mi-market-add' && Array.isArray(msg.items)) {
     addListings(msg.items.map((it) => observation(it))).then(() => sendResponse(true));
+    return true;
+  }
+  if (msg?.type === 'mi-unknown-add' && Array.isArray(msg.names)) {
+    addUnknown(msg.names.slice(0, 500)).then(() => sendResponse(true));
     return true;
   }
   if (msg?.type === 'mi-market-rebuild') {
