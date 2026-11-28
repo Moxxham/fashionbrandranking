@@ -15,6 +15,38 @@
   window.__menswearIndex = true;
 
   const api = globalThis.browser ?? globalThis.chrome;
+
+  // When the extension is reloaded or updated, this copy of the script keeps running in tabs already open, cut off
+  // from the extension: its calls throw "Extension context invalidated" straight away (not as a rejected promise).
+  // So messages go through send(), and once the extension is gone this copy stops watching the page.
+  let dead = false;
+  const alive = () => {
+    try {
+      return !dead && !!api.runtime?.id;
+    } catch {
+      return false;
+    }
+  };
+  const stopHooks = [];
+  function shutdown() {
+    if (dead) return;
+    dead = true;
+    for (const fn of stopHooks) {
+      try {
+        fn();
+      } catch {
+        /* already stopped */
+      }
+    }
+  }
+  function send(msg) {
+    if (!alive()) return shutdown();
+    try {
+      api.runtime.sendMessage(msg).catch((e) => /context invalidated/i.test(e?.message) && shutdown());
+    } catch {
+      shutdown();
+    }
+  }
   const DATA_KEY = 'mi-data';
   const SETTINGS_KEY = 'mi-settings';
   const DEFAULT_SITE = 'https://menswear-index.pages.dev';
@@ -196,7 +228,7 @@
         unknownTimer = 0;
         const names = unknownBatch;
         unknownBatch = [];
-        api.runtime.sendMessage({ type: 'mi-unknown-add', names }).catch(() => {});
+        send({ type: 'mi-unknown-add', names });
       }, 2000);
   }
 
@@ -502,7 +534,7 @@
         recordTimer = 0;
         const items = recordBatch;
         recordBatch = [];
-        api.runtime.sendMessage({ type: 'mi-market-add', items }).catch(() => {});
+        send({ type: 'mi-market-add', items });
       }, 1500);
   }
   const recordGrid = () => site.item && index.size && recordListings(harvestDom());
@@ -806,9 +838,10 @@
     const meta = scanMeta(agg);
     try {
       await api.storage.local.set({ [scanKey(agg.id)]: agg, [AGG_KEY]: meta });
-      api.runtime.sendMessage({ type: 'mi-scan-index', meta }).catch(() => {});
+      send({ type: 'mi-scan-index', meta });
     } catch (e) {
       aggActive = false;
+      if (!alive() || /context invalidated/i.test(e?.message)) return shutdown(); // the extension was reloaded mid-scan
       agg.error = `Couldn't save the results: ${e.message || e}`;
     }
   }
@@ -1437,6 +1470,16 @@
         recordGrid();
       }, 250);
   });
+  // cut off from the extension: stop watching the page, stop any scan, and drop queued messages (badges already drawn stay)
+  stopHooks.push(() => {
+    observer.disconnect();
+    clearTimeout(timer);
+    clearTimeout(recordTimer);
+    clearTimeout(unknownTimer);
+    recordBatch = [];
+    unknownBatch = [];
+    aggActive = false;
+  });
 
   /* ------------------------------------------------------------------ */
   /* Boot                                                                */
@@ -1473,11 +1516,19 @@
       else window.addEventListener('load', settle, { once: true });
     });
 
-  Promise.all([load(), afterHydration()]).then(() => {
-    scan();
-    applyFilter();
-    recordGrid();
-    observer.observe(document.body, { childList: true, subtree: true });
-    aggResume();
-  });
+  // the extension going away mid-load just stops this copy; any other error is still reported
+  const orStop = (e) => {
+    if (alive() && !/context invalidated/i.test(e?.message)) throw e;
+    shutdown();
+  };
+  Promise.all([load(), afterHydration()])
+    .then(() => {
+      if (dead) return;
+      scan();
+      applyFilter();
+      recordGrid();
+      observer.observe(document.body, { childList: true, subtree: true });
+      aggResume().catch(orStop);
+    })
+    .catch(orStop);
 })();
