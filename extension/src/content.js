@@ -113,17 +113,26 @@
    *        Only where verified on real markup; resale sites never qualify.
    * item:  the grid cell around each listing, hidden whole by the score filter so the grid closes
    *        up. Only where verified on real markup; elsewhere the filter hides the card itself.
+   * deal:  how the deal score is worked out, each site on its own, never from another site's prices:
+   *        'rrp'     a retailer selling new: the listing's own discount off the RRP it shows, against the
+   *                  brand's buy-at threshold (a threshold for buying new at a discount)
+   *        'history' Vinted: the listing's price against typical prices on that same Vinted country site
+   *                  (vinted.co.uk, vinted.fr, …), from listings the extension has seen there (market.js)
+   *        null      resale without a price history (Grailed, eBay): no deal score. A struck-through price
+   *                  there is the seller's earlier asking price, not an RRP, so the buy-at threshold doesn't apply.
    */
   const SITES = [
-    { id: 'vinted', name: 'Vinted', host: /(^|\.)vinted\.[a-z.]+$/, label: '[data-testid$="--description-title"]', card: null, title: null, item: '[data-testid="grid-item"]' },
-    { id: 'ssense', name: 'SSENSE', host: /(^|\.)ssense\.com$/, label: '', card: 'a[href*="/product/"]', title: null, fullPrice: true },
-    { id: 'grailed', name: 'Grailed', host: /(^|\.)grailed\.com$/, label: '[class*="designer" i]', card: 'a[href*="/listings/"]', title: null },
-    { id: 'farfetch', name: 'Farfetch', host: /(^|\.)farfetch\.com$/, label: '[data-component="ProductCardBrandName"],[data-component="ProductBrand"]', card: 'a[href*="/shopping/"]', title: null },
-    { id: 'yoox', name: 'Yoox', host: /(^|\.)yoox\.com$/, label: '[class*="brand" i]', card: 'a[href*="/item"]', title: null },
+    { id: 'vinted', name: 'Vinted', host: /(^|\.)vinted\.[a-z.]+$/, label: '[data-testid$="--description-title"]', card: null, title: null, item: '[data-testid="grid-item"]', deal: 'history' },
+    { id: 'ssense', name: 'SSENSE', host: /(^|\.)ssense\.com$/, label: '', card: 'a[href*="/product/"]', title: null, fullPrice: true, deal: 'rrp' },
+    { id: 'grailed', name: 'Grailed', host: /(^|\.)grailed\.com$/, label: '[class*="designer" i]', card: 'a[href*="/listings/"]', title: null, deal: null },
+    // Farfetch also sells pre-owned pieces in the same grids: those get no RRP deal score (see preOwned)
+    { id: 'farfetch', name: 'Farfetch', host: /(^|\.)farfetch\.com$/, label: '[data-component="ProductCardBrandName"],[data-component="ProductBrand"]', card: 'a[href*="/shopping/"]', title: null, deal: 'rrp' },
+    { id: 'yoox', name: 'Yoox', host: /(^|\.)yoox\.com$/, label: '[class*="brand" i]', card: 'a[href*="/item"]', title: null, deal: 'rrp' },
     {
       id: 'ebay',
       name: 'eBay',
       host: /(^|\.)ebay\.[a-z.]+$/,
+      deal: null,
       label: '',
       card: 'li.s-item, li.s-card, .s-item, .s-card',
       title: '.s-item__title, .s-card__title, .x-item-title__mainTitle, h1.x-item-title',
@@ -276,8 +285,15 @@
     if (!t) return NaN;
     const lastComma = t.lastIndexOf(',');
     const lastDot = t.lastIndexOf('.');
-    if (lastComma > lastDot) t = t.replace(/\./g, '').replace(',', '.'); // 1.234,56
-    else t = t.replace(/,/g, ''); // 1,234.56
+    if (lastComma >= 0 && lastDot >= 0) {
+      // both: the later one is the decimal point
+      t = lastComma > lastDot ? t.replace(/\./g, '').replace(',', '.') : t.replace(/,/g, ''); // 1.234,56 / 1,234.56
+    } else if (lastComma >= 0 || lastDot >= 0) {
+      // one kind: thousands when it repeats or has exactly three digits after it (£1,000, €1.290), else the decimal point (€12,50)
+      const sep = lastComma >= 0 ? ',' : '.';
+      const thousands = t.split(sep).length > 2 || t.length - t.lastIndexOf(sep) - 1 === 3;
+      t = thousands ? t.split(sep).join('') : t.replace(sep, '.');
+    }
     return parseFloat(t);
   }
 
@@ -341,7 +357,7 @@
     .prov { opacity: .6; }
   `;
 
-  function makeBadge(brand, discount, market, cat) {
+  function makeBadge(brand, discount, market, cat, why) {
     const host = document.createElement('span');
     host.className = 'mi-badge-host';
     host.style.cssText = 'all:initial;display:inline-block;vertical-align:middle;margin:0 0 0 6px;position:relative;z-index:2;line-height:0;';
@@ -366,7 +382,7 @@
     }
     root.innerHTML = `<style>${BADGE_CSS}</style><button type="button" class="${brand.provisional ? 'prov' : ''}" aria-label="Menswear Index: ${aria}">${inner}</button>`;
     const btn = root.querySelector('button');
-    const show = () => tooltip.show(btn, brand, discount, market, cat);
+    const show = () => tooltip.show(btn, brand, discount, market, cat, why);
     btn.addEventListener('mouseenter', show);
     btn.addEventListener('focus', show);
     btn.addEventListener('mouseleave', () => tooltip.hide());
@@ -411,7 +427,7 @@
       box = root.querySelector('.tip');
       document.body.appendChild(host);
     }
-    function show(anchor, b, discount, market, cat) {
+    function show(anchor, b, discount, market, cat, why) {
       ensure();
       clearTimeout(hideTimer);
       const [, label, bg, fg] = band(b.composite);
@@ -438,7 +454,7 @@
               : `${esc(b.name)} ${catName(market.cat)} (${market.n} listing${market.n === 1 ? '' : 's'}${market.basis === 'brand+tier' ? `, blended with ${TIERS[b.tier][0]} ${catName(market.cat)}` : market.basis === 'brand+family' ? `, blended with ${TIERS[b.tier][0]} ${market.family}` : ''})`;
         const cheaper = market.total < market.typical;
         const pct = Math.round(Math.abs(1 - market.total / market.typical) * 100);
-        return `<b>${money(market.total)}</b> total, ${pct ? `${pct}% ${cheaper ? 'below' : 'above'}` : 'in line with'} the typical ${money(market.typical)} for ${basis} on Vinted. Totals include buyer protection and postage.${market.condAdj ? ` Condition ${market.condAdj > 0 ? 'adds' : 'takes'} ${Math.abs(market.condAdj)}.` : ''}`;
+        return `<b>${money(market.total)}</b> total, ${pct ? `${pct}% ${cheaper ? 'below' : 'above'}` : 'in line with'} the typical ${money(market.typical)} for ${basis} on ${MARKET.marketOf(location.hostname) || 'Vinted'}. Totals include buyer protection and postage.${market.condAdj ? ` Condition ${market.condAdj > 0 ? 'adds' : 'takes'} ${Math.abs(market.condAdj)}.` : ''}`;
       };
       const deal = market
         ? marketText()
@@ -446,7 +462,11 @@
           ? cat === 'other'
             ? 'No deal score: the title doesn’t say what kind of item this is, and prices are only compared within a category (a brand’s T-shirts with its T-shirts, its jackets with its jackets).'
             : `Not enough price history yet for ${esc(b.name)} ${cat ? catName(cat) : 'in this category'}. The deal score appears once the extension has seen a few more.`
-          : discount == null
+          : why === 'resale'
+            ? `No deal score on ${site.name}: it’s resale, and a struck-through price here is the seller’s earlier asking price, not an RRP. The buy-at threshold (<b>${b.buyAt}%</b> off RRP) is for buying new.`
+            : why === 'preowned'
+              ? `Pre-owned, so no deal score: the buy-at threshold (<b>${b.buyAt}%</b> off RRP) is for buying new.`
+              : discount == null
             ? `No RRP on this listing, so no deal score. Buy at <b>${b.buyAt}%</b> off RRP or more.`
             : `${off} against a ${b.buyAt}% buy-at threshold, so the deal score is ${gap}.`;
       const dealHead =
@@ -493,16 +513,28 @@
     return card;
   }
   const hasBadge = (el) => !!el?.querySelector?.('.mi-badge-host');
+  /** A retailer's second-hand piece (Farfetch "Pre-owned"), priced as resale rather than as a discount off RRP. */
+  // read text piece by piece with spaces between, since elements side by side run together in textContent ("MonclerPre-owned")
+  function spacedText(el) {
+    const parts = [];
+    const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    for (let n = walk.nextNode(); n; n = walk.nextNode()) parts.push(n.nodeValue);
+    return parts.join(' ');
+  }
+  const preOwned = (card) => /\bpre-?owned\b|\bpre-?loved\b|\bsecond[- ]hand\b/i.test(spacedText(card));
 
   function inject(anchor, brand) {
     if (anchor.hasAttribute(DONE)) return;
     anchor.setAttribute(DONE, '1');
     const card = containerOf(anchor);
     if (card && card !== document.body && hasBadge(card)) return;
-    const discount = readDiscount(anchor);
-    const market = discount == null ? marketFor(anchor, brand) : null;
+    // each site's deal score on its own terms: the RRP on new-retail sites, Vinted's own price history, or none on resale
+    const box = card && card !== document.body ? card : anchor;
+    const why = site.deal == null ? 'resale' : site.deal === 'rrp' && preOwned(box) ? 'preowned' : null;
+    const discount = site.deal === 'rrp' && !why ? readDiscount(anchor) : null;
+    const market = site.deal === 'history' ? marketFor(anchor, brand) : null;
     const cat = market?.cat ?? (site.id === 'vinted' ? categoryOf(anchor, brand) : null);
-    anchor.insertAdjacentElement('afterend', makeBadge(brand, discount, market, cat));
+    anchor.insertAdjacentElement('afterend', makeBadge(brand, discount, market, cat, why));
     register(brand, card && card !== document.body ? card : anchor, discount, market);
   }
 
@@ -526,8 +558,9 @@
       const brandId = it.brandId !== undefined ? it.brandId : it.brandName ? (lookup(it.brandName, { allowCommon: true })?.id ?? null) : null;
       if (it.brandName && !brandId && it.brandId === undefined) noteUnknown(it.brandName);
       const { id, brandName, title, condition, price, total, currency } = it;
+      const market = MARKET.marketOf(location.hostname); // this Vinted country site: its prices are kept apart from the others
       const hint = it.hint ?? MARKET.hintFromUrl(location.href); // category clue when the title names none
-      recordBatch.push({ id, brandId, brandName, title, hint, condition, price, total, currency });
+      recordBatch.push({ id, market, brandId, brandName, title, hint, condition, price, total, currency });
     }
     if (recordBatch.length && !recordTimer)
       recordTimer = setTimeout(() => {

@@ -152,7 +152,7 @@ function enrich(list, hint = '') {
       continue;
     }
     const withFee = MARKET.withFeeOf(it);
-    it.totalPrice = withFee > 0 ? Math.round((withFee + MARKET.postageFor(it.currency, settings)) * 100) / 100 : null;
+    it.totalPrice = withFee > 0 ? Math.round((withFee + MARKET.postageFor(it.currency, settings, MARKET.marketOf(it.url))) * 100) / 100 : null;
     it.market = it.brand ? MARKET.dealFor({ ...it, score: it.score, tier: it.brand.tier }, stats, settings) : null;
     it.deal = it.market?.deal ?? null;
     if (!byKey.has(it.key)) byKey.set(it.key, []);
@@ -340,10 +340,12 @@ function renderFilters() {
   $('price-hint').textContent = retailScan()
     ? `The price shown on ${agg.site}, before delivery. Remembered for every scan.`
     : 'What you’d pay: item, buyer protection and postage. Remembered for every scan.';
-  const seen = stats?.count ?? 0;
+  // only this Vinted site's history counts: each country site is its own market
+  const where = scanMarket() || 'this Vinted site';
+  const seen = stats?.markets?.[scanMarket()] ?? 0;
   $('history').textContent = seen
-    ? `Typical prices come from ${plural(seen, 'Vinted listing')} the extension has seen in the last ${stats.windowDays} days, kept separate for each brand and category (${Object.keys(stats.cats || {}).length} categories so far)${stats.uncategorised ? `; ${plural(stats.uncategorised, 'listing')} whose title didn’t say what it was are left out` : ''}. They get better the more you browse and scan.`
-    : 'No price history yet. Every Vinted listing you browse or scan is added to it.';
+    ? `Typical prices come from ${plural(seen, 'listing')} the extension has seen on ${where} in the last ${stats.windowDays} days, kept separate for each brand and category. Other Vinted countries keep their own. ${stats.uncategorised ? `Listings whose title didn’t say what they were are left out. ` : ''}They get better the more you browse and scan.`
+    : `No price history for ${where} yet. Every listing you browse or scan there is added to it.`;
   const tierCounts = new Map();
   for (const it of items) if (it.brand) tierCounts.set(it.brand.tier, (tierCounts.get(it.brand.tier) || 0) + 1);
   chipGroup(
@@ -443,7 +445,7 @@ function card(it) {
     }[m.basis] ?? `${it.label} ${catName} (${m.n} listings)`;
     vs = h(
       'div',
-      { class: `vs ${m.total < m.typical ? 'good' : 'bad'}`, title: `Typical total for ${basis} on Vinted. Prices are only compared within a category. Totals include buyer protection and postage.` },
+      { class: `vs ${m.total < m.typical ? 'good' : 'bad'}`, title: `Typical total for ${basis} on ${MARKET.marketOf(it.url) || 'Vinted'}. Prices are only compared within a category. Totals include buyer protection and postage.` },
       `${pct ? `${pct}% ${m.total < m.typical ? 'below' : 'above'}` : 'At'} typical ${money(m.typical, it.currency)} for ${catName}`,
     );
   } else if (b) vs = h('div', { class: 'vs none' }, it.cat === 'other' ? 'Item type unclear from the title, so no deal score' : `Not enough ${it.label} ${catName} prices yet`);
@@ -609,7 +611,7 @@ function render() {
   const explain = {
     listings: retailScan()
       ? `Deal score = brand score adjusted for the discount off the RRP the listing shows, measured against the brand’s buy-at threshold (the discount worth waiting for). At exactly the threshold the deal score equals the brand score; the price moves it half as far as the raw discount would, and a discount adds at most ${DEAL_MAX_GAIN}, as RRPs are often inflated. Listings without an RRP get no deal score. ✓ marks a listing at or past its brand’s buy-at threshold.`
-      : 'Deal score = brand score adjusted for price: the total you’d pay (item + buyer protection + postage) against that brand’s typical total for the same kind of item on Vinted. Prices are only compared within a category: a brand’s T-shirts with its T-shirts, its denim jackets with its jackets, its boots with its boots. At the typical price the deal score equals the brand score; half price adds about 12. Condition adds or takes a little. Listings whose title doesn’t say what they are get no deal score.',
+      : 'Deal score = brand score adjusted for price: the total you’d pay (item + buyer protection + postage) against that brand’s typical total for the same kind of item on the same Vinted country site (each keeps its own price history). Prices are only compared within a category: a brand’s T-shirts with its T-shirts, its denim jackets with its jackets, its boots with its boots. At the typical price the deal score equals the brand score; half price adds about 12. Condition adds or takes a little. Listings whose title doesn’t say what they are get no deal score.',
     brands: 'Each brand in the scan, with its listings that match the filters. Click a brand to see its listings.',
     saved: 'Listings you saved, kept across scans until you remove them. Deal scores are worked out again from the latest price history. Filters don’t apply here.',
   }[mode];
@@ -704,7 +706,8 @@ function bindFilters() {
   $('postage').addEventListener('change', async (e) => {
     const v = parseFloat(e.target.value);
     const currency = cur() || 'GBP';
-    const postage = { ...(typeof settings.postage === 'object' ? settings.postage : {}), [currency]: Number.isFinite(v) && v >= 0 ? v : MARKET.DEFAULT_POSTAGE[currency] ?? 0 };
+    // kept for this Vinted site, so another country's postage (in the same currency or not) is left alone
+    const postage = { ...(typeof settings.postage === 'object' ? settings.postage : {}), [scanMarket() || currency]: Number.isFinite(v) && v >= 0 ? v : MARKET.DEFAULT_POSTAGE[currency] ?? 0 };
     const cur0 = (await api.storage.local.get(SETTINGS_KEY))[SETTINGS_KEY] || {};
     await api.storage.local.set({ [SETTINGS_KEY]: { ...cur0, postage } });
   });
@@ -782,10 +785,13 @@ function savePrefs() {
   api.storage.local.set({ [PREFS_KEY]: { priceMin: f.priceMin, priceMax: f.priceMax } });
 }
 
+/** The Vinted country site this scan is from (vinted.co.uk, vinted.fr, …): its prices and postage are its own. */
+const scanMarket = () => MARKET.marketOf(agg?.origin || agg?.startUrl || '');
+
 function showPostage() {
   const currency = cur() || 'GBP';
-  $('postage').value = String(MARKET.postageFor(currency, settings));
-  $('postage-currency').textContent = currency;
+  $('postage').value = String(MARKET.postageFor(currency, settings, scanMarket()));
+  $('postage-currency').textContent = scanMarket() ? `${currency}, ${scanMarket()}` : currency;
 }
 
 async function init() {

@@ -158,7 +158,7 @@ api.storage.onChanged.addListener((changes, area) => {
 /* ---------- market prices (the deal score's price history) ---------- */
 // Listings arrive from the content script (pages browsed and scans); they're saved to IndexedDB and the typical
 // prices are rebuilt a few seconds later and published to storage, where the pages read them.
-const { saveObservations, allObservations, pruneObservations, buildStats, observation, STATS_KEY } = globalThis.MIMarket;
+const { saveObservations, allObservations, pruneObservations, migrateObservations, buildStats, observation, STATS_KEY } = globalThis.MIMarket;
 let statsTimer = 0;
 let marketQueue = Promise.resolve();
 
@@ -181,6 +181,7 @@ function addListings(rows) {
 
 /** Seed the price history from scans saved before it existed. */
 async function seedMarketFromScans() {
+  await migrateObservations(); // listings saved before each Vinted site had its own history
   const all = await api.storage.local.get(null);
   const rows = [];
   // only Vinted scans: the history holds Vinted prices, and a Yoox scan's prices are retail

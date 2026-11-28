@@ -1,6 +1,7 @@
 /* Menswear Index — market prices and the deal score (shared by background, content script and results page).
  *
- * Every Vinted listing the extension sees is saved in the extension's IndexedDB (database mi-market): brand,
+ * Every Vinted listing the extension sees is saved in the extension's IndexedDB (database mi-market): the Vinted
+ * country site it was seen on (vinted.co.uk, vinted.fr, …: each is its own market, and their histories never mix), brand,
  * category (read from the title, or from the search it was found in), condition, item price and the price with
  * Vinted's buyer-protection fee. From that history the background builds a "typical price" for each brand in
  * each category (the median total): about 30 categories, so a brand's T-shirts, denim jackets, parkas, boots and
@@ -130,20 +131,39 @@
   const protectionFee = (price) => round2(0.7 + 0.05 * price);
   /** Price including buyer protection: the listing's own figure when it has one, else the fee estimate. */
   const withFeeOf = (item) => (item.total > item.price ? item.total : item.price > 0 ? round2(item.price + protectionFee(item.price)) : NaN);
-  const postageFor = (currency, settings) => {
+  // the postage estimate for one Vinted site (postage differs between countries sharing a currency), else for its currency
+  const postageFor = (currency, settings, market) => {
     const p = settings?.postage;
     if (typeof p === 'number' && p >= 0) return p;
+    if (market && p && typeof p === 'object' && typeof p[market] === 'number') return p[market];
     if (p && typeof p === 'object' && typeof p[currency] === 'number') return p[currency];
     return DEFAULT_POSTAGE[currency] ?? 0;
   };
+  /* ---------- markets: each Vinted country site on its own ---------- */
+  /** The Vinted country site in an address or host name ("https://www.vinted.co.uk/items/1" -> "vinted.co.uk"), or "". */
+  function marketOf(urlOrHost) {
+    let host = String(urlOrHost || '');
+    try {
+      if (host.includes('/')) host = new URL(host).hostname;
+    } catch {
+      return '';
+    }
+    return (host.toLowerCase().match(/vinted\.[a-z.]+$/) || [])[0] || '';
+  }
+  // listings saved before markets were recorded: the site follows from the currency, except the euro, which many share
+  const LEGACY_MARKET = { GBP: 'vinted.co.uk', PLN: 'vinted.pl', CZK: 'vinted.cz', HUF: 'vinted.hu', RON: 'vinted.ro', USD: 'vinted.com', SEK: 'vinted.se', DKK: 'vinted.dk' };
+  const listingMarket = (item) => item.market || marketOf(item.url) || LEGACY_MARKET[item.currency] || '';
+
   const brandKeyOf = (brandId, brandName) => (brandId ? `id:${brandId}` : `raw:${fold(brandName) || '-'}`);
 
   /** The record saved for a listing. */
   function observation(item, now = Date.now()) {
     const withFee = withFeeOf(item);
-    if (!item.id || !(withFee > 0)) return null;
+    const market = listingMarket(item);
+    if (!item.id || !(withFee > 0) || !market) return null;
     return {
-      id: String(item.id),
+      id: `${market}:${item.id}`, // the same listing seen on two country sites counts once in each
+      market,
       brandId: item.brandId || null,
       brandName: item.brandName || '',
       brandKey: brandKeyOf(item.brandId, item.brandName),
@@ -197,6 +217,26 @@
     return req.result;
   }
 
+  /** Listings saved before markets were recorded: give each its Vinted site (from its currency), or drop it if that can't be told. */
+  async function migrateObservations() {
+    const db = await openDb();
+    const tx = db.transaction(STORE, 'readwrite');
+    const store = tx.objectStore(STORE);
+    store.openCursor().onsuccess = (e) => {
+      const c = e.target.result;
+      if (!c) return;
+      const row = c.value;
+      if (!row.market) {
+        c.delete();
+        const market = LEGACY_MARKET[row.currency];
+        const id = `${market}:${row.id}`;
+        if (market) store.get(id).onsuccess = (g) => g.target.result || store.put({ ...row, id, market });
+      }
+      c.continue();
+    };
+    await done(tx);
+  }
+
   async function pruneObservations(days = KEEP_DAYS) {
     const db = await openDb();
     const tx = db.transaction(STORE, 'readwrite');
@@ -224,12 +264,13 @@
   function buildStats(rows, tierOf) {
     const cutoff = Date.now() - WINDOW_DAYS * 864e5;
     const groups = { b: new Map(), t: new Map(), f: new Map(), c: new Map() };
+    const markets = {};
     const push = (m, k, v) => (m.has(k) ? m.get(k).push(v) : m.set(k, [v]));
     const cats = {};
     let count = 0;
     let uncategorised = 0;
     for (const r of rows) {
-      if (!(r.withFee > 0) || r.seenAt < cutoff) continue;
+      if (!(r.withFee > 0) || r.seenAt < cutoff || !r.market) continue;
       const cat = categorise(r.title, r.brandName, r.hint);
       if (cat === 'other') {
         uncategorised++;
@@ -237,7 +278,9 @@
       }
       count++;
       cats[cat] = (cats[cat] || 0) + 1;
-      const cur = r.currency || '?';
+      markets[r.market] = (markets[r.market] || 0) + 1;
+      // every key starts with the market, so one Vinted site's prices never set another's typical price
+      const cur = `${r.market}|${r.currency || '?'}`;
       push(groups.b, `${cur}|${r.brandKey}|${cat}`, r.withFee);
       const tier = r.brandId ? tierOf(r.brandId) : null;
       if (tier) {
@@ -247,7 +290,7 @@
       push(groups.c, `${cur}|${cat}`, r.withFee);
     }
     const out = (m) => Object.fromEntries([...m].map(([k, v]) => [k, [round2(median(v)), v.length]]));
-    return { v: 2, builtAt: Date.now(), count, uncategorised, cats, windowDays: WINDOW_DAYS, b: out(groups.b), t: out(groups.t), f: out(groups.f), c: out(groups.c) };
+    return { v: 3, builtAt: Date.now(), count, uncategorised, cats, markets, windowDays: WINDOW_DAYS, b: out(groups.b), t: out(groups.t), f: out(groups.f), c: out(groups.c) };
   }
 
   /* ---------- the deal score ---------- */
@@ -266,10 +309,12 @@
     if (listing.score == null || !stats?.b) return null;
     const withFee = withFeeOf(listing);
     if (!(withFee > 0)) return null;
-    const cur = listing.currency || '?';
+    const market = listingMarket(listing);
+    if (!market || stats.v !== 3) return null; // stats from before markets were kept apart don't count
+    const cur = `${market}|${listing.currency || '?'}`;
     const cat = categorise(listing.title, listing.brandName, listing.hint);
     if (cat === 'other') return null;
-    const postage = postageFor(cur, settings);
+    const postage = postageFor(listing.currency || '?', settings, market);
     const B = stats.b[`${cur}|${brandKeyOf(listing.brandId, listing.brandName)}|${cat}`];
     const T = listing.tier ? stats.t?.[`${cur}|${listing.tier}|${cat}`] : null;
     const F = listing.tier && stats.f ? stats.f[`${cur}|${listing.tier}|${FAMILY[cat]}`] : null;
@@ -304,6 +349,8 @@
   globalThis.MIMarket = {
     STATS_KEY,
     fold,
+    marketOf,
+    migrateObservations,
     CATEGORY_LABEL,
     FAMILY,
     categoryIn,
