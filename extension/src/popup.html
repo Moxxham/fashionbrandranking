@@ -97,7 +97,7 @@
           <span style="flex: 1">pages from here</span>
           <button id="agg-start" type="button">Scan</button>
         </div>
-        <label style="font-size: 12px"><input type="checkbox" id="agg-buttons" /> Click through the page buttons in this tab</label>
+        <label style="font-size: 12px" id="agg-buttons-row"><input type="checkbox" id="agg-buttons" /> Click through the page buttons in this tab</label>
       </div>
       <div class="status" id="agg-status"></div>
       <div class="err" id="agg-error" hidden></div>
@@ -105,7 +105,7 @@
         <button id="agg-stop" class="ghost" type="button" hidden>Stop</button>
         <button id="agg-open" class="ghost" type="button" hidden>Open results</button>
       </div>
-      <div class="hint">Collects every listing from this search, page after page, into one list. There you can filter by score, price, size and condition, compare brands, rank listings by deal score (brand score adjusted for the total price against that brand’s typical Vinted price), and save listings. By default it reads the pages in the background. Tick the box to have it click the page buttons in this tab instead; it does this anyway if the background read fails. Leave the tab open while it scans.</div>
+      <div class="hint" id="agg-hint">Collects every listing from this search, page after page, into one list. There you can filter by score, price, size and condition, compare brands, rank listings by deal score (brand score adjusted for the total price against that brand’s typical Vinted price), and save listings. By default it reads the pages in the background. Tick the box to have it click the page buttons in this tab instead; it does this anyway if the background read fails. Leave the tab open while it scans.</div>
     </section>
 
     <section>

@@ -124,17 +124,19 @@
         <input type="range" id="min-deal" min="40" max="90" step="1" value="40" aria-label="Minimum deal score" />
         <div class="head"><span>Minimum brand score</span><b id="min-value">Off</b></div>
         <input type="range" id="min" min="40" max="85" step="1" value="40" aria-label="Minimum brand score" />
-        <div class="hint">A minimum hides listings without that score: brands not in the index, and listings without enough price history for a deal score.</div>
+        <div class="hint">A minimum hides listings without that score: brands not in the index, and listings without a deal score.</div>
 
         <h2>Total price</h2>
         <div class="pair">
           <input type="number" id="price-min" min="0" step="1" placeholder="Min" aria-label="Minimum total price" />
           <input type="number" id="price-max" min="0" step="1" placeholder="Max" aria-label="Maximum total price" />
         </div>
-        <div class="hint">What you’d pay: item, buyer protection and postage. Remembered for every scan.</div>
-        <div class="head" style="margin-top: 8px"><label for="postage">Postage estimate (<span id="postage-currency">GBP</span>)</label></div>
-        <input type="number" id="postage" min="0" step="0.01" aria-label="Postage estimate" />
-        <div class="hint" id="history"></div>
+        <div class="hint" id="price-hint">What you’d pay: item, buyer protection and postage. Remembered for every scan.</div>
+        <div id="postage-wrap">
+          <div class="head" style="margin-top: 8px"><label for="postage">Postage estimate (<span id="postage-currency">GBP</span>)</label></div>
+          <input type="number" id="postage" min="0" step="0.01" aria-label="Postage estimate" />
+          <div class="hint" id="history"></div>
+        </div>
 
         <h2>Search</h2>
         <input type="text" id="q" placeholder="Title or brand" spellcheck="false" />

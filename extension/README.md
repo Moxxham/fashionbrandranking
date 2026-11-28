@@ -17,7 +17,15 @@ Open the popup on any supported listings page:
 - **Sort this page by score** moves the best-scoring listings to the top of the grid, with unrecognised brands last. It uses the CSS `order` property, so the site's markup is untouched; it works where listings sit in a flex or grid container (Vinted) and does nothing elsewhere. Like the filter, it lasts until the page reloads.
 - **Spotlight** (Off / 70+ / 75+ / 80+) outlines every listing whose score (deal score if it has one, otherwise index score) is at or above that level, on this page and as more load. It's a setting, so it stays on across pages and sites. It outlines the good listings rather than dimming the rest, because an unrecognised brand isn't necessarily a bad one.
 
-## Scan several pages (Vinted)
+## Scan several pages (Vinted, Yoox)
+
+**On Yoox,** the same popup section works on any listings page (a category, designer or search page with at least a few products). Yoox has no listings API to read, so it always works in the tab. On each page it scrolls to the bottom step by step so that every lazily loaded listing and photo appears, reads the grid, then clicks the **next-page arrow** and waits for the new grid. Each card gives its brand (the element labelled as one, else the first text that is a brand in the index), its item type (a category or title element, else the image's alt text), its price and its RRP ("Reference price", or a struck-through price). A listing is identified by the product code in its link (`/uk/16154235XU/item`).
+
+It looks for the arrow in the page-number bar, a navigation element holding numbered page controls, outside the header and footer. It takes a control that says it goes forward (in its label, title, class, test id, text or icon: "next", "›", "chevron-right" and so on, in six languages), or else an icon-only control after the last page number. A greyed-out arrow means the last page. If there's no arrow, it falls back to a link to page N+1, then to the address with `page=N+1`. The highest number in the page bar sets the page total, so it stops on the last page.
+
+In the results tab a Yoox scan's price is the price shown on Yoox, with no buyer protection or postage. Its deal score is the badge's RRP deal score: the brand score adjusted for the discount against the brand's buy-at threshold. Each card shows the discount and the buy-at threshold, ✓ when the listing is at or past it, and the RRP under the price. Listings can also be sorted by discount, and the CSV has `rrp` and `discount_pct` columns. Yoox listings never go into the Vinted price history.
+
+**Tested (November 2026)** in headless Chrome against a mock Yoox served at `www.yoox.com`, with cards that load as the page scrolls. Two kinds of page bar were tested: icon-only arrow buttons that redraw the grid in place, and labelled arrow links that load a new page. Tests covered stopping at the page count, asking for more pages than exist, the RRP deal score and the results tab. Yoox blocks automated browsers, so the arrow and card readers follow general patterns. They are best-effort until checked on the live site.
 
 On a Vinted search or catalogue page, the popup's **Scan several pages** collects every listing from 3, 5, 10, 20 or 50 result pages, starting at the current one, and opens them in a results tab.
 

@@ -182,7 +182,7 @@ async function sendFilter() {
   }
 }
 
-/* ---------- scan several pages (Vinted) ---------- */
+/* ---------- scan several pages (Vinted, Yoox) ---------- */
 const AGG_KEY = 'mi-agg';
 let pageState = null;
 let lastAgg = null; // a summary of the latest scan, without its listings
@@ -195,11 +195,20 @@ function takeAgg(a) {
   lastAgg = a ? { ...a, count: a.count ?? a.items?.length ?? 0, items: undefined } : null;
 }
 
+// Yoox has no listings API, so a Yoox scan always steps through the pages in its tab
+const RETAIL_HINT =
+  'Collects every listing from this Yoox page and the ones after it into one list: it scrolls each page so every listing loads, then clicks the next-page arrow. There you can filter by score, price and category, compare brands, rank listings by deal score (brand score adjusted for the discount against the RRP the listing shows), and save listings. Leave the tab open while it scans.';
+let vintedHint = '';
+
 function renderAgg() {
   const supported = !!pageState?.aggregate?.supported;
+  const retail = pageState?.aggregate?.site === 'yoox';
   $('agg').hidden = !supported && !lastAgg;
   const running = aggLive(lastAgg);
   $('agg-controls').hidden = !supported || running;
+  $('agg-buttons-row').hidden = retail;
+  vintedHint ||= $('agg-hint').textContent;
+  $('agg-hint').textContent = retail ? RETAIL_HINT : vintedHint;
   $('agg-stop').hidden = !running;
   $('agg-open').hidden = !lastAgg;
   $('agg-count').textContent = lastAgg ? plural(lastAgg.count, 'listing') : '';
@@ -207,7 +216,8 @@ function renderAgg() {
     $('agg-status').textContent = '';
     return;
   }
-  const how = lastAgg.method === 'api' ? 'reading in the background' : lastAgg.method === 'pages' ? 'clicking through the page buttons' : 'starting';
+  const how =
+    lastAgg.method === 'api' ? 'reading in the background' : lastAgg.method === 'pages' ? (lastAgg.retail ? 'clicking the next-page arrow' : 'clicking through the page buttons') : 'starting';
   const of = lastAgg.totalPages ? Math.min(lastAgg.maxPages, lastAgg.totalPages - lastAgg.startPage + 1) : lastAgg.maxPages;
   $('agg-status').textContent = running
     ? `Scanning page ${Math.min(lastAgg.pagesDone + 1, of)} of ${of}, ${how}…`
@@ -232,7 +242,7 @@ async function startAgg() {
     await api.tabs.create({ url: resultsUrl(st?.id), active: st?.method === 'api' });
   } catch (e) {
     $('agg-error').hidden = false;
-    $('agg-error').textContent = e?.message?.includes('Receiving end') ? 'Reload the Vinted page, then try again.' : String(e?.message || e);
+    $('agg-error').textContent = e?.message?.includes('Receiving end') ? `Reload the ${pageState?.site || 'Vinted'} page, then try again.` : String(e?.message || e);
   } finally {
     btn.disabled = false;
     btn.textContent = 'Scan';

@@ -6,7 +6,7 @@
  * index score adjusted for the discount against the brand's buy-at threshold. Badges render in shadow DOM so site CSS can't reach them;
  * a MutationObserver picks up cards added by infinite scroll. From the popup, listings scoring
  * below a chosen level can be hidden until the page reloads, and the grid sorted by score.
- * On Vinted, the aggregate mode collects every listing across several result pages for the
+ * On Vinted and Yoox, the aggregate mode collects every listing across several result pages for the
  * results tab (results.html).
  */
 (() => {
@@ -220,13 +220,17 @@
    * "Reference price" and so on) and a lower current price. On a
    * full-price retailer, a single unstruck price is the RRP itself, so 0. Otherwise null.
    */
+  /** The prices shown inside an element, each marked as an RRP (struck through or labelled) or not. */
+  const pricesIn = (node) =>
+    [...node.querySelectorAll('span, div, p, s, del, strong, b, ins, mark, em')]
+      .filter((el) => isLeaf(el) && el.textContent.trim().length <= 32 && looksLikePrice(cleanPrice(el.textContent)))
+      .map((el) => ({ el, value: parseAmount(cleanPrice(el.textContent)), was: struck(el) || labelledRrp(el) }))
+      .filter((p) => p.value > 0);
+
   function readDiscount(from) {
     let node = from;
     for (let depth = 0; depth < 7 && node && node !== document.body; depth++, node = node.parentElement) {
-      const prices = [...node.querySelectorAll('span, div, p, s, del, strong, b, ins, mark, em')]
-        .filter((el) => isLeaf(el) && el.textContent.trim().length <= 32 && looksLikePrice(cleanPrice(el.textContent)))
-        .map((el) => ({ el, value: parseAmount(cleanPrice(el.textContent)), was: struck(el) || labelledRrp(el) }))
-        .filter((p) => p.value > 0);
+      const prices = pricesIn(node);
       if (!prices.length) continue;
       const was = prices.filter((p) => p.was).map((p) => p.value);
       const now = prices.filter((p) => !p.was).map((p) => p.value);
@@ -639,14 +643,16 @@
   }
 
   /* ------------------------------------------------------------------ */
-  /* Aggregate (Vinted)                                                  */
+  /* Aggregate (Vinted, Yoox)                                            */
   /* ------------------------------------------------------------------ */
 
   // Collects every listing across several result pages into storage for the results tab
-  // (results.html). It first reads Vinted's own catalogue API, which serves the same listings as the
+  // (results.html). On Vinted it first reads Vinted's own catalogue API, which serves the same listings as the
   // page buttons, 96 at a time, without touching this tab. If that fails or disagrees with the grid on
   // screen, it steps through the page buttons in this tab instead, picking up again after each page
   // load (the run is remembered in sessionStorage, which is per tab and survives reloads).
+  // On Yoox there is no API to read, so it always steps through the pages in this tab: it scrolls each page
+  // to the bottom so every lazily loaded listing appears, reads the grid, then clicks the next-page arrow.
   const AGG_KEY = 'mi-agg';
   const RUN_KEY = 'mi-agg-run';
   const AGG_MAX_PAGES = 50;
@@ -658,13 +664,69 @@
   let aggIds = new Set();
   let aggActive = false;
 
-  const itemIdOf = (href) => (String(href || '').match(/\/items\/(\d+)/) || [])[1] || null;
+  const RETAIL_SCAN = site.id === 'yoox'; // a retailer scanned by stepping through its pages, with RRP deal scores
+
+  /** A listing's id from its link: /items/123 on Vinted; on Yoox the product code in /uk/16154235XU/item (or cod10=). */
+  function itemIdOf(href) {
+    const s = String(href || '');
+    if (!RETAIL_SCAN) return (s.match(/\/items\/(\d+)/) || [])[1] || null;
+    return (s.match(/\/([A-Za-z0-9]{6,})\/item(?:[/?#]|$)/) || s.match(/[?#&]cod10=([A-Za-z0-9]+)/i) || [])[1]?.toUpperCase() || null;
+  }
+  /** Yoox: the product links in the listings grid (not the header, footer, menus or dialogs), first link per listing. */
+  function retailLinks() {
+    const seen = new Map();
+    for (const a of document.querySelectorAll('a[href*="/item"]')) {
+      if (a.closest('header, footer, nav, aside, [role="dialog"], .mi-badge-host')) continue;
+      const id = itemIdOf(a.getAttribute('href'));
+      if (id && !seen.has(id)) seen.set(id, a);
+    }
+    return seen;
+  }
   const gridIds = () =>
-    site.item ? [...new Set([...document.querySelectorAll(`${site.item} a[href*="/items/"]`)].map((a) => itemIdOf(a.getAttribute('href'))).filter(Boolean))] : [];
-  const currentPage = () => Math.max(1, parseInt(new URL(location.href).searchParams.get('page'), 10) || 1);
-  const aggSupported = () => site.id === 'vinted' && (/^\/(catalog|brand)(\/|$)/.test(location.pathname) || gridIds().length > 0);
-  const queryLabel = () =>
-    new URL(location.href).searchParams.get('search_text') || document.title.replace(/\s*[|–-]\s*Vinted.*$/i, '').trim() || location.pathname;
+    RETAIL_SCAN
+      ? [...retailLinks().keys()]
+      : site.item
+        ? [...new Set([...document.querySelectorAll(`${site.item} a[href*="/items/"]`)].map((a) => itemIdOf(a.getAttribute('href'))).filter(Boolean))]
+        : [];
+
+  // the page-number bar: a navigation element (not the site's own menus) holding numbered page controls
+  const PAGER = 'nav, [role="navigation"], [class*="paginat" i], [class*="pager" i], [aria-label*="paginat" i], [data-testid*="paginat" i]';
+  const isNumber = (el) => /^\s*\d{1,4}\s*$/.test(el.textContent);
+  const pagerControls = (p) => [...p.querySelectorAll('a[href], button, [role="button"]')];
+  function pagers() {
+    const all = [...document.querySelectorAll(PAGER)].filter((p) => !p.closest('header, footer') && pagerControls(p).some(isNumber));
+    return all.filter((p) => !all.some((q) => q !== p && p.contains(q))); // the innermost bar, not the page wrapper around it
+  }
+  /** The page number this tab shows: from the address, else the page bar's current page, else 1. */
+  function currentPage() {
+    const fromUrl = parseInt(new URL(location.href).searchParams.get('page'), 10);
+    if (fromUrl > 0) return fromUrl;
+    for (const p of pagers()) {
+      const cur = p.querySelector('[aria-current="page"], [aria-current="true"], [class*="active" i], [class*="current" i], [class*="selected" i]');
+      const n = cur && parseInt(cur.textContent.trim(), 10);
+      if (n > 0) return n;
+    }
+    return 1;
+  }
+  /** The highest page number in the page bar ("1 2 3 … 42" -> 42), or null. */
+  function pagerMax() {
+    const ns = pagers().flatMap((p) => pagerControls(p).filter(isNumber).map((el) => parseInt(el.textContent, 10)));
+    return ns.length ? Math.max(...ns) : null;
+  }
+
+  const aggSupported = () =>
+    site.id === 'vinted'
+      ? /^\/(catalog|brand)(\/|$)/.test(location.pathname) || gridIds().length > 0
+      : RETAIL_SCAN && !/\/item(\/|$)/.test(location.pathname) && gridIds().length >= 4;
+  const queryLabel = () => {
+    const q = new URL(location.href).searchParams;
+    return (
+      q.get('search_text') ||
+      q.get('textsearch') ||
+      document.title.replace(/\s*[|–-]\s*(Vinted|YOOX).*$/i, '').replace(/:\s*shop online.*$/i, '').trim() ||
+      location.pathname
+    );
+  };
   const CURRENCY_CODES = [
     [/£/, 'GBP'],
     [/€/, 'EUR'],
@@ -680,6 +742,7 @@
     return {
       supported: aggSupported(),
       running: aggActive,
+      site: site.id,
       id: agg?.id ?? null,
       method: agg?.method ?? null,
       pagesDone: agg?.pagesDone ?? 0,
@@ -876,8 +939,105 @@
     };
   }
 
+  /* --- Yoox listings --- */
+
+  // category clues in a Yoox address: the search words and the listing page's name (/uk/men/shoponline/coats%20and%20jackets_c)
+  function retailHint() {
+    const u = new URL(location.href);
+    let path = u.pathname;
+    try {
+      path = decodeURIComponent(path);
+    } catch {
+      /* not valid percent-encoding */
+    }
+    const words = path.split('/').filter((s) => /_[a-z]$/i.test(s)).map((s) => s.replace(/_[a-z]$/i, '').replace(/[-_+]/g, ' '));
+    return [u.searchParams.get('textsearch') || '', ...words].join(' ').trim();
+  }
+
+  const shortText = (el) => {
+    const t = el?.textContent.replace(/\s+/g, ' ').trim() || '';
+    return t.length >= 1 && t.length <= 80 ? t : '';
+  };
+
+  /** The card around a Yoox product link: the largest ancestor whose product links all go to this one listing. */
+  function retailCell(link, id) {
+    let cell = link;
+    for (let n = link.parentElement, d = 0; n && n !== document.body && d < 8; n = n.parentElement, d++) {
+      const ids = new Set([...n.querySelectorAll('a[href*="/item"]')].map((a) => itemIdOf(a.getAttribute('href'))).filter(Boolean));
+      if (ids.size > 1 || (ids.size === 1 && !ids.has(id))) break;
+      cell = n;
+    }
+    return cell;
+  }
+
+  /** One Yoox listing as data: brand, item type, price and RRP, photo. */
+  function harvestRetail(link, id) {
+    const cell = retailCell(link, id);
+    const leaves = [...cell.querySelectorAll('span, p, div, h2, h3, h4, strong, b')].filter((el) => isLeaf(el) && shortText(el));
+    const prices = pricesIn(cell);
+    const priceEls = new Set(prices.map((p) => p.el));
+    const words = leaves.filter((el) => !priceEls.has(el) && !/\d\s*%|^[-–]?\d/.test(el.textContent.trim()) && !RRP_LABEL.test(el.textContent));
+    // the brand: the element the site labels as one, else the first text that is a brand in the index
+    const labelled = [...cell.querySelectorAll(site.label)].find((el) => el.childElementCount <= 2 && shortText(el) && !looksLikePrice(cleanPrice(el.textContent)));
+    let brandName = shortText(labelled);
+    if (!brandName) brandName = shortText(words.find((el) => lookup(el.textContent, { allowCommon: false })));
+    // the item type ("Jacket", "Sneakers"): a category or title element, else the image's alt text, else the other words
+    const fb = fold(brandName);
+    const notBrand = (el) => fold(el.textContent) !== fb;
+    const titled = words.find((el) => notBrand(el) && /microcat|categor|title|descr|name/i.test(`${el.className?.baseVal ?? el.className ?? ''} ${el.parentElement?.className ?? ''}`) && !/brand/i.test(el.className || ''));
+    const img = cell.querySelector('img');
+    const alt = img?.alt?.trim() || '';
+    const title =
+      shortText(titled) ||
+      (alt && fold(alt) !== fb ? alt : '') ||
+      words
+        .filter(notBrand)
+        .map((el) => el.textContent.trim())
+        .filter((t) => !/^(new|sale|new arrival|new season|exclusive|sizes?:?)$/i.test(t))
+        .slice(0, 3)
+        .join(' ');
+    const was = prices.filter((p) => p.was).map((p) => p.value);
+    const now = prices.filter((p) => !p.was).map((p) => p.value);
+    const price = now.length ? Math.min(...now) : was.length ? Math.min(...was) : NaN;
+    const rrp = was.length && Math.max(...was) > price ? Math.max(...was) : null;
+    const src = img?.currentSrc || img?.getAttribute('src') || img?.getAttribute('data-src') || '';
+    return {
+      id,
+      retail: true,
+      url: new URL(link.getAttribute('href'), location.href).href,
+      title,
+      brandName,
+      hint: retailHint(),
+      size: '',
+      condition: '',
+      price,
+      rrp,
+      discount: rrp ? Math.round((1 - price / rrp) * 100) : null,
+      total: NaN,
+      currency: currencyOf(prices.find((p) => !p.was)?.el.textContent || prices[0]?.el.textContent || ''),
+      photo: /^data:/.test(src) ? '' : src ? new URL(src, location.href).href : '',
+      favourites: null,
+      views: null,
+    };
+  }
+
+  /** Scrolls down the page step by step, so a grid that loads listings (and their photos) as they come into view shows them all. */
+  async function loadWholeGrid() {
+    window.scrollTo(0, 0);
+    await sleep(300);
+    // stops once the page won't scroll further three times running (at the bottom, with nothing more loading)
+    for (let i = 0, stuck = 0; i < 80 && aggActive && stuck < 3; i++) {
+      const before = window.scrollY;
+      window.scrollBy(0, Math.round(window.innerHeight * 0.85));
+      await sleep(160);
+      stuck = window.scrollY === before ? stuck + 1 : 0;
+    }
+    await sleep(500);
+  }
+
   /** Every listing in the grid on screen. */
-  const harvestDom = () => [...document.querySelectorAll(site.item)].map(harvestCell).filter(Boolean);
+  const harvestDom = () =>
+    RETAIL_SCAN ? [...retailLinks()].map(([id, a]) => harvestRetail(a, id)) : [...document.querySelectorAll(site.item)].map(harvestCell).filter(Boolean);
 
   async function waitUntil(test, ms) {
     for (const end = Date.now() + ms; Date.now() < end; await sleep(200)) if (test()) return true;
@@ -901,8 +1061,52 @@
     return gridIds();
   }
 
+  // what a next-page arrow says about itself, in its label, class, test id, text or icon (English, French, German, Italian, Spanish, Dutch)
+  const NEXT_RE = /\bnext\b|›|→|»|>|chevron[-_ ]?right|arrow[-_ ]?right|icon[-_ ]?right|caret[-_ ]?right|\bright\b|forward|suivant|weiter|nächste|successiv|siguiente|volgende/i;
+  const PREV_RE = /\bprev|previous|‹|←|«|<|chevron[-_ ]?left|arrow[-_ ]?left|\bleft\b|\bback\b|précédent|precedent|zurück|vorherige|precedente|anterior|vorige/i;
+  const cls = (el) => el?.getAttribute?.('class') || '';
+  const describe = (el) =>
+    [
+      el.getAttribute('rel'),
+      el.getAttribute('aria-label'),
+      el.getAttribute('title'),
+      cls(el),
+      el.dataset?.testid,
+      el.textContent.trim(),
+      ...[...el.querySelectorAll('svg, use, i, img, span')].slice(0, 4).map((n) => `${cls(n)} ${n.getAttribute('href') || n.getAttribute('xlink:href') || ''} ${n.getAttribute('alt') || ''} ${n.getAttribute('aria-label') || ''}`),
+    ]
+      .filter(Boolean)
+      .join(' ');
+  const inactive = (el) =>
+    el.disabled ||
+    el.getAttribute('aria-disabled') === 'true' ||
+    /\bdisabled\b|is-disabled|--disabled/i.test(`${cls(el)} ${cls(el.parentElement)}`) ||
+    (el.matches('a') && !el.getAttribute('href')?.replace('#', '')) ||
+    el.getClientRects().length === 0;
+
+  /** Yoox: the next-page arrow in the page bar, by what it says (or its icon), else the icon-only control after the page numbers. */
+  function nextArrow() {
+    for (const p of pagers()) {
+      const controls = pagerControls(p);
+      const named = controls.find((el) => !isNumber(el) && !inactive(el) && NEXT_RE.test(describe(el)) && !PREV_RE.test(`${el.getAttribute('aria-label') || ''} ${el.getAttribute('rel') || ''} ${el.textContent}`));
+      if (named) return named;
+      // an arrow with nothing to read: the last control, if it comes after the page numbers and isn't a number itself
+      const lastNumber = controls.findLastIndex(isNumber);
+      const after = controls.slice(lastNumber + 1).filter((el) => !isNumber(el));
+      if (lastNumber >= 0 && after.length) {
+        const arrow = after[after.length - 1];
+        return inactive(arrow) ? null : arrow; // a greyed-out arrow: this is the last page
+      }
+    }
+    return null;
+  }
+
   /** The control that goes to the next page: a link to page N+1, a "next" button, or failing those, the address itself. */
   function findNext() {
+    if (RETAIL_SCAN) {
+      const arrow = nextArrow();
+      if (arrow) return { el: arrow, href: arrow.matches('a[href]') && !/^#|^javascript:/i.test(arrow.getAttribute('href')) ? arrow.href : null };
+    }
     const want = String(currentPage() + 1);
     const links = [...document.querySelectorAll('a[href]')].filter((a) => {
       if (a.closest(site.item)) return false;
@@ -931,8 +1135,15 @@
     let prev = null;
     try {
       while (aggActive) {
-        const ids = await waitForGrid(prev);
+        let ids = await waitForGrid(prev);
         if (!aggActive) return;
+        if (RETAIL_SCAN) {
+          await loadWholeGrid(); // listings further down load as they scroll into view
+          if (!aggActive) return;
+          ids = gridIds();
+          const last = pagerMax();
+          if (last && last >= currentPage()) agg.totalPages = Math.max(agg.totalPages ?? 0, last);
+        }
         const added = ingest(harvestDom(), currentPage());
         if (added) agg.pagesDone++; // a page with nothing new (past the last page) doesn't count
         await saveAgg();
@@ -966,12 +1177,14 @@
 
   async function aggStart(msg) {
     if (aggActive) return aggStatus();
-    if (!aggSupported()) return { ...aggStatus(), error: 'Open a Vinted search or catalogue page first.' };
+    if (!aggSupported()) return { ...aggStatus(), error: RETAIL_SCAN ? `Open a ${site.name} listings page first.` : 'Open a Vinted search or catalogue page first.' };
     aggActive = true;
     agg = {
       v: 1,
       id: Date.now(),
       site: site.name,
+      siteId: site.id,
+      retail: RETAIL_SCAN,
       origin: location.origin,
       startUrl: location.href,
       query: queryLabel(),
@@ -990,7 +1203,7 @@
     };
     aggIds = new Set();
     await saveAgg();
-    const first = msg.method === 'pages' ? null : await apiFirstPage();
+    const first = msg.method === 'pages' || RETAIL_SCAN ? null : await apiFirstPage();
     if (first) runApi(first);
     else {
       agg.method = 'pages';
