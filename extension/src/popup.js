@@ -99,9 +99,11 @@ async function renderPage(page) {
   const scroll = list.scrollTop;
   list.replaceChildren(
     ...page.brands.map((b) => {
-      // the best deal score where a listing shows its RRP, otherwise the index score
-      const main = b.bestDeal ?? b.composite;
-      const [, bg, fg] = BANDS.find((x) => main >= x[0]);
+      // the tile is always the brand score; the best discount or price score here is said beside it, so a deal
+      // score is never shown in the brand-score colours (brands are still ordered by it where they have one)
+      const [, bg, fg] = BANDS.find((x) => b.composite >= x[0]);
+      const dealKind = page.siteId === 'vinted' ? 'price score' : 'discount score';
+      const top = b.rank && page.total ? Math.max(1, Math.round((b.rank / page.total) * 100)) : null;
       const li = document.createElement('li');
       const gone = b.shown === 0;
       li.className = gone ? 'gone' : '';
@@ -118,8 +120,8 @@ async function renderPage(page) {
       score.className = 'score';
       score.style.background = bg;
       score.style.color = fg;
-      score.textContent = main >= 100 ? '100' : main.toFixed(1);
-      score.title = b.bestDeal != null ? `Best deal score here (index score ${b.composite.toFixed(1)})` : 'Index score';
+      score.textContent = String(Math.round(b.composite));
+      score.title = 'Brand score';
       const mid = document.createElement('span');
       mid.style.minWidth = '0';
       const name = document.createElement('div');
@@ -127,7 +129,7 @@ async function renderPage(page) {
       name.textContent = b.name;
       const sub = document.createElement('div');
       sub.className = 'sub';
-      sub.textContent = `${b.bestDeal != null ? `Deal · index ${b.composite.toFixed(1)} · ` : ''}#${b.rank.toLocaleString('en-GB')} · ${TIER_SYMBOL[b.tier]} · ${b.shown === b.count ? plural(b.count, 'listing') : gone ? `${plural(b.count, 'listing')}, all hidden` : `${b.shown} of ${b.count} showing`}${b.provisional ? ' · provisional' : ''}`;
+      sub.textContent = `${b.bestDeal != null ? `Best ${dealKind} ${Math.round(b.bestDeal)} · ` : ''}${b.provisional ? 'Not ranked' : `Top ${top}%`} · ${TIER_SYMBOL[b.tier]} · ${b.shown === b.count ? plural(b.count, 'listing') : gone ? `${plural(b.count, 'listing')}, all hidden` : `${b.shown} of ${b.count} showing`}${b.provisional ? ' · provisional' : ''}`;
       mid.append(name, sub);
       const right = document.createElement('span');
       right.className = 'buy';

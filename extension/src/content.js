@@ -78,9 +78,21 @@
     [0, 'Poor', '#722426', '#fff'],
   ];
   const band = (v) => BANDS.find((b) => v >= b[0]);
-  const fmt = (v) => (v >= 100 ? '100' : v.toFixed(1));
+  // whole points: scores move in 2-point steps, so a decimal would claim precision the data lacks (methodology v1.1)
+  const fmt = (v) => String(Math.round(v));
 
-  // Deal score: the index score adjusted for the price paid, only where the page shows the RRP.
+  // A deal score sits on its own scale beside the brand score: an outlined tile coloured by how far the price moves
+  // it from the brand score (green above, red below, grey within a point), never by the brand-score bands. It is
+  // called the discount score on retail sites (from the RRP) and the price score on Vinted (from price history).
+  const DEAL_TONE = {
+    good: ['#1d6b3a', '#eaf4ec'],
+    bad: ['#8a2b2b', '#f8e9e7'],
+    even: ['#5c5750', '#f1efea'],
+    cheap: ['#7a4f00', '#fbf1dc'],
+  };
+  const toneOf = (deal, brandScore) => (deal - brandScore >= 1 ? 'good' : deal - brandScore <= -1 ? 'bad' : 'even');
+
+  // Discount score: the index score adjusted for the price paid, only where the page shows the RRP.
   // The buy-at formula moves the threshold 0.9 discount points per index point, so the
   // price-adjusted score is index + (discount - threshold) / 0.9. RRPs are often inflated, so
   // the deal score is weighted towards the brand: it averages the index score with that
@@ -90,8 +102,10 @@
   const DEAL_WEIGHT = 0.5;
   const DEAL_MAX_GAIN = 15;
   const dealGain = (brand, discount) => (DEAL_WEIGHT * (discount - brand.buyAt)) / DEAL_RATE;
+  // At full price (0% off) there is no discount to score: the listing keeps the brand score and says "Full price",
+  // rather than dropping ~30 points into the red as if full price were a bad buy.
   const dealScore = (brand, discount) =>
-    discount == null
+    discount == null || discount <= 0
       ? null
       : Math.round(Math.max(0, Math.min(100, brand.composite + Math.min(DEAL_MAX_GAIN, dealGain(brand, discount)))) * 10) / 10;
   // (on Vinted, which shows no RRPs, the deal score comes from the price history instead: see market.js)
@@ -171,7 +185,7 @@
   // Brand names that are also everyday words: matched only where the page labels
   // the text as a brand, never by scanning card text or listing titles.
   const COMMON = new Set(
-    'on next gap head hope folk lee arena element elements baker money industry spin noir reason valor faded malibu helium hera apollo curated cos mango market wilson rebel legends closed frame closure sunflower blend hunter champion express theory crew vince coach guess bench animal patrick rhythm insight former quasi hockey hype luke mida berna premise fawn reserved ale antigua antler armada atoms bark barracuda bather beams bianco blenders boast bodega bonsai brokers buff calibre castro challenger chapeau cherokee chums commas commoners copa cyclone date diverse doppler druids fanatics flexi frau fulton furor gerry gilbert giro gotcha grasshoppers grinders held henderson herringbone highlander holden homage hydrogen icicle incarnation ingram janus kipling knox laredo lexington lumberjack madness madras mains merlin monos morrison myths outil oxbow painkiller parkside pedro peerless pistil planks pronounce quay ramsey reef richards rifle roadster roar royalties rusty sibling silhouette skins snipe snitch stafford swims think topper troubadour tween unrecorded velour victoria westbury woodland zephyr blackstone barrett saddlebred hathaway holloway dobbs delong bowen'.split(
+    'on next gap head hope folk lee arena element elements baker money industry spin noir reason valor faded malibu helium hera apollo curated cos mango market wilson rebel legends closed frame closure sunflower blend hunter champion express theory crew vince coach guess bench animal patrick rhythm insight former quasi hockey hype luke mida berna premise fawn reserved ale antigua antler armada atoms bark barracuda bather beams bianco blenders boast bodega bonsai brokers buff calibre castro challenger chapeau cherokee chums commas commoners copa cyclone date diverse doppler druids fanatics flexi frau fulton furor gerry gilbert giro gotcha grasshoppers grinders held henderson herringbone highlander holden homage hydrogen icicle incarnation ingram janus kipling knox laredo lexington lumberjack madness madras mains merlin monos morrison myths outil oxbow painkiller parkside pedro peerless pistil planks pronounce quay ramsey reef richards rifle roadster roar royalties rusty sibling silhouette skins snipe snitch stafford swims think topper troubadour tween unrecorded velour victoria westbury woodland zephyr blackstone barrett saddlebred hathaway holloway dobbs delong bowen george lauren essentials'.split(
       ' ',
     ),
   );
@@ -181,26 +195,45 @@
 
   let index = new Map(); // folded name/alias -> brand
   let settings = { enabled: true, showProvisional: false, sites: {}, endpoint: DEFAULT_SITE, spotlight: 0 };
-  let total = 0;
+  let total = 0; // ranked brands: provisional placeholders aren't ranked
   let maxKeyWords = 1;
-  let known = new Set(); // folded names and aliases of every brand in the data, including provisional ones
+  // folded names and aliases of every scored brand. Provisional brands are left out on purpose: their scores are
+  // placeholders, so their names go to the unscored-brands list like any other brand still to be scored (audit F9).
+  let known = new Set();
 
   function buildIndex(data) {
     const map = new Map();
-    total = data.brands.length;
+    total = data.ranked ?? data.brands.filter((r) => !r[9]).length;
     const dims = data.dimensions;
     maxKeyWords = 1;
     known = new Set();
+    const rankKey = (r) => r ?? Infinity;
     for (const row of data.brands) {
-      const [id, name, aliases, composite, rank, tier, buyAt, scores, category, provisional] = row;
-      for (const k of [name, ...aliases]) known.add(fold(k)); // every name in the data, provisional brands too
+      const [id, name, aliases, composite, rank, tier, buyAt, scores, category, provisional, meta = {}] = row;
+      if (!provisional) for (const k of [name, ...aliases]) known.add(fold(k));
       if (provisional && !settings.showProvisional) continue;
-      const brand = { id, name, composite, rank, tier, buyAt, scores: Object.fromEntries(dims.map((d, i) => [d, scores[i]])), category, provisional: !!provisional };
+      const brand = {
+        id,
+        name,
+        composite,
+        rank,
+        tier,
+        buyAt,
+        scores: Object.fromEntries(dims.map((d, i) => [d, scores[i]])),
+        category,
+        provisional: !!provisional,
+        range: [meta.lo ?? composite, meta.hi ?? composite],
+        sourced: !!meta.src,
+        licensed: !!meta.lic,
+        era: meta.era ?? null,
+        counterfeit: !!meta.cf,
+        undifferentiated: !!meta.und,
+      };
       const keys = [name, ...aliases].map(fold).filter(Boolean);
       keys.forEach((k, i) => {
         // a brand's own name beats another brand's alias; otherwise the higher-ranked brand keeps the key
         const prev = map.get(k);
-        if (!prev || (i === 0 && !prev.own) || (prev.own === (i === 0) && prev.brand.rank > rank)) map.set(k, { brand, own: i === 0 });
+        if (!prev || (i === 0 && !prev.own) || (prev.own === (i === 0) && rankKey(prev.brand.rank) > rankKey(rank))) map.set(k, { brand, own: i === 0 });
         maxKeyWords = Math.max(maxKeyWords, k.split(' ').length);
       });
     }
@@ -390,7 +423,8 @@
     .sep { color: #8a8478; font-weight: 500; margin: 0 -2px; }
     .score + .sep { margin-left: 0; }
     .verdict { font-weight: 600; }
-    .buy { color: #173c70; } .wait { color: #722426; }
+    .buy { color: #173c70; } .wait { color: #722426; } .full { color: #5c5750; font-weight: 500; }
+    .deal { display: inline-flex; align-items: center; height: 14px; padding: 0 3px; border: 1px solid; border-radius: 2px; font-variant-numeric: tabular-nums; }
     .prov { opacity: .6; }
   `;
 
@@ -399,23 +433,35 @@
     host.className = 'mi-badge-host';
     host.style.cssText = 'all:initial;display:inline-block;vertical-align:middle;margin:0 0 0 6px;position:relative;z-index:2;line-height:0;';
     const root = host.attachShadow({ mode: 'open' });
-    const tile = (v, title) => `<span class="score" style="background:${band(v)[2]};color:${band(v)[3]}"${title ? ` title="${title}"` : ''}>${fmt(v)}</span>`;
+    // the brand score: a filled tile in its band's colour; a deal score: an outlined tile in its own tones
+    const tile = (v) => `<span class="score" style="background:${band(v)[2]};color:${band(v)[3]}">${fmt(v)}</span>`;
+    const dealTile = (text, tone) => `<span class="deal" style="color:${DEAL_TONE[tone][0]};background:${DEAL_TONE[tone][1]};border-color:${DEAL_TONE[tone][0]}">${text}</span>`;
+    const tier = `<span class="tier">${TIERS[brand.tier][1]}</span>`;
+    const name = esc(brand.name);
     let inner;
     let aria;
-    if (market) {
-      // Vinted: the brand score, then the deal score from the price history beside it
-      inner = `${tile(brand.composite)}<span class="sep">→</span>${tile(market.deal)}<span class="tier">${TIERS[brand.tier][1]}</span>`;
-      aria = `${esc(brand.name)} scores ${fmt(brand.composite)}; deal score ${fmt(market.deal)} at ${market.total.toFixed(2)} total against a typical ${market.typical.toFixed(2)}`;
+    if (market?.flag === 'cheap') {
+      // Vinted, far below the typical price: not scored as a bargain, since that is also how fakes look
+      inner = `${tile(brand.composite)}${tier}${dealTile('⚠ Check', 'cheap')}`;
+      aria = `${name} scores ${fmt(brand.composite)}; unusually cheap at ${market.total.toFixed(2)} total against a typical ${market.typical.toFixed(2)}: check it is genuine`;
+    } else if (market) {
+      // Vinted: the brand score, then the price score from this site's price history
+      inner = `${tile(brand.composite)}<span class="sep">→</span>${dealTile(fmt(market.deal), toneOf(market.deal, brand.composite))}${tier}`;
+      aria = `${name} scores ${fmt(brand.composite)}; price score ${fmt(market.deal)} at ${market.total.toFixed(2)} total against a typical ${market.typical.toFixed(2)}`;
     } else {
-      // with a known RRP the tile shows the deal score and a verdict; without one, the index score alone
+      // retail: with an RRP discount, the discount score and a verdict; at full price, the brand score and "Full price"
       const deal = dealScore(brand, discount);
-      const shown = deal ?? brand.composite;
-      const verdict = deal == null ? '' : discount >= brand.buyAt ? '<span class="verdict buy">✓ Buy</span>' : '<span class="verdict wait">Wait</span>';
-      inner = `${tile(shown)}<span class="tier">${TIERS[brand.tier][1]}</span>${verdict}`;
-      aria =
-        deal == null
-          ? `${esc(brand.name)} scores ${fmt(shown)}, ${band(shown)[1]}`
-          : `deal score ${fmt(deal)} for ${esc(brand.name)} at ${discount}% off; index score ${brand.composite.toFixed(1)}`;
+      if (deal != null) {
+        const verdict = discount >= brand.buyAt ? '<span class="verdict buy">✓ Buy</span>' : '<span class="verdict wait">Wait</span>';
+        inner = `${tile(brand.composite)}<span class="sep">→</span>${dealTile(fmt(deal), toneOf(deal, brand.composite))}${tier}${verdict}`;
+        aria = `${name} scores ${fmt(brand.composite)}; discount score ${fmt(deal)} at ${discount}% off, against a buy-at threshold of ${brand.buyAt}%`;
+      } else if (discount === 0) {
+        inner = `${tile(brand.composite)}${tier}<span class="verdict full">Full price</span>`;
+        aria = `${name} scores ${fmt(brand.composite)}, ${band(brand.composite)[1]}; full price, buy at ${brand.buyAt}% off or more`;
+      } else {
+        inner = `${tile(brand.composite)}${tier}`;
+        aria = `${name} scores ${fmt(brand.composite)}, ${band(brand.composite)[1]}`;
+      }
     }
     root.innerHTML = `<style>${BADGE_CSS}</style><button type="button" class="${brand.provisional ? 'prov' : ''}" aria-label="Menswear Index: ${aria}">${inner}</button>`;
     const btn = root.querySelector('button');
@@ -454,6 +500,10 @@
       .ok { color: #173c70; font-weight: 600; } .no { color: #722426; font-weight: 600; }
       .foot { margin-top: 8px; font-size: 10.5px; color: #5c5750; }
       .prov { margin-top: 6px; font-size: 10.5px; color: #722426; }
+      .deal { font-size: 15px; font-weight: 600; padding: 2px 5px; border: 1px solid; font-variant-numeric: tabular-nums; }
+      .note { margin-top: 6px; font-size: 10.5px; color: #3a3834; }
+      .undiff { grid-column: 1 / -1; font-size: 10px; color: #5c5750; margin: -1px 0 2px; }
+      .ctx { margin-top: 4px; color: #5c5750; font-size: 10.5px; }
     `;
     function ensure() {
       if (host?.isConnected) return;
@@ -469,17 +519,28 @@
       clearTimeout(hideTimer);
       const [, label, bg, fg] = band(b.composite);
       const [tierName, tierSym] = TIERS[b.tier];
-      const ds = market ? market.deal : dealScore(b, discount);
-      const dims = Object.keys(DIM_LABELS)
-        .map((d) => `<span>${DIM_LABELS[d]}</span><span class="bar"><i style="width:${b.scores[d]}%"></i></span><span class="num">${b.scores[d]}</span>`)
-        .join('');
+      const cheap = market?.flag === 'cheap';
+      const ds = cheap ? null : market ? market.deal : dealScore(b, discount);
+      const dealName = market ? 'Price score' : 'Discount score';
+      // the four build dimensions, when scored as one judgement, show as one bar (audit F2)
+      const bar = (labelText, v) => `<span>${labelText}</span><span class="bar"><i style="width:${v}%"></i></span><span class="num">${v}</span>`;
+      const BUILD = ['material', 'construction', 'longevity', 'consistency'];
+      const dims = b.undifferentiated
+        ? bar('Build quality', Math.round(BUILD.reduce((s, d) => s + b.scores[d], 0) / BUILD.length)) +
+          '<span class="undiff">Material, construction, longevity and consistency not yet assessed separately</span>' +
+          ['design', 'value', 'reputation', 'transparency'].map((d) => bar(DIM_LABELS[d], b.scores[d])).join('')
+        : Object.keys(DIM_LABELS)
+            .map((d) => bar(DIM_LABELS[d], b.scores[d]))
+            .join('');
       const off = discount >= b.buyAt ? `<span class="ok">✓ ${discount}% off</span>` : `<span class="no">${discount}% off</span>`;
       const gap =
         ds >= 100
           ? 'capped at 100'
           : discount != null && dealGain(b, discount) > DEAL_MAX_GAIN
-            ? `${DEAL_MAX_GAIN} above the index score, the most a discount can add (RRPs are often inflated)`
-            : `${Math.abs(ds - b.composite).toFixed(1)} ${ds >= b.composite ? 'above' : 'below'} the index score`;
+            ? `${DEAL_MAX_GAIN} above the brand score, the most a discount can add (RRPs are often inflated)`
+            : `${fmt(Math.abs(ds - b.composite))} ${ds >= b.composite ? 'above' : 'below'} the brand score`;
+      // how this discount compares with the discounts this browser has seen for the same tier on this site
+      const ctx = discount > 0 && !why ? discountContext(b.tier, discount) : null;
       const money = (v) => v.toFixed(2);
       const catName = (c) => (MARKET?.CATEGORY_LABEL[c] ?? c).toLowerCase();
       const marketText = () => {
@@ -491,31 +552,50 @@
               : `${esc(b.name)} ${catName(market.cat)} (${market.n} listing${market.n === 1 ? '' : 's'}${market.basis === 'brand+tier' ? `, blended with ${TIERS[b.tier][0]} ${catName(market.cat)}` : market.basis === 'brand+family' ? `, blended with ${TIERS[b.tier][0]} ${market.family}` : ''})`;
         const cheaper = market.total < market.typical;
         const pct = Math.round(Math.abs(1 - market.total / market.typical) * 100);
-        return `<b>${money(market.total)}</b> total, ${pct ? `${pct}% ${cheaper ? 'below' : 'above'}` : 'in line with'} the typical ${money(market.typical)} for ${basis} on ${MARKET.marketOf(location.hostname) || 'Vinted'}. Totals include buyer protection and postage.${market.condAdj ? ` Condition ${market.condAdj > 0 ? 'adds' : 'takes'} ${Math.abs(market.condAdj)}.` : ''}`;
+        const where = MARKET.marketOf(location.hostname) || 'Vinted';
+        if (cheap)
+          return `<b>Unusually cheap:</b> ${money(market.total)} total, ${pct}% below the typical ${money(market.typical)} for ${basis} on ${where}. ${b.counterfeit ? `${esc(b.name)} is widely faked on resale sites, so a price this low isn’t scored as a bargain.` : 'A price this far below typical isn’t scored as a bargain.'} Check the seller, photos and labels before buying.`;
+        return `<b>${money(market.total)}</b> total, ${pct ? `${pct}% ${cheaper ? 'below' : 'above'}` : 'in line with'} the typical ${money(market.typical)} for ${basis} on ${where}. Totals include buyer protection and postage.${market.condAdj ? ` Condition ${market.condAdj > 0 ? 'adds' : 'takes'} ${Math.abs(market.condAdj)}.` : ''}`;
       };
       const deal = market
         ? marketText()
         : site.id === 'vinted'
           ? cat === 'other'
-            ? 'No deal score: the title doesn’t say what kind of item this is, and prices are only compared within a category (a brand’s T-shirts with its T-shirts, its jackets with its jackets).'
-            : `Not enough price history yet for ${esc(b.name)} ${cat ? catName(cat) : 'in this category'}. The deal score appears once the extension has seen a few more.`
+            ? 'No price score: the title doesn’t say what kind of item this is, and prices are only compared within a category (a brand’s T-shirts with its T-shirts, its jackets with its jackets).'
+            : `Not enough price history yet for ${esc(b.name)} ${cat ? catName(cat) : 'in this category'}. The price score appears once the extension has seen a few more.`
           : why === 'resale'
-            ? `No deal score on ${site.name}: it’s resale, and a struck-through price here is the seller’s earlier asking price, not an RRP. The buy-at threshold (<b>${b.buyAt}%</b> off RRP) is for buying new.`
+            ? `No discount score on ${site.name}: it’s resale, and a struck-through price here is the seller’s earlier asking price, not an RRP. The buy-at threshold (<b>${b.buyAt}%</b> off RRP) is for buying new.`
             : why === 'preowned'
-              ? `Pre-owned, so no deal score: the buy-at threshold (<b>${b.buyAt}%</b> off RRP) is for buying new.`
-              : discount == null
-            ? `No RRP on this listing, so no deal score. Buy at <b>${b.buyAt}%</b> off RRP or more.`
-            : `${off} against a ${b.buyAt}% buy-at threshold, so the deal score is ${gap}.`;
+              ? `Pre-owned, so no discount score: the buy-at threshold (<b>${b.buyAt}%</b> off RRP) is for buying new.`
+              : discount === 0
+                ? `Full price. Worth buying at <b>${b.buyAt}%</b> off RRP or more.`
+                : discount == null
+                  ? `No RRP on this listing, so no discount score. Buy at <b>${b.buyAt}%</b> off RRP or more.`
+                  : `${off} against a ${b.buyAt}% buy-at threshold, so the discount score is ${gap}.${ctx ? `<div class="ctx">Deeper than ${ctx.pct}% of the ${ctx.n.toLocaleString('en-GB')} ${tierName} discounts this browser has seen on ${site.name}.</div>` : ''}`;
+      const rel = (d) => (Math.round(d - b.composite) === 0 ? 'level with the brand score' : `${Math.round(d - b.composite) > 0 ? '+' : '−'}${Math.abs(Math.round(d - b.composite))} on the brand score`);
       const dealHead =
-        ds == null ? '' : `<div class="head"><span class="score" style="background:${band(ds)[2]};color:${band(ds)[3]}">${fmt(ds)}</span><span class="band">Deal score · ${band(ds)[1]}</span></div>`;
+        ds != null
+          ? `<div class="head"><span class="deal" style="color:${DEAL_TONE[toneOf(ds, b.composite)][0]};background:${DEAL_TONE[toneOf(ds, b.composite)][1]};border-color:${DEAL_TONE[toneOf(ds, b.composite)][0]}">${fmt(ds)}</span><span class="band">${dealName} · ${rel(ds)}</span></div>`
+          : cheap
+            ? `<div class="head"><span class="deal" style="color:${DEAL_TONE.cheap[0]};background:${DEAL_TONE.cheap[1]};border-color:${DEAL_TONE.cheap[0]}">⚠</span><span class="band">Price score withheld · check it is genuine</span></div>`
+            : '';
+      const topShare = b.rank ? Math.max(1, Math.round((b.rank / total) * 100)) : null;
+      const range = b.range[1] - b.range[0] >= 2 ? ` · range ${fmt(b.range[0])}–${fmt(b.range[1])}` : '';
+      const notes = [
+        b.licensed && 'Licensed name: different makers produce it by region and decade, so quality varies more than one score can show.',
+        b.era && `Before and after ${b.era.until}: ${esc(b.era.note)}`,
+        b.counterfeit && !cheap && site.id === 'vinted' && 'Widely faked on resale sites: be wary of prices far below the usual.',
+        site.id === 'yoox' && discount > 0 && 'Outlet stock can include ranges made for outlets, which the brand score doesn’t cover.',
+      ].filter(Boolean);
       box.innerHTML = `
         <p class="name">${esc(b.name)}</p>
-        <p class="meta">Rank #${b.rank.toLocaleString('en-GB')} of ${total.toLocaleString('en-GB')} · ${tierName} ${tierSym}</p>
-        ${dealHead}<div class="head"><span class="score" style="background:${bg};color:${fg}">${b.composite.toFixed(1)}</span><span class="band">Index score · ${label}</span></div>
+        <p class="meta">${b.provisional ? 'Provisional, not ranked' : `Top ${topShare}% of ${total.toLocaleString('en-GB')} rated brands`} · ${tierName} ${tierSym}</p>
+        ${dealHead}<div class="head"><span class="score" style="background:${bg};color:${fg}">${fmt(b.composite)}</span><span class="band">Brand score · ${label}${range}</span></div>
         <div class="dims">${dims}</div>
         <div class="buy">${deal}</div>
+        ${notes.map((n) => `<div class="note">${n}</div>`).join('')}
         ${b.provisional ? '<div class="prov">Provisional: too little public information to assess; scores are placeholders.</div>' : ''}
-        <div class="foot">Click the badge for the full dossier · Menswear Index</div>`;
+        <div class="foot">${b.sourced ? 'Sourced assessment' : 'Editorial assessment, no sources recorded yet'} · click for the dossier</div>`;
       box.hidden = false;
       const r = anchor.getBoundingClientRect();
       const w = 264;
@@ -573,6 +653,49 @@
     const cat = market?.cat ?? (site.id === 'vinted' ? categoryOf(anchor, brand) : null);
     anchor.insertAdjacentElement('afterend', makeBadge(brand, discount, market, cat, why));
     register(brand, card && card !== document.body ? card : anchor, discount, market);
+    if (discount > 0) recordDiscount(box, brand, discount);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Discount calibration (retail sites)                                 */
+  /* ------------------------------------------------------------------ */
+
+  // Every RRP discount the extension sees on a retail site is counted, by site and tier, in this browser
+  // (mi-discounts, kept by the background, one count per listing). The tooltip then says how deep a discount is
+  // against the others seen for the same tier on the same site: market context the fixed buy-at threshold lacks.
+  const DISCOUNTS_KEY = 'mi-discounts';
+  let discountStats = null;
+  const discountSeen = new Set();
+  let discountBatch = [];
+  let discountTimer = 0;
+
+  function recordDiscount(box, brand, discount) {
+    const link = box.matches?.('a[href]') ? box : box.querySelector?.('a[href]') || box.closest?.('a[href]');
+    let key = null;
+    try {
+      key = link ? new URL(link.getAttribute('href'), location.href).pathname : null;
+    } catch {
+      /* not a usable link */
+    }
+    if (!key || discountSeen.has(key)) return;
+    discountSeen.add(key);
+    discountBatch.push({ key, tier: brand.tier, d: Math.min(100, Math.round(discount)) });
+    if (!discountTimer)
+      discountTimer = setTimeout(() => {
+        discountTimer = 0;
+        const items = discountBatch;
+        discountBatch = [];
+        send({ type: 'mi-discount-add', site: site.id, items });
+      }, 2000);
+  }
+
+  /** How this discount ranks among those seen for the tier on this site: { pct deeper than, n }, once 30 are known. */
+  function discountContext(tier, discount) {
+    const s = discountStats?.[`${site.id}|${tier}`];
+    if (!s || s.n < 30) return null;
+    let below = 0;
+    for (let i = 0; i < Math.min(discount, s.h.length); i++) below += s.h[i] || 0;
+    return { pct: Math.round((below / s.n) * 100), n: s.n };
   }
 
   /* ------------------------------------------------------------------ */
@@ -619,7 +742,7 @@
   function marketFor(anchor, brand) {
     if (site.id !== 'vinted' || !MARKET || !marketStats || !site.item) return null;
     const item = harvestCell(anchor.closest(site.item));
-    return item ? MARKET.dealFor({ ...item, hint: MARKET.hintFromUrl(location.href), score: brand.composite, tier: brand.tier, brandId: brand.id }, marketStats, settings) : null;
+    return item ? MARKET.dealFor({ ...item, hint: MARKET.hintFromUrl(location.href), score: brand.composite, tier: brand.tier, brandId: brand.id, cf: brand.counterfeit }, marketStats, settings) : null;
   }
 
   /* ------------------------------------------------------------------ */
@@ -633,7 +756,8 @@
     let entry = registry.get(brand.id);
     if (!entry) registry.set(brand.id, (entry = { brand, listings: [] }));
     // the score a listing is judged by: its deal score (from an RRP, or from Vinted price history), else the brand's
-    const score = dealScore(brand, discount) ?? market?.deal ?? brand.composite;
+    // (a listing flagged unusually cheap is judged by its brand score: its price isn't trusted)
+    const score = dealScore(brand, discount) ?? (market && !market.flag ? market.deal : null) ?? brand.composite;
     entry.listings.push({ card, discount, market, score });
     spotlightCard(card, score);
   }
@@ -756,13 +880,13 @@
         buys: discounts.filter((d) => d >= brand.buyAt).length,
         bestDiscount: discounts.length ? Math.max(...discounts) : null,
         // best deal score among its listings (from an RRP, or from Vinted price history); the brand ranks by this where it has one
-        bestDeal: live.reduce((best, l) => { const d = dealScore(brand, l.discount) ?? l.market?.deal ?? null; return d != null && (best == null || d > best) ? d : best; }, null),
+        bestDeal: live.reduce((best, l) => { const d = dealScore(brand, l.discount) ?? (l.market && !l.market.flag ? l.market.deal : null); return d != null && (best == null || d > best) ? d : best; }, null),
       });
     }
     const main = (b) => b.bestDeal ?? b.composite;
     // brands still on screen first, then those whose listings are all hidden
     brands.sort((a, b) => (b.shown > 0) - (a.shown > 0) || main(b) - main(a) || b.composite - a.composite || b.count - a.count);
-    return { site: site.name, brands, listings, shownListings, total, filter: { ...filter }, filteredOut, unratedFilter: !!(site.item && site.label), aggregate: aggStatus() };
+    return { site: site.name, siteId: site.id, brands, listings, shownListings, total, filter: { ...filter }, filteredOut, unratedFilter: !!(site.item && site.label), aggregate: aggStatus() };
   }
 
   /** Scroll to a brand's first listing in screen order and flash all of its listings still on screen. */
@@ -1574,6 +1698,8 @@
     clearTimeout(timer);
     clearTimeout(recordTimer);
     clearTimeout(unknownTimer);
+    clearTimeout(discountTimer);
+    discountBatch = [];
     recordBatch = [];
     unknownBatch = [];
     aggActive = false;
@@ -1584,16 +1710,18 @@
   /* ------------------------------------------------------------------ */
 
   async function load() {
-    const keys = [DATA_KEY, SETTINGS_KEY, ...(MARKET ? [MARKET.STATS_KEY] : [])];
+    const keys = [DATA_KEY, SETTINGS_KEY, DISCOUNTS_KEY, ...(MARKET ? [MARKET.STATS_KEY] : [])];
     const got = await api.storage.local.get(keys);
     settings = { ...settings, ...(got[SETTINGS_KEY] || {}) };
     if (got[DATA_KEY]?.brands) buildIndex(got[DATA_KEY]);
     if (MARKET) marketStats = got[MARKET.STATS_KEY] ?? null;
+    discountStats = got[DISCOUNTS_KEY] ?? null;
   }
 
   api.storage.onChanged.addListener(async (changes, area) => {
     if (area !== 'local') return;
     // new typical prices apply to listings badged from now on; the first set redraws the page so deal scores appear
+    if (changes[DISCOUNTS_KEY]) discountStats = changes[DISCOUNTS_KEY].newValue ?? null; // used by tooltips from now on
     const stats = MARKET && changes[MARKET.STATS_KEY];
     const firstStats = stats && !marketStats && stats.newValue;
     if (stats) marketStats = stats.newValue ?? null;

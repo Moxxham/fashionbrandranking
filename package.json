@@ -9,8 +9,9 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "data:generate": "node scripts/generate-brands.mjs --out public/brands.json --strict",
-    "extension:build": "node scripts/build-extension.mjs"
+    "data:generate": "node scripts/check-constants.mjs && node scripts/reviews-sync.mjs && node scripts/generate-brands.mjs --out public/brands.json --strict",
+    "extension:build": "node scripts/check-constants.mjs && node scripts/build-extension.mjs",
+    "data:queue": "node scripts/review-queue.mjs"
   },
   "engines": {
     "node": ">=20.19"

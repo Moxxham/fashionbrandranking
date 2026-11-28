@@ -1,0 +1,1001 @@
+priority,brand,tier,category,composite,confidence,last_assessed,why
+1,Fear of God Essentials,accessible,streetwear,61,0.7,2026-11-28,marketplace alias; counterfeit risk; confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+2,The North Face,accessible,technical,70.8,0.8,2026-10-04,marketplace alias; counterfeit risk; off-price stockist; no price recorded for its tier
+3,Nike,accessible,footwear,70.3,0.8,2026-10-04,marketplace alias; counterfeit risk; off-price stockist; no price recorded for its tier
+4,Adidas,accessible,footwear,69.7,0.8,2026-10-04,marketplace alias; counterfeit risk; off-price stockist; no price recorded for its tier
+5,Lacoste,accessible,trad,68.9,0.8,2026-10-04,marketplace alias; counterfeit risk; off-price stockist; no price recorded for its tier
+6,Polo Ralph Lauren,accessible,trad,68.5,0.82,2026-10-01,marketplace alias; counterfeit risk; off-price stockist
+7,Jordan,accessible,footwear,67.1,0.8,2026-11-20,marketplace alias; counterfeit risk; build dimensions undifferentiated; no price recorded for its tier
+8,A Bathing Ape,premium,streetwear,62.2,0.8,2026-10-04,marketplace alias; counterfeit risk; build dimensions undifferentiated; no price recorded for its tier
+9,C.P. Company,premium,technical,74.8,0.8,2026-10-04,marketplace alias; counterfeit risk; no price recorded for its tier
+10,Dolce & Gabbana,luxury,designer,74,0.8,2026-10-04,marketplace alias; counterfeit risk; off-price stockist; no price recorded for its tier
+11,Gucci,luxury,designer,73.3,0.8,2026-10-04,marketplace alias; counterfeit risk; off-price stockist; no price recorded for its tier
+12,Versace,luxury,designer,73,0.8,2026-10-04,marketplace alias; counterfeit risk; off-price stockist; no price recorded for its tier
+13,Supreme,premium,streetwear,63.8,0.85,2026-10-01,marketplace alias; counterfeit risk
+14,Off-White,luxury,streetwear,63.1,0.8,2026-10-04,marketplace alias; counterfeit risk; off-price stockist; no price recorded for its tier
+15,Kangol,mainstream,accessories,64.8,0.8,2026-10-04,marketplace alias; licensed name; off-price stockist; no price recorded for its tier
+16,Oakley,accessible,accessories,64.1,0.72,2026-10-10,counterfeit risk; off-price stockist; confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+17,Spoke,accessible,trad,63.3,0.72,2026-10-10,marketplace alias; off-price stockist; confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+18,Seasalt Cornwall,accessible,country,60.9,0.72,2026-10-10,marketplace alias; off-price stockist; confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+19,Luke 1977,accessible,streetwear,56.7,0.7,2026-10-04,marketplace alias; off-price stockist; confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+20,Arc'teryx,luxury,technical,85.1,0.9,2026-10-01,marketplace alias; counterfeit risk
+21,Stone Island,luxury,technical,78.2,0.85,2026-10-01,marketplace alias; counterfeit risk
+22,Louis Vuitton,luxury,accessories,76.6,0.8,2026-10-04,marketplace alias; counterfeit risk; no price recorded for its tier
+23,Prada,luxury,designer,76.4,0.8,2026-10-04,marketplace alias; counterfeit risk; no price recorded for its tier
+24,Saint Laurent,luxury,designer,73.8,0.8,2026-10-04,marketplace alias; counterfeit risk; no price recorded for its tier
+25,Moncler,luxury,technical,73.5,0.8,2026-10-04,marketplace alias; counterfeit risk; no price recorded for its tier
+26,Canada Goose,luxury,technical,72.4,0.8,2026-10-04,marketplace alias; counterfeit risk; no price recorded for its tier
+27,Dr. Martens,accessible,footwear,66.6,0.8,2026-10-04,marketplace alias; era note; off-price stockist; no price recorded for its tier
+28,Tog 24,mainstream,technical,55.9,0.7,2026-10-10,marketplace alias; off-price stockist; confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+29,Buffalo David Bitton,mainstream,denim,55.5,0.7,2026-10-04,marketplace alias; off-price stockist; confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+30,Zavetti Canada,mainstream,technical,51.3,0.7,2026-10-10,marketplace alias; off-price stockist; confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+31,Helly Hansen,accessible,technical,72.1,0.8,2026-10-04,marketplace alias; off-price stockist; build dimensions undifferentiated; no price recorded for its tier
+32,Paul Smith,premium,contemporary,71.6,0.8,2026-10-04,marketplace alias; off-price stockist; build dimensions undifferentiated; no price recorded for its tier
+33,Levi's,mainstream,denim,69.2,0.88,2026-10-01,marketplace alias; era note; off-price stockist
+34,Lyle & Scott,accessible,knitwear,64.3,0.8,2026-10-04,marketplace alias; off-price stockist; build dimensions undifferentiated; no price recorded for its tier
+35,Diesel,accessible,denim,63.8,0.8,2026-10-04,marketplace alias; off-price stockist; build dimensions undifferentiated; no price recorded for its tier
+36,G-Star Raw,accessible,denim,63.8,0.8,2026-10-04,marketplace alias; off-price stockist; build dimensions undifferentiated; no price recorded for its tier
+37,Napapijri,accessible,technical,63.7,0.8,2026-10-04,marketplace alias; off-price stockist; build dimensions undifferentiated; no price recorded for its tier
+38,Athletic Propulsion Labs,premium,footwear,62.7,0.7,2026-11-20,marketplace alias; confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+39,Lauren Ralph Lauren,accessible,trad,61.1,0.7,2026-11-28,marketplace alias; confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+40,October’s Very Own,premium,streetwear,61.1,0.72,2026-11-20,marketplace alias; confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+41,Ted Baker,accessible,contemporary,60.9,0.8,2026-10-04,marketplace alias; off-price stockist; build dimensions undifferentiated; no price recorded for its tier
+42,HUGO,accessible,contemporary,60.8,0.7,2026-11-28,marketplace alias; confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+43,Scotch & Soda,accessible,contemporary,60.5,0.8,2026-10-04,marketplace alias; off-price stockist; build dimensions undifferentiated; no price recorded for its tier
+44,Gosha Rubchinskiy,premium,streetwear,60.4,0.7,2026-11-20,marketplace alias; confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+45,CAT Footwear,mainstream,footwear,59.5,0.72,2026-10-10,marketplace alias; off-price stockist; confidence 0.72; no price recorded for its tier
+46,Rassvet,accessible,streetwear,58.4,0.7,2026-11-20,marketplace alias; confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+47,Crew Clothing,mainstream,trad,57.1,0.72,2026-10-04,marketplace alias; off-price stockist; confidence 0.72; no price recorded for its tier
+48,US Polo Assn,mainstream,trad,54.2,0.72,2026-10-10,marketplace alias; off-price stockist; confidence 0.72; no price recorded for its tier
+49,Hellstar,accessible,streetwear,50.8,0.7,2026-10-10,counterfeit risk; confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+50,Ecko Unltd.,mainstream,streetwear,50.2,0.7,2026-10-04,marketplace alias; off-price stockist; confidence 0.7; no price recorded for its tier
+51,Sik Silk,mainstream,streetwear,47.4,0.7,2026-10-04,marketplace alias; off-price stockist; confidence 0.7; no price recorded for its tier
+52,Schott NYC,premium,heritage,76.6,0.8,2026-10-04,marketplace alias; off-price stockist; no price recorded for its tier
+53,Barbour,premium,country,76.3,0.88,2026-10-01,marketplace alias; off-price stockist
+54,Pringle of Scotland,premium,knitwear,73.9,0.8,2026-10-04,marketplace alias; off-price stockist; no price recorded for its tier
+55,New Balance,accessible,footwear,72.5,0.8,2026-10-04,marketplace alias; off-price stockist; no price recorded for its tier
+56,Vivienne Westwood,premium,designer,72.4,0.8,2026-10-04,marketplace alias; off-price stockist; no price recorded for its tier
+57,Norse Projects,premium,contemporary,71.3,0.8,2026-10-04,marketplace alias; off-price stockist; no price recorded for its tier
+58,Fred Perry,accessible,trad,69.5,0.8,2026-10-04,marketplace alias; off-price stockist; no price recorded for its tier
+59,Ichizawa Shinzaburo Hanpu,accessible,accessories,69.4,0.72,2026-11-20,marketplace alias; confidence 0.72; no price recorded for its tier
+60,Belstaff,premium,country,68.8,0.8,2026-10-04,marketplace alias; off-price stockist; no price recorded for its tier
+61,Ancient Greek Sandals,premium,footwear,68.2,0.72,2026-11-20,marketplace alias; confidence 0.72; no price recorded for its tier
+62,Timberland,accessible,footwear,68.1,0.8,2026-10-04,marketplace alias; off-price stockist; no price recorded for its tier
+63,Emporio Armani,premium,designer,68,0.8,2026-10-04,marketplace alias; off-price stockist; no price recorded for its tier
+64,Kenzo,premium,designer,67.4,0.8,2026-10-04,marketplace alias; off-price stockist; no price recorded for its tier
+65,Hackett,premium,trad,67.3,0.8,2026-10-04,marketplace alias; off-price stockist; no price recorded for its tier
+66,Maison Kitsuné,premium,contemporary,66.4,0.8,2026-10-04,marketplace alias; off-price stockist; no price recorded for its tier
+67,Hugo Boss,accessible,tailoring,65.4,0.8,2026-10-04,marketplace alias; off-price stockist; no price recorded for its tier
+68,Tommy Hilfiger,accessible,trad,64.8,0.8,2026-10-04,marketplace alias; off-price stockist; no price recorded for its tier
+69,3.1 Phillip Lim,premium,contemporary,64.4,0.72,2026-11-20,marketplace alias; confidence 0.72; no price recorded for its tier
+70,Calvin Klein,accessible,essentials,64.1,0.8,2026-10-04,marketplace alias; off-price stockist; no price recorded for its tier
+71,OshKosh B’gosh,accessible,heritage,63,0.72,2026-11-20,marketplace alias; confidence 0.72; no price recorded for its tier
+72,John Lewis,accessible,essentials,62.1,0.72,2026-11-20,marketplace alias; confidence 0.72; no price recorded for its tier
+73,Selected Homme,accessible,contemporary,61,0.75,2026-10-04,marketplace alias; off-price stockist; no price recorded for its tier
+74,Original Penguin,accessible,trad,60.8,0.8,2026-10-04,marketplace alias; off-price stockist; no price recorded for its tier
+75,T.M. Lewin,accessible,shirting,60.7,0.8,2026-10-04,marketplace alias; off-price stockist; no price recorded for its tier
+76,UGG,accessible,footwear,60.3,0.74,2026-10-04,counterfeit risk; off-price stockist; no price recorded for its tier
+77,Abercrombie & Fitch,accessible,contemporary,59.9,0.8,2026-10-04,marketplace alias; off-price stockist; no price recorded for its tier
+78,French Connection,accessible,contemporary,58.2,0.8,2026-10-04,marketplace alias; off-price stockist; no price recorded for its tier
+79,J by Jasper Conran,mainstream,contemporary,55,0.7,2026-11-20,marketplace alias; confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+80,Rocha.John Rocha,mainstream,contemporary,53.6,0.7,2026-11-20,marketplace alias; confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+81,Hermès,atelier,accessories,83.4,0.8,2026-10-04,marketplace alias; counterfeit risk; no price recorded for its tier
+82,Ami Paris,premium,contemporary,67.9,0.8,2026-10-04,marketplace alias; build dimensions undifferentiated; no price recorded for its tier
+83,Columbia,mainstream,technical,65.7,0.8,2026-10-04,marketplace alias; off-price stockist; no price recorded for its tier
+84,Converse,mainstream,footwear,64.6,0.8,2026-10-04,marketplace alias; off-price stockist; no price recorded for its tier
+85,Palace,premium,streetwear,64.4,0.8,2026-10-04,counterfeit risk; build dimensions undifferentiated; no price recorded for its tier
+86,Represent,premium,streetwear,63.6,0.8,2026-10-04,counterfeit risk; build dimensions undifferentiated; no price recorded for its tier
+87,Lee,mainstream,denim,63.5,0.8,2026-10-04,marketplace alias; off-price stockist; no price recorded for its tier
+88,Tommy Jeans,mainstream,denim,60.4,0.75,2026-10-04,marketplace alias; off-price stockist; no price recorded for its tier
+89,Quiksilver,mainstream,streetwear,59.4,0.8,2026-10-04,marketplace alias; off-price stockist; no price recorded for its tier
+90,Superdry,mainstream,streetwear,59.4,0.8,2026-10-04,marketplace alias; off-price stockist; no price recorded for its tier
+91,Trapstar,accessible,streetwear,58.1,0.8,2026-10-04,counterfeit risk; build dimensions undifferentiated; no price recorded for its tier
+92,Moss,mainstream,tailoring,55.5,0.74,2026-10-04,marketplace alias; off-price stockist; no price recorded for its tier
+93,Jack & Jones,mainstream,denim,55.5,0.8,2026-10-04,marketplace alias; off-price stockist; no price recorded for its tier
+94,Lee Cooper,mainstream,denim,52.5,0.72,2026-10-04,licensed name; off-price stockist; confidence 0.72; no price recorded for its tier
+95,Urban Outfitters,mainstream,streetwear,51.5,0.72,2026-11-20,marketplace alias; confidence 0.72; no price recorded for its tier
+96,Tchibo,mainstream,essentials,51.2,0.7,2026-11-20,marketplace alias; confidence 0.7; no price recorded for its tier
+97,George at Asda,mainstream,essentials,49.6,0.72,2026-10-10,marketplace alias; confidence 0.72; no price recorded for its tier
+98,Pull&Bear,mainstream,streetwear,49.3,0.8,2026-10-04,marketplace alias; off-price stockist; no price recorded for its tier
+99,TU,mainstream,essentials,48.9,0.7,2026-11-28,marketplace alias; confidence 0.7; no price recorded for its tier
+100,BHS,mainstream,essentials,48.5,0.7,2026-11-20,marketplace alias; confidence 0.7; no price recorded for its tier
+101,Boohoo Man,mainstream,essentials,44.4,0.7,2026-10-10,marketplace alias; confidence 0.7; no price recorded for its tier
+102,Crockett & Jones,premium,footwear,80.5,0.88,2026-10-01,marketplace alias
+103,Patagonia,premium,technical,78.8,0.9,2026-10-01,marketplace alias
+104,Red Wing Heritage,premium,footwear,77.3,0.86,2026-10-01,marketplace alias
+105,Engineered Garments,premium,heritage,75.8,0.85,2026-10-01,marketplace alias
+106,R.M. Williams,premium,footwear,75.3,0.8,2026-10-04,marketplace alias; no price recorded for its tier
+107,Burberry,luxury,country,74.8,0.8,2026-10-04,counterfeit risk; era note; no price recorded for its tier
+108,Our Legacy,premium,contemporary,71.8,0.82,2026-10-01,marketplace alias
+109,Acne Studios,premium,contemporary,70.8,0.8,2026-10-04,marketplace alias; no price recorded for its tier
+110,Allen Edmonds,accessible,footwear,70.5,0.84,2026-10-01,marketplace alias
+111,Fear of God,luxury,streetwear,70.1,0.8,2026-10-04,counterfeit risk; off-price stockist; no price recorded for its tier
+112,Carhartt WIP,accessible,streetwear,69.6,0.8,2026-10-04,marketplace alias; no price recorded for its tier
+113,Gianfranco Ferré,luxury,designer,69,0.72,2026-11-20,marketplace alias; confidence 0.72; no price recorded for its tier
+114,Mugler,luxury,designer,66.6,0.72,2026-11-20,marketplace alias; confidence 0.72; no price recorded for its tier
+115,Y-3,premium,designer,66.6,0.74,2026-11-20,marketplace alias; no price recorded for its tier
+116,Ray-Ban,accessible,accessories,66.5,0.76,2026-10-10,counterfeit risk; no price recorded for its tier
+117,Stüssy,accessible,streetwear,66.2,0.8,2026-10-04,marketplace alias; no price recorded for its tier
+118,Charles Tyrwhitt,accessible,shirting,65,0.8,2026-10-04,marketplace alias; no price recorded for its tier
+119,Moschino,luxury,designer,64.8,0.8,2026-10-04,marketplace alias; off-price stockist; no price recorded for its tier
+120,Ben Sherman,accessible,trad,62.5,0.8,2026-10-04,licensed name; off-price stockist; no price recorded for its tier
+121,Brooks Brothers,accessible,trad,62.3,0.85,2026-10-01,marketplace alias
+122,Corteiz,accessible,streetwear,62.2,0.8,2026-10-04,counterfeit risk; no price recorded for its tier
+123,Gallery Dept.,luxury,streetwear,60,0.7,2026-10-10,counterfeit risk; confidence 0.7; no price recorded for its tier
+124,Everlast,mainstream,technical,55,0.72,2026-10-10,licensed name; confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+125,Yohji Yamamoto,luxury,designer,81.4,0.88,2026-10-01,marketplace alias; build dimensions undifferentiated
+126,Issey Miyake,luxury,designer,79.7,0.8,2026-10-04,marketplace alias; build dimensions undifferentiated; no price recorded for its tier
+127,Comme des Garçons,luxury,designer,78,0.85,2026-10-01,marketplace alias; build dimensions undifferentiated
+128,Turnbull & Asser,luxury,shirting,76.7,0.8,2026-10-04,marketplace alias; build dimensions undifferentiated; no price recorded for its tier
+129,Junya Watanabe Man,luxury,designer,75.3,0.8,2026-10-04,marketplace alias; build dimensions undifferentiated; no price recorded for its tier
+130,Chrome Hearts,luxury,designer,68.3,0.76,2026-10-10,counterfeit risk; build dimensions undifferentiated; no price recorded for its tier
+131,Champion,mainstream,essentials,66.4,0.8,2026-10-04,licensed name; off-price stockist; no price recorded for its tier
+132,Uniqlo,mainstream,essentials,66.3,0.88,2026-10-01,marketplace alias
+133,Douglas Hayward,premium,tailoring,65.3,0.7,2026-10-10,off-price stockist; confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+134,Aspinal of London,premium,accessories,62.8,0.72,2026-10-04,off-price stockist; confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+135,Tateossian,premium,accessories,62.5,0.72,2026-10-04,off-price stockist; confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+136,Didriksons,accessible,technical,62.4,0.72,2026-10-04,off-price stockist; confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+137,Ike Behar,accessible,shirting,62,0.72,2026-10-10,off-price stockist; confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+138,Penfield,accessible,technical,61.6,0.72,2026-10-04,off-price stockist; confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+139,Munich,accessible,footwear,61.3,0.72,2026-10-10,off-price stockist; confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+140,Simon Carter,accessible,accessories,61,0.7,2026-10-10,off-price stockist; confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+141,Eastland,accessible,footwear,61,0.72,2026-10-04,off-price stockist; confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+142,Voile Bleue,accessible,footwear,60.9,0.7,2026-10-10,off-price stockist; confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+143,Strellson,accessible,tailoring,60.9,0.72,2026-10-04,off-price stockist; confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+144,Stance,accessible,essentials,60.9,0.72,2026-10-04,off-price stockist; confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+145,John Partridge,accessible,country,60.8,0.7,2026-10-10,off-price stockist; confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+146,Burlington,accessible,essentials,60.8,0.7,2026-10-04,off-price stockist; confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+147,Marshall Artist,accessible,streetwear,60.7,0.7,2026-10-04,off-price stockist; confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+148,Joe’s Jeans,premium,denim,60.6,0.72,2026-10-04,off-price stockist; confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+149,Goorin Bros.,accessible,accessories,60.6,0.72,2026-10-04,off-price stockist; confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+150,LeMieux,accessible,country,60.3,0.7,2026-10-10,off-price stockist; confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+151,Gym+Coffee,accessible,technical,60.1,0.72,2026-10-10,off-price stockist; confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+152,Saxx,accessible,essentials,60.1,0.72,2026-10-04,off-price stockist; confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+153,Camel Active,accessible,country,60.1,0.7,2026-10-04,off-price stockist; confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+154,Merc London,accessible,trad,60.1,0.72,2026-10-04,off-price stockist; confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+155,Steel & Jelly,accessible,shirting,60,0.7,2026-10-10,off-price stockist; confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+156,Walbusch,accessible,shirting,59.9,0.72,2026-10-10,off-price stockist; confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+157,Paul Costelloe,accessible,tailoring,59.9,0.7,2026-10-04,off-price stockist; confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+158,Decathlon,mainstream,technical,59.9,0.75,2026-11-20,marketplace alias; no price recorded for its tier
+159,The Savile Row Company,accessible,shirting,59.8,0.7,2026-10-10,off-price stockist; confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+160,William Hunt,accessible,tailoring,59.8,0.7,2026-10-10,off-price stockist; confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+161,Hikerdelic,accessible,streetwear,59.6,0.7,2026-10-10,off-price stockist; confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+162,Joop!,accessible,contemporary,59.6,0.7,2026-10-04,off-price stockist; confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+163,Melka,accessible,shirting,59.5,0.7,2026-10-10,off-price stockist; confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+164,Marks & Spencer,mainstream,essentials,59.5,0.8,2026-10-04,marketplace alias; no price recorded for its tier
+165,Peter Werth,accessible,contemporary,59.3,0.7,2026-10-04,off-price stockist; confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+166,Chevignon,accessible,heritage,59.3,0.72,2026-10-04,off-price stockist; confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+167,Alexandre of England,accessible,tailoring,59.2,0.7,2026-10-10,off-price stockist; confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+168,Boardies,accessible,essentials,59.1,0.7,2026-10-10,off-price stockist; confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+169,Cinque,accessible,contemporary,59,0.7,2026-10-10,off-price stockist; confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+170,Blauer USA,accessible,technical,59,0.7,2026-10-04,off-price stockist; confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+171,Gabicci,accessible,trad,59,0.7,2026-10-04,off-price stockist; confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+172,Clean Cut Copenhagen,accessible,contemporary,58.9,0.7,2026-10-10,off-price stockist; confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+173,Weekend Offender,accessible,streetwear,58.9,0.7,2026-10-04,off-price stockist; confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+174,Nautica,mainstream,trad,58.9,0.8,2026-10-04,licensed name; off-price stockist; no price recorded for its tier
+175,Hudson London,accessible,footwear,58.8,0.7,2026-10-04,off-price stockist; confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+176,McGregor,accessible,trad,58.8,0.7,2026-10-04,off-price stockist; confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+177,Bomboogie,accessible,heritage,58.2,0.7,2026-10-10,off-price stockist; confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+178,Redskins,accessible,heritage,58.2,0.7,2026-10-04,off-price stockist; confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+179,John Richmond,premium,designer,58.1,0.7,2026-10-04,off-price stockist; confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+180,Fila,mainstream,streetwear,57.8,0.8,2026-10-04,licensed name; off-price stockist; no price recorded for its tier
+181,Oakwood,accessible,heritage,57.7,0.7,2026-10-04,off-price stockist; confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+182,William Rast,accessible,denim,57.6,0.72,2026-10-10,off-price stockist; confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+183,Remus Uomo,accessible,tailoring,57.6,0.7,2026-10-10,off-price stockist; confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+184,Base London,accessible,footwear,57.5,0.7,2026-10-04,off-price stockist; confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+185,Tallia,accessible,tailoring,57.4,0.65,2026-10-10,off-price stockist; confidence 0.65; build dimensions undifferentiated; no price recorded for its tier
+186,Bugatti,accessible,contemporary,57.4,0.7,2026-10-10,off-price stockist; confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+187,Dstrezzed,accessible,contemporary,56.9,0.7,2026-10-10,off-price stockist; confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+188,Wesc,accessible,streetwear,56.8,0.72,2026-10-10,off-price stockist; confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+189,Umbro,mainstream,streetwear,56.8,0.8,2026-10-04,licensed name; off-price stockist; no price recorded for its tier
+190,Bikkembergs,premium,designer,56.6,0.7,2026-10-04,off-price stockist; confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+191,Daniel Hechter,accessible,contemporary,56.4,0.7,2026-10-04,off-price stockist; confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+192,Ellesse,mainstream,streetwear,56.3,0.8,2026-10-04,licensed name; off-price stockist; no price recorded for its tier
+193,Barneys Originals,accessible,heritage,56.2,0.7,2026-10-04,off-price stockist; confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+194,Barrow,premium,streetwear,56,0.7,2026-10-10,off-price stockist; confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+195,Karrimor,mainstream,technical,54.7,0.72,2026-10-04,licensed name; confidence 0.72; no price recorded for its tier
+196,Religion,accessible,streetwear,53.8,0.7,2026-10-04,off-price stockist; confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+197,Pierre Cardin,mainstream,contemporary,53.5,0.8,2026-10-04,licensed name; off-price stockist; no price recorded for its tier
+198,H&M,mainstream,essentials,51.6,0.8,2026-10-04,marketplace alias; no price recorded for its tier
+199,Lonsdale,mainstream,streetwear,49.5,0.72,2026-10-04,licensed name; confidence 0.72; no price recorded for its tier
+200,Slazenger,mainstream,streetwear,49.4,0.72,2026-10-04,licensed name; confidence 0.72; no price recorded for its tier
+201,ASOS,mainstream,essentials,49.3,0.8,2026-10-04,marketplace alias; no price recorded for its tier
+202,Burton Menswear,mainstream,tailoring,48.6,0.74,2026-10-04,marketplace alias; no price recorded for its tier
+203,Edward Green,luxury,footwear,86.4,0.9,2026-10-01,marketplace alias
+204,John Lobb (Paris),luxury,footwear,83.5,0.88,2026-10-01,marketplace alias
+205,Mackintosh,luxury,country,78.3,0.8,2026-10-04,marketplace alias; no price recorded for its tier
+206,Giorgio Armani,luxury,tailoring,77.9,0.8,2026-10-04,marketplace alias; no price recorded for its tier
+207,Ralph Lauren Purple Label,luxury,tailoring,76.5,0.8,2026-10-04,marketplace alias; no price recorded for its tier
+208,Maison Margiela,luxury,designer,76.1,0.8,2026-10-04,marketplace alias; no price recorded for its tier
+209,Alexander McQueen,luxury,designer,75.8,0.8,2026-10-04,marketplace alias; no price recorded for its tier
+210,Ralph Lauren RRL,luxury,heritage,75.6,0.8,2026-10-04,marketplace alias; no price recorded for its tier
+211,Dior,luxury,designer,75,0.8,2026-10-04,counterfeit risk; no price recorded for its tier
+212,Gieves & Hawkes,luxury,tailoring,74.9,0.8,2026-10-04,marketplace alias; no price recorded for its tier
+213,Church’s,luxury,footwear,74.3,0.8,2026-10-04,marketplace alias; no price recorded for its tier
+214,Fendi,luxury,designer,73.1,0.8,2026-10-04,counterfeit risk; no price recorded for its tier
+215,Valentino,luxury,designer,72.7,0.8,2026-10-04,marketplace alias; no price recorded for its tier
+216,Takahiromiyashita The Soloist,luxury,designer,72.3,0.75,2026-10-04,marketplace alias; no price recorded for its tier
+217,Givenchy,luxury,designer,71.3,0.8,2026-10-04,counterfeit risk; no price recorded for its tier
+218,Balenciaga,luxury,designer,70.6,0.8,2026-10-04,counterfeit risk; no price recorded for its tier
+219,Jean Paul Gaultier,luxury,designer,69,0.74,2026-11-20,marketplace alias; no price recorded for its tier
+220,Clarks,accessible,footwear,67.4,0.8,2026-10-04,era note; off-price stockist; no price recorded for its tier
+221,Bernard Weatherill,premium,tailoring,65.3,0.7,2026-10-10,off-price stockist; confidence 0.7; no price recorded for its tier
+222,Sunflower,premium,contemporary,64.2,0.7,2026-10-10,off-price stockist; confidence 0.7; no price recorded for its tier
+223,Duvetica,premium,technical,64.1,0.7,2026-10-04,off-price stockist; confidence 0.7; no price recorded for its tier
+224,Fay,premium,technical,63.9,0.72,2026-10-04,off-price stockist; confidence 0.72; no price recorded for its tier
+225,Majestic Filatures,premium,essentials,63.6,0.7,2026-10-10,off-price stockist; confidence 0.7; no price recorded for its tier
+226,Amiri,luxury,streetwear,63.5,0.8,2026-10-04,counterfeit risk; no price recorded for its tier
+227,Holland Esquire,premium,tailoring,63.4,0.7,2026-10-10,off-price stockist; confidence 0.7; no price recorded for its tier
+228,Failsworth Hats,accessible,accessories,63.4,0.72,2026-10-04,off-price stockist; confidence 0.72; no price recorded for its tier
+229,Oliver Sweeney,premium,footwear,63.1,0.7,2026-10-04,off-price stockist; confidence 0.7; no price recorded for its tier
+230,Percival,premium,contemporary,62.8,0.72,2026-10-04,off-price stockist; confidence 0.72; no price recorded for its tier
+231,Peuterey,premium,technical,62.7,0.72,2026-10-04,off-price stockist; confidence 0.72; no price recorded for its tier
+232,Holubar,premium,technical,62.3,0.72,2026-10-04,off-price stockist; confidence 0.72; no price recorded for its tier
+233,Trussardi,premium,contemporary,62.3,0.72,2026-10-04,off-price stockist; confidence 0.72; no price recorded for its tier
+234,Matchless,premium,heritage,61.9,0.7,2026-10-04,off-price stockist; confidence 0.7; no price recorded for its tier
+235,Refrigiwear,accessible,technical,61.8,0.72,2026-10-04,off-price stockist; confidence 0.72; no price recorded for its tier
+236,Iceberg,premium,designer,61.3,0.72,2026-10-04,off-price stockist; confidence 0.72; no price recorded for its tier
+237,Ciesse Piumini,premium,technical,61,0.7,2026-10-04,off-price stockist; confidence 0.7; no price recorded for its tier
+238,MSGM,premium,designer,60.5,0.72,2026-10-04,off-price stockist; confidence 0.72; no price recorded for its tier
+239,EA7,accessible,technical,60.1,0.72,2026-10-04,off-price stockist; confidence 0.72; no price recorded for its tier
+240,Castore,accessible,technical,59,0.72,2026-10-04,off-price stockist; confidence 0.72; no price recorded for its tier
+241,Karl Lagerfeld,accessible,contemporary,58.8,0.7,2026-10-04,off-price stockist; confidence 0.7; no price recorded for its tier
+242,K-Swiss,mainstream,footwear,58.7,0.72,2026-10-04,off-price stockist; confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+243,Hush Puppies,mainstream,footwear,58.4,0.72,2026-10-04,off-price stockist; confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+244,Versace Jeans Couture,premium,denim,58.3,0.72,2026-10-04,off-price stockist; confidence 0.72; no price recorded for its tier
+245,Minnetonka,mainstream,footwear,58.3,0.72,2026-10-04,off-price stockist; confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+246,C&C California,accessible,essentials,58.2,0.7,2026-10-10,off-price stockist; confidence 0.7; no price recorded for its tier
+247,Body Glove,mainstream,technical,58.2,0.72,2026-10-10,off-price stockist; confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+248,Passenger,mainstream,technical,58.2,0.7,2026-10-04,off-price stockist; confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+249,Jeremy Scott,premium,designer,57.9,0.7,2026-10-10,off-price stockist; confidence 0.7; no price recorded for its tier
+250,London Fog,mainstream,technical,57.1,0.72,2026-10-10,off-price stockist; confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+251,Hatico,mainstream,shirting,56.9,0.7,2026-10-10,off-price stockist; confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+252,Gola,mainstream,footwear,56.4,0.72,2026-10-04,off-price stockist; confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+253,Rockport,mainstream,footwear,56.2,0.72,2026-10-04,off-price stockist; confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+254,Casa Moda,mainstream,shirting,55.6,0.7,2026-10-10,off-price stockist; confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+255,Redmond,mainstream,shirting,55.4,0.7,2026-10-10,off-price stockist; confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+256,Cruyff,mainstream,streetwear,55.3,0.7,2026-10-10,off-price stockist; confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+257,Dare 2B,mainstream,technical,55.2,0.7,2026-10-10,off-price stockist; confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+258,Engbers,mainstream,contemporary,55.1,0.7,2026-10-10,off-price stockist; confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+259,Venti,mainstream,shirting,55.1,0.7,2026-10-10,off-price stockist; confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+260,Altinyildiz Classics,mainstream,tailoring,55,0.7,2026-10-10,off-price stockist; confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+261,GCDS,premium,streetwear,55,0.7,2026-10-04,off-price stockist; confidence 0.7; no price recorded for its tier
+262,Jeff Banks,mainstream,tailoring,55,0.7,2026-10-10,off-price stockist; confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+263,Weird Fish,mainstream,essentials,55,0.7,2026-10-10,off-price stockist; confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+264,Racing Green,mainstream,trad,54.8,0.7,2026-10-04,off-price stockist; confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+265,Weatherproof,mainstream,technical,54.8,0.7,2026-10-10,off-price stockist; confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+266,Chelsea Peers,mainstream,essentials,54.7,0.7,2026-10-10,off-price stockist; confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+267,Collection by Michael Strahan,mainstream,tailoring,54.1,0.7,2026-10-10,off-price stockist; confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+268,Fat Moose,mainstream,heritage,54.1,0.7,2026-10-10,off-price stockist; confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+269,Lerros,mainstream,contemporary,54,0.7,2026-10-10,off-price stockist; confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+270,Guide London,mainstream,shirting,53.2,0.7,2026-10-04,off-price stockist; confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+271,Casual Friday,mainstream,contemporary,52.9,0.7,2026-10-10,off-price stockist; confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+272,Point Zero,mainstream,contemporary,52.6,0.7,2026-10-10,off-price stockist; confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+273,Avalanche,mainstream,technical,52.4,0.65,2026-10-10,off-price stockist; confidence 0.65; build dimensions undifferentiated; no price recorded for its tier
+274,Rainforest,mainstream,technical,52.4,0.65,2026-10-10,off-price stockist; confidence 0.65; build dimensions undifferentiated; no price recorded for its tier
+275,Project X Paris,mainstream,streetwear,51.7,0.7,2026-10-10,off-price stockist; confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+276,Redefined Rebel,mainstream,streetwear,51.7,0.7,2026-10-10,off-price stockist; confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+277,883 Police,mainstream,streetwear,51.5,0.7,2026-10-10,off-price stockist; confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+278,Geographical Norway,mainstream,technical,51.5,0.7,2026-10-10,off-price stockist; confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+279,Fenchurch,mainstream,streetwear,51.4,0.7,2026-10-10,off-price stockist; confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+280,Bewley & Ritch,mainstream,heritage,51.3,0.7,2026-10-10,off-price stockist; confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+281,Favela,mainstream,streetwear,51.2,0.7,2026-10-10,off-price stockist; confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+282,Closure London,mainstream,streetwear,51,0.7,2026-10-10,off-price stockist; confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+283,Alessandro Zavetti,mainstream,contemporary,50.9,0.7,2026-10-10,off-price stockist; confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+284,DML Jeans,mainstream,denim,50,0.7,2026-10-10,off-price stockist; confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+285,Glorious Gangsta,mainstream,streetwear,49.9,0.7,2026-10-10,off-price stockist; confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+286,Ed Hardy,accessible,streetwear,49.3,0.7,2026-10-04,off-price stockist; confidence 0.7; no price recorded for its tier
+287,Von Dutch,mainstream,streetwear,46.8,0.7,2026-10-10,off-price stockist; confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+288,De Petrillo,premium,tailoring,72.1,0.7,2026-10-04,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+289,Yamatomichi,premium,technical,71.8,0.72,2026-11-20,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+290,Mercer & Sons,premium,trad,71.5,0.7,2026-10-04,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+291,Rota,premium,tailoring,71.4,0.7,2026-10-04,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+292,Yaeca,premium,contemporary,71.2,0.7,2026-10-04,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+293,Otsuka,premium,footwear,70.8,0.72,2026-11-20,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+294,Angelico,premium,tailoring,70,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+295,Kaptain Sunshine,premium,contemporary,69.5,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+296,Tailor Toyo,premium,heritage,69.5,0.72,2026-11-20,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+297,Peak Performance,accessible,technical,69.4,0.75,2026-10-04,off-price stockist; build dimensions undifferentiated; no price recorded for its tier
+298,Prime Shoes,premium,footwear,69.2,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+299,Paoloni,premium,tailoring,69.1,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+300,Toyo Enterprise,premium,heritage,69.1,0.72,2026-11-20,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+301,Stone Glacier,premium,technical,69,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+302,ULA Equipment,premium,accessories,68.9,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+303,Kaneko Optical,premium,accessories,68.8,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+304,Folk,premium,contemporary,68.8,0.8,2026-10-04,off-price stockist; build dimensions undifferentiated; no price recorded for its tier
+305,Klim,premium,technical,68.7,0.72,2026-11-20,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+306,UF Pro,premium,technical,68.6,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+307,Ayame,premium,accessories,68.4,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+308,Native Sons,premium,accessories,68.4,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+309,Ørgreen,premium,accessories,68.4,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+310,Angelo Nardelli,premium,tailoring,68.3,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+311,AKU,premium,footwear,68.3,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+312,Oliver Goldsmith,premium,accessories,68.3,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+313,7mesh,premium,technical,68.2,0.72,2026-11-20,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+314,Falke,accessible,essentials,68.2,0.8,2026-10-04,off-price stockist; build dimensions undifferentiated; no price recorded for its tier
+315,Moreschi,premium,footwear,68.1,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+316,Roberto Collina,premium,knitwear,68,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+317,Lubiam,premium,tailoring,68,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+318,Jacques Durand,premium,accessories,67.9,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+319,Beyond Clothing,premium,technical,67.8,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+320,Calabrese 1924,premium,accessories,67.8,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+321,Hertling,premium,tailoring,67.8,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+322,Maui Jim,premium,accessories,67.8,0.72,2026-11-20,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+323,Berghaus,accessible,technical,67.8,0.8,2026-10-04,off-price stockist; build dimensions undifferentiated; no price recorded for its tier
+324,Beretta,premium,country,67.7,0.72,2026-11-20,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+325,Effector,premium,accessories,67.6,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+326,Garmont,premium,footwear,67.6,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+327,K.Jacques,premium,footwear,67.6,0.72,2026-11-20,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+328,Whitesville,accessible,essentials,67.6,0.7,2026-10-04,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+329,Buddy Optical,premium,accessories,67.5,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+330,Scye,premium,tailoring,67.5,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+331,Lafont,premium,accessories,67.5,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+332,Colmar,premium,technical,67.5,0.8,2026-10-04,off-price stockist; build dimensions undifferentiated; no price recorded for its tier
+333,Panizza,premium,accessories,67.4,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+334,Salt. Optics,premium,accessories,67.4,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+335,Yellows Plus,premium,accessories,67.4,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+336,Lunor,premium,accessories,67.4,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+337,Shetland Fox,premium,footwear,67.4,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+338,Mezlan,premium,footwear,67.4,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+339,Rev’it!,premium,technical,67.4,0.72,2026-11-20,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+340,Tabio,accessible,essentials,67.4,0.72,2026-11-20,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+341,Ic! Berlin,premium,accessories,67.4,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+342,Vuarnet,premium,accessories,67.4,0.72,2026-11-20,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+343,Post Archive Faction,premium,designer,67.4,0.7,2026-10-04,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+344,Bigi Cravatte,premium,accessories,67.3,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+345,Lesca,premium,accessories,67.3,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+346,Icebug,premium,footwear,67.3,0.72,2026-11-20,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+347,Rawlow Mountain Works,premium,accessories,67.2,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+348,South2 West8,premium,technical,67.2,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+349,Diadora,accessible,footwear,67.2,0.8,2026-10-04,off-price stockist; build dimensions undifferentiated; no price recorded for its tier
+350,Ponmegane,premium,accessories,67.1,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+351,Zanone,premium,knitwear,67.1,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+352,Held,premium,technical,67,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+353,Teton Bros.,premium,technical,67,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+354,Daiwa Pier39,premium,technical,67,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+355,Floris van Bommel,premium,footwear,67,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+356,Filippo De Laurentiis,premium,knitwear,66.9,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+357,Neat,premium,tailoring,66.9,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+358,Doucal’s,premium,footwear,66.9,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+359,Gossamer Gear,premium,accessories,66.9,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+360,Westcomb,premium,technical,66.9,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+361,Rondini,premium,footwear,66.9,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+362,Henry Bucks,premium,tailoring,66.8,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+363,Velocio,premium,technical,66.8,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+364,Alain Mikli,premium,accessories,66.8,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+365,Kirk & Kirk,premium,accessories,66.8,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+366,Löffler,premium,technical,66.8,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+367,Velva Sheen,accessible,essentials,66.7,0.7,2026-10-04,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+368,Barbisio,premium,accessories,66.6,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+369,Doria 1905,premium,accessories,66.6,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+370,Goldpfeil,premium,accessories,66.6,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+371,Chipp,premium,trad,66.6,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+372,Quartz Co.,premium,technical,66.6,0.72,2026-10-04,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+373,Cubitts,accessible,accessories,66.6,0.72,2026-11-20,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+374,Viola Milano,accessible,accessories,66.5,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+375,Face à Face,premium,accessories,66.5,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+376,Jan Leslie,premium,accessories,66.5,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+377,Ornot,premium,technical,66.5,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+378,Pasotti,premium,accessories,66.5,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+379,NN07,accessible,contemporary,66.5,0.8,2026-10-04,off-price stockist; build dimensions undifferentiated; no price recorded for its tier
+380,Rototo,accessible,essentials,66.4,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+381,Isadore,premium,technical,66.4,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+382,Apidura,premium,accessories,66.3,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+383,Monitaly,premium,heritage,66.3,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+384,Tombolini,premium,tailoring,66.3,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+385,Freemans Sporting Club,premium,tailoring,66.3,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+386,Tom Wood,premium,accessories,66.3,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+387,Jöttnar,premium,technical,66.2,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+388,Costa Del Mar,premium,accessories,66.2,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+389,Werkstatt:München,premium,accessories,66.2,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+390,Ally Capellino,premium,accessories,66.2,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+391,Bric’s,premium,accessories,66.2,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+392,Qwstion,premium,accessories,66.2,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+393,Ambiorix,premium,footwear,66.1,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+394,Hiltl,premium,tailoring,66.1,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+395,Pence 1979,premium,tailoring,66.1,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+396,Strafe,premium,technical,66.1,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+397,Windsor,premium,tailoring,66.1,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+398,Zhik,premium,technical,66.1,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+399,Orlebar Brown,premium,essentials,66.1,0.8,2026-10-04,off-price stockist; build dimensions undifferentiated; no price recorded for its tier
+400,Mirto,premium,shirting,66,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+401,Teatora,premium,technical,66,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+402,Tomorrowland,premium,contemporary,66,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+403,Jeffery-West,premium,footwear,66,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+404,Alessandro Gherardi,premium,shirting,65.9,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+405,Corbin,premium,tailoring,65.9,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+406,Epaulet,premium,contemporary,65.9,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+407,Padrone,premium,footwear,65.9,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+408,Simon James Cathcart,premium,heritage,65.9,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+409,Etnia Barcelona,premium,accessories,65.9,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+410,Garrett Leight,premium,accessories,65.9,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+411,Manitobah Mukluks,premium,footwear,65.9,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+412,Elevenate,premium,technical,65.8,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+413,Galvin Green,premium,technical,65.8,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+414,Langrock,premium,trad,65.8,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+415,Ulvang,accessible,knitwear,65.8,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+416,Toast,premium,contemporary,65.8,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+417,Mazzarelli,premium,shirting,65.7,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+418,Bleuforêt,accessible,essentials,65.7,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+419,Foxfire,premium,technical,65.7,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+420,Dolomite,accessible,footwear,65.7,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+421,Ca4la,premium,accessories,65.7,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+422,Hill-Side,premium,accessories,65.7,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+423,PT Torino,premium,tailoring,65.7,0.72,2026-10-04,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+424,Think!,premium,footwear,65.7,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+425,Outland Denim,premium,denim,65.7,0.72,2026-11-20,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+426,Mature Ha.,premium,accessories,65.6,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+427,Moma,premium,footwear,65.6,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+428,Res/Rei,premium,accessories,65.6,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+429,Aigner,premium,accessories,65.6,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+430,Kent Wang,accessible,tailoring,65.6,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+431,Glad Hand,premium,heritage,65.5,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+432,Lorenzini,premium,shirting,65.5,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+433,Scarosso,premium,footwear,65.5,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+434,Taylor Morris,premium,accessories,65.5,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+435,Big Agnes,accessible,technical,65.5,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+436,Hollywood Ranch Market,premium,heritage,65.5,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+437,Robert La Roche,premium,accessories,65.5,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+438,Montane,accessible,technical,65.5,0.74,2026-10-04,off-price stockist; build dimensions undifferentiated; no price recorded for its tier
+439,Jackman,premium,essentials,65.4,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+440,Sportful,accessible,technical,65.4,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+441,Haruta,accessible,footwear,65.4,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+442,Shoepassion,accessible,footwear,65.4,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+443,Nonnative,premium,contemporary,65.4,0.72,2026-10-04,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+444,Julbo,accessible,accessories,65.4,0.72,2026-11-20,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+445,Sandqvist,accessible,accessories,65.4,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+446,Calpierre,premium,footwear,65.3,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+447,Anonymous Ism,accessible,essentials,65.3,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+448,Navyboot,premium,footwear,65.3,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+449,Mario Hernández,premium,accessories,65.3,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+450,Montura,premium,technical,65.3,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+451,Kask,premium,accessories,65.3,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+452,Troy Lee Designs,premium,technical,65.3,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+453,Orian,premium,shirting,65.2,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+454,Mountain Research,premium,technical,65.2,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+455,Pantofola d’Oro,premium,footwear,65.2,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+456,Tenderloin,premium,streetwear,65.2,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+457,Leatt,premium,technical,65.1,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+458,Amanda Christensen,accessible,accessories,65.1,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+459,Coppley,accessible,tailoring,65.1,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+460,District Vision,premium,technical,65.1,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+461,Emmett London,premium,shirting,65.1,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+462,Entre Amis,premium,tailoring,65.1,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+463,Shoes Like Pottery,accessible,footwear,65.1,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+464,Coogi,premium,knitwear,65.1,0.72,2026-11-20,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+465,Charmant,accessible,accessories,65,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+466,Tecnica,accessible,footwear,65,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+467,Berwich,premium,tailoring,65,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+468,Germano,premium,tailoring,65,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+469,Good On,accessible,essentials,65,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+470,Kaleos,premium,accessories,65,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+471,Mayser,accessible,accessories,65,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+472,Myths,premium,tailoring,65,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+473,Prism London,premium,accessories,65,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+474,Spalwart,premium,footwear,65,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+475,Astorflex,accessible,footwear,64.9,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+476,Blue Over,premium,footwear,64.9,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+477,Briglia 1949,premium,tailoring,64.9,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+478,Xacus,premium,shirting,64.9,0.7,2026-10-04,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+479,Bunney,premium,accessories,64.9,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+480,Glerups,accessible,footwear,64.9,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+481,Harry Rosen,premium,tailoring,64.9,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+482,Duchamp,premium,accessories,64.9,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+483,Maloja,premium,technical,64.9,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+484,Roland Sands Design,premium,technical,64.9,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+485,Taft,premium,footwear,64.9,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+486,VJ Shoes,premium,footwear,64.8,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+487,Decka Quality Socks,accessible,essentials,64.8,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+488,Bagutta,premium,shirting,64.8,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+489,Be Able,premium,tailoring,64.8,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+490,CMF Outdoor Garment,premium,technical,64.8,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+491,Luis Trenker,premium,country,64.8,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+492,Côte&Ciel,premium,accessories,64.8,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+493,Ledbury,accessible,shirting,64.8,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+494,Smith Optics,accessible,accessories,64.8,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+495,Glanshirt,premium,shirting,64.7,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+496,Kayland,accessible,footwear,64.7,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+497,Holden,premium,technical,64.7,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+498,Vallier,premium,technical,64.6,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+499,Lomar,premium,tailoring,64.6,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+500,Reproduction of Found,accessible,footwear,64.6,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+501,Fox River,accessible,essentials,64.5,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+502,Michael Coal,premium,tailoring,64.5,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+503,Madras,accessible,footwear,64.5,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+504,Hyke,premium,designer,64.5,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+505,Anglo American Optical,accessible,accessories,64.5,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+506,Shinola,premium,accessories,64.5,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+507,Doré Doré,accessible,essentials,64.4,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+508,Herringbone,premium,shirting,64.4,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+509,Spidi,accessible,technical,64.4,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+510,Working Style,premium,tailoring,64.4,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+511,Oboz,accessible,footwear,64.4,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+512,7 For All Mankind,premium,denim,64.4,0.8,2026-10-04,off-price stockist; build dimensions undifferentiated; no price recorded for its tier
+513,Spellbound,accessible,denim,64.3,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+514,Al Duca d’Aosta,premium,tailoring,64.3,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+515,Attachment,premium,designer,64.3,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+516,Sportalm,premium,technical,64.3,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+517,Unis,premium,contemporary,64.3,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+518,Alé,accessible,technical,64.3,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+519,Cooperstown Ball Cap Co.,accessible,accessories,64.2,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+520,Piquadro,accessible,accessories,64.2,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+521,Nisolo,accessible,footwear,64.2,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+522,Mizuno,accessible,technical,64.2,0.8,2026-10-04,off-price stockist; build dimensions undifferentiated; no price recorded for its tier
+523,Petit Bateau,accessible,essentials,64.2,0.72,2026-11-20,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+524,Camper,accessible,footwear,64.2,0.8,2026-10-04,off-price stockist; build dimensions undifferentiated; no price recorded for its tier
+525,Barracuda,premium,footwear,64.1,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+526,Ace Marks,accessible,footwear,64.1,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+527,Bespoken,accessible,accessories,64.1,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+528,Biltmore,accessible,accessories,64.1,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+529,Knot Standard,premium,tailoring,64.1,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+530,Seeberger,accessible,accessories,64.1,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+531,Five Ten,accessible,footwear,64.1,0.72,2026-11-20,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+532,Vakko,premium,designer,64.1,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+533,Stabilizer Gnz,premium,contemporary,64,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+534,Krewe,premium,accessories,64,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+535,Nobody Denim,accessible,denim,64,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+536,Giesswein,accessible,knitwear,64,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+537,Hessnatur,accessible,essentials,64,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+538,Jack Wolfskin,accessible,technical,64,0.8,2026-10-04,off-price stockist; build dimensions undifferentiated; no price recorded for its tier
+539,RRD,premium,technical,63.9,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+540,Knox,accessible,technical,63.9,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+541,Vermarc,accessible,technical,63.9,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+542,Chicstocks,accessible,essentials,63.9,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+543,Archiduchesse,accessible,essentials,63.9,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+544,Johnbull,accessible,denim,63.9,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+545,Melvin & Hamilton,accessible,footwear,63.9,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+546,Gill,accessible,technical,63.9,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+547,Reyn Spooner,accessible,shirting,63.9,0.72,2026-11-20,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+548,Sig Zane,premium,shirting,63.9,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+549,AllSaints,accessible,contemporary,63.9,0.8,2026-10-04,off-price stockist; build dimensions undifferentiated; no price recorded for its tier
+550,Le Tanneur,accessible,accessories,63.8,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+551,London Sock Company,accessible,essentials,63.8,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+552,Michelsons of London,accessible,accessories,63.8,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+553,Raen,premium,accessories,63.8,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+554,Thorsun,premium,essentials,63.8,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+555,Rip Curl,accessible,technical,63.8,0.8,2026-10-04,off-price stockist; build dimensions undifferentiated; no price recorded for its tier
+556,Rohner,accessible,essentials,63.7,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+557,Basile,premium,tailoring,63.7,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+558,Chervò,premium,trad,63.7,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+559,Circolo 1901,premium,tailoring,63.7,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+560,Mario Valentino,premium,accessories,63.7,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+561,Furygan,accessible,technical,63.7,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+562,Wild Country,accessible,technical,63.7,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+563,Daniele Alessandrini,premium,contemporary,63.7,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+564,Retrosuperfuture,accessible,accessories,63.7,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+565,Replay,accessible,denim,63.7,0.8,2026-10-04,off-price stockist; build dimensions undifferentiated; no price recorded for its tier
+566,Göttmann,accessible,accessories,63.6,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+567,Robinson Les Bains,premium,essentials,63.6,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+568,Minus33,accessible,technical,63.5,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+569,Texier,accessible,accessories,63.5,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+570,Nomatic,accessible,accessories,63.5,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+571,Sioux,accessible,footwear,63.5,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+572,Bailey,accessible,accessories,63.5,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+573,Jack Spade,premium,accessories,63.5,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+574,Ariat,accessible,footwear,63.5,0.74,2026-10-04,off-price stockist; build dimensions undifferentiated; no price recorded for its tier
+575,Macpac,accessible,technical,63.5,0.72,2026-10-04,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+576,Vagabond,accessible,footwear,63.5,0.72,2026-11-20,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+577,Thomas Pink,accessible,shirting,63.5,0.8,2026-10-04,off-price stockist; build dimensions undifferentiated; no price recorded for its tier
+578,Leonhard Heyden,accessible,accessories,63.4,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+579,Low Brand,premium,contemporary,63.4,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+580,Van Lier,accessible,footwear,63.4,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+581,Eel Products,premium,contemporary,63.4,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+582,Strenesse,premium,contemporary,63.4,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+583,Time Homme,premium,tailoring,63.4,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+584,Rudy Project,accessible,accessories,63.4,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+585,Alpkit,accessible,technical,63.4,0.72,2026-10-04,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+586,National Standard,premium,footwear,63.3,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+587,Royalties,accessible,essentials,63.3,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+588,Siviglia,premium,tailoring,63.3,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+589,Iffley Road,accessible,technical,63.3,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+590,Province of Canada,accessible,essentials,63.3,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+591,Bellerose,premium,contemporary,63.3,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+592,Mads Nørgaard,accessible,essentials,63.3,0.72,2026-10-04,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+593,Lemargo,accessible,footwear,63.2,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+594,Thorlo,accessible,essentials,63.2,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+595,Bobby Jones,premium,trad,63.2,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+596,Giro,accessible,accessories,63.2,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+597,Steven Alan,premium,contemporary,63.2,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+598,Sierra Designs,accessible,technical,63.2,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+599,Spyder,accessible,technical,63.2,0.74,2026-10-04,off-price stockist; build dimensions undifferentiated; no price recorded for its tier
+600,Keen,accessible,footwear,63.2,0.74,2026-10-04,off-price stockist; build dimensions undifferentiated; no price recorded for its tier
+601,Achile,accessible,essentials,63.1,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+602,Calibre,premium,tailoring,63.1,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+603,Holderness & Bourne,premium,trad,63.1,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+604,King & Allen,accessible,tailoring,63.1,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+605,Mavic,accessible,technical,63.1,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+606,Revo,accessible,accessories,63.1,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+607,Bedwin & the Heartbreakers,premium,streetwear,63.1,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+608,Makia,accessible,heritage,63.1,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+609,KidSuper,premium,streetwear,63.1,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+610,Redington,accessible,technical,63,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+611,Salming,accessible,footwear,63,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+612,Maison Montagut,accessible,knitwear,63,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+613,Emanuel Berg,premium,shirting,63,0.7,2026-10-04,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+614,Jack Victor,accessible,tailoring,63,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+615,Karpos,accessible,technical,63,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+616,Kryptek,accessible,technical,63,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+617,Laird Hatters,accessible,accessories,63,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+618,Bruuns Bazaar,premium,contemporary,63,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+619,Millet,accessible,technical,63,0.72,2026-10-04,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+620,Finlay & Co,accessible,accessories,62.9,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+621,Kailas,accessible,technical,62.9,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+622,Bobbies,accessible,footwear,62.9,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+623,Liberaiders,premium,streetwear,62.9,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+624,Love Brand & Co,premium,essentials,62.9,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+625,Pikolinos,accessible,footwear,62.9,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+626,Sherpa Adventure Gear,accessible,technical,62.9,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+627,Suicoke,accessible,footwear,62.9,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+628,Howies,accessible,essentials,62.9,0.72,2026-10-04,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+629,Museum,premium,technical,62.8,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+630,Dæhlie,accessible,technical,62.8,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+631,Eminence,accessible,essentials,62.8,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+632,J.Hilburn,accessible,tailoring,62.8,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+633,Les Copains,premium,knitwear,62.8,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+634,Picard,accessible,accessories,62.8,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+635,Bollé,accessible,accessories,62.8,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+636,Luxire,accessible,shirting,62.8,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+637,Moon Climbing,accessible,technical,62.8,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+638,Wolsey,accessible,knitwear,62.8,0.72,2026-11-20,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+639,Adolfo Domínguez,accessible,contemporary,62.8,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+640,O’Neill,accessible,technical,62.8,0.8,2026-10-04,off-price stockist; build dimensions undifferentiated; no price recorded for its tier
+641,Lierys,accessible,accessories,62.7,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+642,Nalini,accessible,technical,62.7,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+643,Oliver Cabell,accessible,footwear,62.7,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+644,Valsport,accessible,footwear,62.7,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+645,Ixon,accessible,technical,62.7,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+646,Black Label Crestbridge,premium,trad,62.7,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+647,Café Costume,accessible,tailoring,62.7,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+648,DL1961,premium,denim,62.7,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+649,Kashiyama,accessible,tailoring,62.7,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+650,Eider,accessible,technical,62.7,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+651,Takeo Kikuchi,accessible,contemporary,62.7,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+652,Mandarina Duck,accessible,accessories,62.7,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+653,Merrell,accessible,footwear,62.7,0.74,2026-10-04,off-price stockist; build dimensions undifferentiated; no price recorded for its tier
+654,Picture Organic Clothing,accessible,technical,62.7,0.74,2026-10-04,off-price stockist; build dimensions undifferentiated; no price recorded for its tier
+655,Zero Restriction,premium,trad,62.6,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+656,40Weft,accessible,tailoring,62.6,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+657,Jack Erwin,accessible,footwear,62.6,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+658,Beymen,premium,contemporary,62.6,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+659,La Paz,accessible,contemporary,62.6,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+660,Peerless,accessible,tailoring,62.6,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+661,Armada,accessible,technical,62.6,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+662,Kolon Sport,accessible,technical,62.6,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+663,Bosideng,accessible,technical,62.6,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+664,Ace & Tate,accessible,accessories,62.6,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+665,Fox Racing,accessible,technical,62.6,0.72,2026-11-20,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+666,Decho,accessible,accessories,62.5,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+667,Gladbacher,accessible,accessories,62.5,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+668,Racal,accessible,accessories,62.5,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+669,Mott & Bow,accessible,denim,62.5,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+670,Black Yak,accessible,technical,62.5,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+671,Janji,accessible,technical,62.5,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+672,Riz Boardshorts,premium,essentials,62.5,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+673,Trigema,accessible,essentials,62.5,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+674,Viu,accessible,accessories,62.5,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+675,Biltwell,accessible,accessories,62.5,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+676,Away,accessible,accessories,62.5,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+677,Nine Tailor,accessible,accessories,62.4,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+678,Amsterdenim,accessible,denim,62.4,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+679,Swix,accessible,technical,62.4,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+680,Ternua,accessible,technical,62.4,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+681,Apolis,accessible,essentials,62.4,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+682,Bstroy,premium,streetwear,62.4,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+683,Lafuma,accessible,technical,62.4,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+684,Aarong,accessible,essentials,62.4,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+685,Fairway & Greene,premium,trad,62.3,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+686,Terre Bleue,premium,contemporary,62.3,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+687,Damat,accessible,tailoring,62.3,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+688,Falconeri,accessible,knitwear,62.3,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+689,Scapa,premium,country,62.3,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+690,Unrecorded,accessible,essentials,62.3,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+691,Challenger,premium,streetwear,62.3,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+692,Gurteen,accessible,tailoring,62.3,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+693,Orage,accessible,technical,62.3,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+694,Dakine,accessible,accessories,62.3,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+695,Kuyichi,accessible,denim,62.3,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+696,North Sails,accessible,technical,62.3,0.74,2026-10-04,off-price stockist; build dimensions undifferentiated; no price recorded for its tier
+697,Shepherd of Sweden,accessible,footwear,62.2,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+698,Bombay Shirt Company,accessible,shirting,62.2,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+699,Garment Project,accessible,footwear,62.2,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+700,Merlin,accessible,technical,62.2,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+701,Viyella,accessible,shirting,62.2,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+702,Frescobol Carioca,premium,essentials,62.2,0.72,2026-10-04,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+703,Kahala,accessible,shirting,62.2,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+704,Balega,accessible,essentials,62.1,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+705,Danward,premium,essentials,62.1,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+706,Richa,accessible,technical,62.1,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+707,Descendant,premium,streetwear,62.1,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+708,Sockwell,accessible,essentials,62.1,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+709,Son of a Tailor,accessible,essentials,62.1,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+710,Al Jedaie,accessible,tailoring,62.1,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+711,Carl Gross,accessible,tailoring,62.1,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+712,Cintamani,accessible,technical,62.1,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+713,Cootie Productions,premium,streetwear,62.1,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+714,Hom,accessible,essentials,62.1,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+715,Nero Giardini,accessible,footwear,62.1,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+716,Zeha Berlin,accessible,footwear,62.1,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+717,Liam Hodges,premium,designer,62.1,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+718,Swims,premium,footwear,62.1,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+719,Bodega,premium,streetwear,62.1,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+720,Pepe Jeans,accessible,denim,62.1,0.8,2026-10-04,off-price stockist; build dimensions undifferentiated; no price recorded for its tier
+721,Feetures,accessible,essentials,62,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+722,Path Projects,accessible,technical,62,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+723,Swiftwick,accessible,essentials,62,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+724,AT.P.CO,premium,heritage,62,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+725,Jigsaw,accessible,contemporary,62,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+726,Morris Stockholm,premium,trad,62,0.7,2026-10-04,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+727,System Homme,premium,contemporary,62,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+728,Atelier Gardeur,accessible,tailoring,61.9,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+729,Betty Smith,accessible,denim,61.9,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+730,Black Lapel,accessible,tailoring,61.9,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+731,Dudalina,accessible,shirting,61.9,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+732,New York Hat,accessible,accessories,61.9,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+733,Parke & Ronen,premium,essentials,61.9,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+734,Sätila,accessible,accessories,61.9,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+735,Ennoy,premium,streetwear,61.9,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+736,Études,premium,contemporary,61.9,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+737,La Martina,premium,trad,61.9,0.72,2026-11-20,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+738,Purificación García,premium,contemporary,61.9,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+739,Christopher Shannon,premium,designer,61.9,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+740,Katin,accessible,streetwear,61.9,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+741,Olukai,accessible,footwear,61.9,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+742,Kowtow,accessible,essentials,61.9,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+743,Union LA,premium,streetwear,61.9,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+744,Teva,accessible,footwear,61.9,0.74,2026-10-04,off-price stockist; build dimensions undifferentiated; no price recorded for its tier
+745,Le Bonnet,accessible,accessories,61.8,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+746,Bread & Boxers,accessible,essentials,61.8,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+747,Duck Camp,accessible,technical,61.8,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+748,Fluchos,accessible,footwear,61.8,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+749,Halo Commodity,accessible,accessories,61.8,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+750,Aertex,accessible,essentials,61.8,0.72,2026-11-20,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+751,Green Label Relaxing,accessible,contemporary,61.8,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+752,Hudson Jeans,premium,denim,61.8,0.74,2026-10-04,off-price stockist; build dimensions undifferentiated; no price recorded for its tier
+753,Kotn,accessible,essentials,61.8,0.72,2026-10-04,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+754,CEP,accessible,technical,61.7,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+755,Resound Clothing,premium,contemporary,61.7,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+756,Abacus Sportswear,accessible,trad,61.7,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+757,Alberto,accessible,tailoring,61.7,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+758,Trango,accessible,technical,61.7,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+759,Lems,accessible,footwear,61.7,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+760,Martinelli,accessible,footwear,61.7,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+761,Fresh Service,accessible,contemporary,61.7,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+762,Richards,premium,contemporary,61.7,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+763,Trenery,accessible,contemporary,61.7,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+764,Tori Richard,accessible,shirting,61.7,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+765,Butora,accessible,footwear,61.6,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+766,2XU,accessible,technical,61.6,0.72,2026-11-20,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+767,Cross Sportswear,accessible,trad,61.6,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+768,Frau,accessible,footwear,61.6,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+769,Injinji,accessible,essentials,61.6,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+770,Jack Donnelly,accessible,trad,61.6,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+771,Jost,accessible,accessories,61.6,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+772,Pakt,accessible,accessories,61.6,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+773,Pius Gabor,accessible,footwear,61.6,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+774,Punto Blanco,accessible,essentials,61.6,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+775,Sero,accessible,shirting,61.6,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+776,Pearly Gates,premium,trad,61.6,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+777,Roberto Verino,premium,contemporary,61.6,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+778,Saysky,accessible,technical,61.6,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+779,Uniform Experiment,premium,streetwear,61.6,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+780,Bombas,accessible,essentials,61.6,0.72,2026-10-04,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+781,Mollusk,accessible,streetwear,61.6,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+782,Morvélo,accessible,technical,61.6,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+783,Le Coq Sportif,accessible,streetwear,61.6,0.8,2026-10-04,off-price stockist; build dimensions undifferentiated; no price recorded for its tier
+784,Bonsai,premium,streetwear,61.5,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+785,Cole Buxton,premium,streetwear,61.5,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+786,Shoe The Bear,accessible,footwear,61.5,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+787,Far Afield,accessible,contemporary,61.5,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+788,Satorisan,accessible,footwear,61.5,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+789,Wildling,accessible,footwear,61.5,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+790,Joseph Abboud,accessible,tailoring,61.5,0.7,2026-10-04,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+791,Journal Standard,accessible,contemporary,61.5,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+792,Chapeau!,accessible,technical,61.4,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+793,Galibier,accessible,technical,61.4,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+794,Melin,premium,accessories,61.4,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+795,So iLL,accessible,footwear,61.4,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+796,Bytom,accessible,tailoring,61.4,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+797,Global Style,accessible,tailoring,61.4,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+798,Onia,premium,essentials,61.4,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+799,Bloobloom,accessible,accessories,61.4,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+800,Bobson,accessible,denim,61.4,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+801,E9,accessible,technical,61.4,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+802,Hathaway,accessible,shirting,61.4,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+803,Swear London,premium,footwear,61.4,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+804,TYR,accessible,essentials,61.4,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+805,Psycho Bunny,accessible,trad,61.4,0.74,2026-10-04,off-price stockist; build dimensions undifferentiated; no price recorded for its tier
+806,686,accessible,technical,61.4,0.72,2026-10-04,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+807,Babolat,accessible,essentials,61.4,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+808,Rhodes & Beckett,accessible,shirting,61.3,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+809,Tommy John,accessible,essentials,61.3,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+810,Callaghan,accessible,footwear,61.3,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+811,Balibaris,accessible,contemporary,61.3,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+812,Commoners,accessible,essentials,61.3,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+813,Coronel Tapiocca,accessible,heritage,61.3,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+814,Honma,premium,trad,61.3,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+815,Paravel,accessible,accessories,61.3,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+816,R13,premium,denim,61.3,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+817,Les Benjamins,premium,streetwear,61.3,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+818,Pataugas,accessible,footwear,61.3,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+819,Compressport,accessible,technical,61.2,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+820,Joe Nimble,premium,footwear,61.2,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+821,Ten Thousand,accessible,technical,61.2,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+822,By Garment Makers,accessible,essentials,61.2,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+823,Melinda Gloss,accessible,contemporary,61.2,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+824,Sarar,accessible,tailoring,61.2,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+825,Beanpole,accessible,trad,61.2,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+826,Gray-Nicolls,accessible,essentials,61.2,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+827,Greats,accessible,footwear,61.2,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+828,Miansai,accessible,accessories,61.2,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+829,Phenix,accessible,technical,61.2,0.7,2026-10-04,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+830,Planks,accessible,technical,61.2,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+831,Roy Robson,accessible,tailoring,61.2,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+832,Airblaster,accessible,technical,61.2,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+833,Doodlage,accessible,contemporary,61.2,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+834,Fly London,accessible,footwear,61.2,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+835,Slam Jam,premium,streetwear,61.2,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+836,Yonex,accessible,essentials,61.2,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+837,Rothy’s,accessible,footwear,61.2,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+838,Eastpak,mainstream,accessories,61.2,0.72,2026-10-04,off-price stockist; confidence 0.72; no price recorded for its tier
+839,Telfar,accessible,designer,61.2,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+840,Raidlight,accessible,technical,61.1,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+841,Tramarossa,premium,denim,61.1,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+842,Western Rise,accessible,essentials,61.1,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+843,Dkode,accessible,footwear,61.1,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+844,Gunn & Moore,accessible,essentials,61.1,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+845,Knomo,accessible,accessories,61.1,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+846,Lippi,accessible,technical,61.1,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+847,Men’s Bigi,accessible,contemporary,61.1,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+848,Paul Fredrick,accessible,shirting,61.1,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+849,Slam,accessible,technical,61.1,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+850,Cariuma,accessible,footwear,61.1,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+851,Insecta Shoes,accessible,footwear,61.1,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+852,Pretty Green,accessible,contemporary,61.1,0.75,2026-10-04,off-price stockist; build dimensions undifferentiated; no price recorded for its tier
+853,Rhoback,premium,trad,61,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+854,Atoms,accessible,footwear,61,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+855,Be Lenka,accessible,footwear,61,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+856,Café Coton,accessible,shirting,61,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+857,Digel,accessible,tailoring,61,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+858,Goosecraft,accessible,heritage,61,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+859,Henry Cotton’s,accessible,trad,61,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+860,Maier Sports,accessible,technical,61,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+861,Profuomo,accessible,shirting,61,0.7,2026-10-04,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+862,Sneaky Steve,accessible,footwear,61,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+863,Wittchen,accessible,accessories,61,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+864,Incase,accessible,accessories,61,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+865,Jungmaven,accessible,essentials,61,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+866,Knowledge Cotton Apparel,accessible,contemporary,61,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+867,Manors Golf,premium,streetwear,61,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+868,No Nasties,accessible,essentials,61,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+869,Rodd & Gunn,accessible,trad,61,0.7,2026-10-04,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+870,Vissla,accessible,streetwear,61,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+871,Kickers,accessible,footwear,61,0.74,2026-10-04,off-price stockist; build dimensions undifferentiated; no price recorded for its tier
+872,Stonefly,accessible,footwear,60.9,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+873,Free Fly,accessible,technical,60.9,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+874,Sangar,accessible,knitwear,60.9,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+875,Almond Surfboards,accessible,contemporary,60.9,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+876,Chatham,accessible,footwear,60.9,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+877,Eisbär,accessible,accessories,60.9,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+878,Ekster,accessible,accessories,60.9,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+879,First Ascent,accessible,technical,60.9,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+880,Marinepool,accessible,technical,60.9,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+881,Howler Brothers,accessible,essentials,60.9,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+882,Painkiller,premium,designer,60.9,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+883,Colorful Standard,accessible,essentials,60.9,0.7,2026-10-04,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+884,Head,accessible,technical,60.9,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+885,Roy Roger’s,accessible,denim,60.9,0.72,2026-10-04,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+886,Royal Robbins,accessible,technical,60.9,0.72,2026-10-04,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+887,Titleist,accessible,trad,60.9,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+888,Masaltos,accessible,footwear,60.8,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+889,Mad Rock,accessible,footwear,60.8,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+890,Country Gentleman,accessible,accessories,60.8,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+891,Mack Weldon,accessible,essentials,60.8,0.7,2026-10-04,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+892,Labrum London,premium,designer,60.8,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+893,Venroy,accessible,contemporary,60.8,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+894,Arena,accessible,technical,60.8,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+895,Buff,accessible,accessories,60.8,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+896,Clae,accessible,footwear,60.8,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+897,Gul,accessible,technical,60.8,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+898,Halti,accessible,technical,60.8,0.7,2026-10-04,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+899,Kühl,accessible,technical,60.8,0.72,2026-10-04,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+900,Pajar,accessible,technical,60.8,0.7,2026-10-04,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+901,Panafrica,accessible,footwear,60.8,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+902,TaylorMade,accessible,trad,60.8,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+903,Tenson,accessible,technical,60.8,0.7,2026-10-04,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+904,Thought,accessible,essentials,60.8,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+905,Atalaye,accessible,essentials,60.7,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+906,Everybody.World,accessible,essentials,60.7,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+907,Gutteridge,accessible,contemporary,60.7,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+908,Kazar,accessible,footwear,60.7,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+909,Lexington,accessible,trad,60.7,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+910,Resteröds,accessible,essentials,60.7,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+911,Wilvorst,accessible,tailoring,60.7,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+912,Edifice,accessible,contemporary,60.7,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+913,Louis Gabriel Nouchi,premium,designer,60.7,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+914,Won Hundred,accessible,denim,60.7,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+915,Duck Head,accessible,trad,60.7,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+916,Gerry,accessible,technical,60.7,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+917,Salamander,accessible,footwear,60.7,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+918,Hysteric Glamour,premium,streetwear,60.7,0.72,2026-10-04,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+919,K-Way,accessible,technical,60.7,0.8,2026-10-04,off-price stockist; build dimensions undifferentiated; no price recorded for its tier
+920,Xero Shoes,accessible,footwear,60.6,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+921,Particle Fever,accessible,technical,60.6,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+922,Elvine,accessible,technical,60.6,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+923,Neuw,accessible,denim,60.6,0.7,2026-10-04,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+924,Pure Waste,accessible,essentials,60.6,0.72,2026-11-20,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+925,Sirplus,accessible,shirting,60.6,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+926,Thomas Sabo,accessible,accessories,60.6,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+927,Pedro del Hierro,accessible,tailoring,60.6,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+928,Wolky,accessible,footwear,60.5,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+929,Gino Rossi,accessible,footwear,60.5,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+930,Re-Hash,premium,denim,60.5,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+931,Hub Footwear,accessible,footwear,60.5,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+932,AFTCO,accessible,technical,60.5,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+933,Alexander Julian,accessible,contemporary,60.5,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+934,Boast,accessible,essentials,60.5,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+935,Flamingos’ Life,accessible,footwear,60.5,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+936,Freak’s Store,accessible,contemporary,60.5,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+937,Jones Bootmaker,accessible,footwear,60.5,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+938,K2,accessible,technical,60.5,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+939,Muroexe,accessible,footwear,60.5,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+940,Paradise Found,accessible,shirting,60.5,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+941,Real Mad Hectic,accessible,streetwear,60.5,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+942,Rolla’s,accessible,denim,60.5,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+943,Spy Optic,accessible,accessories,60.5,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+944,Uniforms for the Dedicated,accessible,contemporary,60.5,0.7,2026-10-04,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+945,Meyer Hosen,accessible,tailoring,60.4,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+946,Pegada,accessible,footwear,60.4,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+947,Aramis,accessible,contemporary,60.4,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+948,Criquet,accessible,trad,60.4,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+949,Insilence,accessible,contemporary,60.4,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+950,Bailey Nelson,accessible,accessories,60.4,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+951,Brook Taverner,accessible,tailoring,60.4,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+952,Charlie 1 Horse,accessible,accessories,60.4,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+953,Dragon Alliance,accessible,accessories,60.4,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+954,Keela,accessible,technical,60.4,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+955,Kookaburra,accessible,essentials,60.4,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+956,Manastash,accessible,technical,60.4,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+957,Murray’s Toggery,accessible,trad,60.4,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+958,Tailorstore,accessible,shirting,60.4,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+959,Thinking Mu,accessible,contemporary,60.4,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+960,Hummel,accessible,streetwear,60.4,0.74,2026-10-04,off-price stockist; build dimensions undifferentiated; no price recorded for its tier
+961,Marithé + François Girbaud,accessible,denim,60.4,0.7,2026-10-04,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+962,Kybun,premium,footwear,60.3,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+963,Igi&Co,accessible,footwear,60.3,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+964,Melluso,accessible,footwear,60.3,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+965,Mr. Cat,accessible,footwear,60.3,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+966,Derimod,accessible,footwear,60.3,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+967,Triple F.A.T. Goose,accessible,technical,60.3,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+968,Asportuguesas,accessible,footwear,60.3,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+969,Brava Fabrics,accessible,contemporary,60.3,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+970,Cébé,accessible,accessories,60.3,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+971,Croquis,accessible,contemporary,60.3,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+972,Discovery Expedition,accessible,technical,60.3,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+973,Etonic,accessible,footwear,60.3,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+974,Kimes Ranch,accessible,denim,60.3,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+975,Nepa,accessible,technical,60.3,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+976,Spieth & Wensky,accessible,country,60.3,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+977,Wellen,accessible,essentials,60.3,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+978,Bounty Hunter,accessible,streetwear,60.3,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+979,Commune de Paris,accessible,contemporary,60.3,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+980,Drykorn,accessible,contemporary,60.3,0.7,2026-10-04,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+981,JNBY,accessible,contemporary,60.3,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+982,Wax London,accessible,contemporary,60.3,0.7,2026-10-04,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+983,Simons,accessible,contemporary,60.3,0.72,2026-10-10,confidence 0.72; build dimensions undifferentiated; no price recorded for its tier
+984,Democrata,accessible,footwear,60.2,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+985,ProQuip,accessible,trad,60.2,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+986,Saltic,accessible,footwear,60.2,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+987,Zaqq,accessible,footwear,60.2,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+988,Bather,accessible,essentials,60.2,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+989,Linksoul,accessible,trad,60.2,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+990,Ashworth,accessible,trad,60.2,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+991,Buffalo Jackson,accessible,heritage,60.2,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+992,Cutter & Buck,accessible,trad,60.2,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+993,Hockerty,accessible,tailoring,60.2,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+994,Knot Theory,accessible,accessories,60.2,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+995,Lack of Color,accessible,accessories,60.2,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+996,Mac Jeans,accessible,denim,60.2,0.7,2026-10-10,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+997,Northskull,accessible,accessories,60.2,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+998,Two Palms,accessible,shirting,60.2,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+999,Zuczug,accessible,contemporary,60.2,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier
+1000,éS,accessible,footwear,60.2,0.7,2026-11-20,confidence 0.7; build dimensions undifferentiated; no price recorded for its tier

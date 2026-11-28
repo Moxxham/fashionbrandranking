@@ -53,7 +53,7 @@ import {
 /* §1  TAXONOMY & METHODOLOGY                                          */
 /* ================================================================== */
 
-const METHODOLOGY_VERSION = '1.0';
+const METHODOLOGY_VERSION = '1.1';
 
 const DIMENSION_IDS = ['material', 'construction', 'design', 'longevity', 'value', 'reputation', 'consistency', 'transparency'] as const;
 type DimensionId = (typeof DIMENSION_IDS)[number];
@@ -147,23 +147,28 @@ const DIMENSIONS: DimensionDef[] = [
 const DEFAULT_WEIGHTS = Object.fromEntries(DIMENSIONS.map((d) => [d.id, d.weight])) as Weights;
 const DIM_BY_ID = Object.fromEntries(DIMENSIONS.map((d) => [d.id, d])) as Record<DimensionId, DimensionDef>;
 
-/** Composite = PRIOR + c · (BLEND·A + (1−BLEND)·G − PRIOR) — see METHODOLOGY.md. */
+/**
+ * Composite = B above the prior shrunk by confidence, B itself below it (v1.1), where B = BLEND·A + (1−BLEND)·G.
+ * Low evidence tempers a high score but never lifts a weak one; it is shown as a range instead — METHODOLOGY.md.
+ */
 const BLEND = 0.75; // share of the weighted arithmetic mean; remainder is the weighted geometric mean
-const PRIOR = 60; // "competent, unremarkable" baseline that low-evidence scores shrink towards
+const PRIOR = 60; // "competent, unremarkable" baseline that thinly evidenced high scores shrink towards
 const MIN_CONFIDENCE = 0.5;
+/** Evidence range: ± RANGE_SPAN × (1 − confidence) points (0.7 → ±6, 0.9 → ±2). */
+const RANGE_SPAN = 20;
 
 /**
  * Buy-at threshold: the discount off RRP at which a brand becomes an instant
  * buy. It is relative to the ticket's RRP, so one number holds for a brand's
  * tee and its jacket alike. Better brands justify a smaller discount; brands
  * that are poor value at full price need a deeper one.
- *   d = BASE − QUALITY·(composite − PRIOR) − VALUE·(value − PRIOR), clamped, nearest STEP
+ *   d = BASE − QUALITY·(composite − PRIOR) − VALUE·(value − PRIOR), clamped, nearest STEP (whole percent, v1.1)
  */
-const BUY_AT = { base: 60, quality: 0.9, value: 0.4, min: 10, max: 70, step: 5 } as const;
+const BUY_AT = { base: 60, quality: 0.9, value: 0.4, min: 10, max: 70, step: 1 } as const;
 
 /**
  * Score bands for conditional formatting: a diverging navy <-> oxblood scale
- * centred on the band holding the catalogue median (65–70). Colours live in
+ * with Solid (65–70) as the neutral step; the catalogue median sits in Fair (60–65). Colours live in
  * index.css (--color-score-1…7); every band also carries a word, so colour
  * is never the only cue.
  */
@@ -296,7 +301,7 @@ interface Brand {
   ownership?: { type: OwnershipType; parent?: string };
   /** Sub-dimension scores, 0–100. */
   scores: Record<DimensionId, number>;
-  /** Evidence confidence 0.5–1.0; drives shrinkage toward PRIOR. */
+  /** Evidence confidence 0.5–1.0; tempers scores above PRIOR and sets the evidence range. */
   confidence: number;
   signatures: { name: string; note?: string }[];
   editorial: { summary: string; strengths: string[]; caveats: string[] };
@@ -308,7 +313,14 @@ interface Brand {
   stockists?: RetailerId[];
   status?: 'active' | 'hiatus' | 'defunct';
   provenance: Provenance;
+  /** Date the scores were last assessed (from scripts/reviews.json), not the build date. */
   updatedAt?: string;
+  /** What the scores rest on: sources once recorded, otherwise an editorial assessment. */
+  evidence?: { basis: 'sourced' | 'editorial'; reviewedAt: string | null; sources: { url: string; title?: string }[]; assessor?: string };
+  /** Licensed name, a dated change in make, and counterfeit risk on resale (scripts/brand-notes.mjs). */
+  notes?: { licensed?: boolean; era?: { until: number; note: string }; counterfeitRisk?: boolean };
+  /** Value as first scored, before it was re-centred within tier. */
+  valueEditorial?: number;
 }
 
 interface BrandDataset {
@@ -337,7 +349,12 @@ interface RankedBrand extends Brand {
   geometric: number;
   balanced: number;
   composite: number;
+  /** Evidence range around the composite, from confidence. */
+  range: [number, number];
+  /** Placeholder scores (minimum confidence): shown, but not ranked. */
+  provisional: boolean;
   contributions: Record<DimensionId, number>;
+  /** Competition rank on the whole-point composite; UNRANKED for provisional brands. */
   rank: number;
   categoryRank: number;
   categoryCount: number;
@@ -368,46 +385,69 @@ function scoreBrand(scores: Record<DimensionId, number>, confidence: number, wei
   const geometric = Math.exp(lg / wsum);
   const balanced = BLEND * arithmetic + (1 - BLEND) * geometric;
   const c = clamp(confidence, MIN_CONFIDENCE, 1);
-  const composite = PRIOR + c * (balanced - PRIOR);
+  const composite = round1(balanced <= PRIOR ? balanced : PRIOR + c * (balanced - PRIOR));
+  const half = Math.round(RANGE_SPAN * (1 - c));
+  const range: [number, number] = [round1(Math.max(0, composite - half)), round1(Math.min(100, composite + half))];
   const contributions = {} as Record<DimensionId, number>;
   for (const d of DIMENSION_IDS) contributions[d] = round1((weights[d] * scores[d]) / wsum);
-  return { arithmetic: round1(arithmetic), geometric: round1(geometric), balanced: round1(balanced), composite: round1(composite), contributions, buyAt: buyAtDiscount(round1(composite), scores.value) };
+  return { arithmetic: round1(arithmetic), geometric: round1(geometric), balanced: round1(balanced), composite, range, provisional: c <= MIN_CONFIDENCE, contributions, buyAt: buyAtDiscount(composite, scores.value) };
 }
+
+/** Rank given to provisional brands: sorts after every ranked brand, and is never shown. */
+const UNRANKED = 1_000_000;
+
+/** The four build dimensions scored within 2 points of each other: one judgement, not four (audit F2). */
+const BUILD_DIMENSIONS: DimensionId[] = ['material', 'construction', 'longevity', 'consistency'];
+const undifferentiatedBuild = (s: Record<DimensionId, number>) => Math.max(...BUILD_DIMENSIONS.map((d) => s[d])) - Math.min(...BUILD_DIMENSIONS.map((d) => s[d])) <= 2;
 
 function buyAtDiscount(composite: number, value: number): number {
   const d = BUY_AT.base - BUY_AT.quality * (composite - PRIOR) - BUY_AT.value * (value - PRIOR);
   return clamp(Math.round(d / BUY_AT.step) * BUY_AT.step, BUY_AT.min, BUY_AT.max);
 }
 
-/** Composite descending; ties → construction, material, name. Competition ranking ("1-2-2-4"). */
+/** Provisional brands last; then composite descending; ties → construction, material, name. */
 function compareForRank(a: Omit<RankedBrand, 'rank' | 'tied' | 'categoryRank' | 'categoryCount' | 'percentile'>, b: typeof a) {
-  return b.composite - a.composite || b.scores.construction - a.scores.construction || b.scores.material - a.scores.material || a.name.localeCompare(b.name);
+  return (
+    Number(a.provisional) - Number(b.provisional) ||
+    b.composite - a.composite ||
+    b.scores.construction - a.scores.construction ||
+    b.scores.material - a.scores.material ||
+    a.name.localeCompare(b.name)
+  );
 }
 
+/**
+ * Competition ranking ("1-2-2-4") on the composite rounded to a whole point (v1.1): scores move in 2-point
+ * steps, so tenths would rank differences the data can't support. Provisional brands aren't ranked.
+ */
 function rankBrands(brands: Brand[], weights: Weights): RankedBrand[] {
   const scored = brands.map((b) => ({ ...b, ...scoreBrand(b.scores, b.confidence, weights), search: buildSearchIndex(b) }));
   scored.sort(compareForRank);
-  const n = scored.length;
+  const n = scored.filter((b) => !b.provisional).length;
   const catSeen = new Map<CategoryId, { count: number; lastScore: number; lastRank: number }>();
   const catTotals = new Map<CategoryId, number>();
-  for (const b of scored) catTotals.set(b.category, (catTotals.get(b.category) ?? 0) + 1);
+  for (const b of scored) if (!b.provisional) catTotals.set(b.category, (catTotals.get(b.category) ?? 0) + 1);
   let lastScore = Number.NaN;
   let lastRank = 0;
-  const ranked = scored.map((b, i) => {
-    const rank = b.composite === lastScore ? lastRank : i + 1;
-    lastScore = b.composite;
+  let i = 0;
+  const ranked = scored.map((b) => {
+    if (b.provisional) return { ...b, rank: UNRANKED, categoryRank: UNRANKED, categoryCount: catTotals.get(b.category) ?? 0, percentile: 0 };
+    const whole = Math.round(b.composite);
+    const rank = whole === lastScore ? lastRank : i + 1;
+    lastScore = whole;
     lastRank = rank;
+    i++;
     const cs = catSeen.get(b.category) ?? { count: 0, lastScore: Number.NaN, lastRank: 0 };
     cs.count += 1;
-    const categoryRank = b.composite === cs.lastScore ? cs.lastRank : cs.count;
-    cs.lastScore = b.composite;
+    const categoryRank = whole === cs.lastScore ? cs.lastRank : cs.count;
+    cs.lastScore = whole;
     cs.lastRank = categoryRank;
     catSeen.set(b.category, cs);
     return { ...b, rank, categoryRank, categoryCount: catTotals.get(b.category) ?? 1, percentile: n > 1 ? Math.round((1 - (rank - 1) / (n - 1)) * 100) : 100 };
   });
   const perRank = new Map<number, number>();
-  for (const b of ranked) perRank.set(b.rank, (perRank.get(b.rank) ?? 0) + 1);
-  return ranked.map((b) => ({ ...b, tied: (perRank.get(b.rank) ?? 0) > 1 }));
+  for (const b of ranked) if (!b.provisional) perRank.set(b.rank, (perRank.get(b.rank) ?? 0) + 1);
+  return ranked.map((b) => ({ ...b, tied: !b.provisional && (perRank.get(b.rank) ?? 0) > 1 }));
 }
 
 function dimensionMedians(brands: RankedBrand[]): Record<DimensionId, number> {
@@ -534,7 +574,25 @@ function sanitizeBrand(raw: unknown): Brand | null {
     status: raw.status === 'hiatus' || raw.status === 'defunct' ? raw.status : 'active',
     provenance,
     updatedAt: str(raw.updatedAt),
+    evidence: sanitizeEvidence(raw.evidence),
+    notes: sanitizeNotes(raw.notes),
+    valueEditorial: Number.isFinite(Number(raw.valueEditorial)) ? clamp(Math.round(Number(raw.valueEditorial)), 0, 100) : undefined,
   };
+}
+
+function sanitizeEvidence(raw: unknown): Brand['evidence'] {
+  if (!isObj(raw)) return undefined;
+  const sources = Array.isArray(raw.sources)
+    ? raw.sources.flatMap((s) => (isObj(s) && typeof s.url === 'string' && /^https?:\/\//.test(s.url) ? [{ url: s.url, title: str(s.title) }] : []))
+    : [];
+  return { basis: sources.length ? 'sourced' : 'editorial', reviewedAt: str(raw.reviewedAt) ?? null, sources, assessor: str(raw.assessor) };
+}
+
+function sanitizeNotes(raw: unknown): Brand['notes'] {
+  if (!isObj(raw)) return undefined;
+  const era = isObj(raw.era) && Number.isInteger(Number(raw.era.until)) && str(raw.era.note) ? { until: Number(raw.era.until), note: str(raw.era.note)! } : undefined;
+  const notes = { licensed: raw.licensed === true || undefined, era, counterfeitRisk: raw.counterfeitRisk === true || undefined };
+  return notes.licensed || notes.era || notes.counterfeitRisk ? notes : undefined;
 }
 
 function sanitizeWeights(raw: unknown): Weights | null {
@@ -909,6 +967,12 @@ function originLine(b: Brand) {
 
 /** Rank numeral; ties read "=3". The top ten in ink, the rest recede so the name and score lead. */
 function RankBadge({ rank, tied }: { rank: number; tied: boolean }) {
+  if (rank >= UNRANKED)
+    return (
+      <span aria-label="Provisional, not ranked" title="Provisional: placeholder scores, not ranked" className="tnum shrink-0 text-[14px] font-medium leading-none text-muted">
+        –
+      </span>
+    );
   return (
     <span aria-label={`Rank ${rank}${tied ? ', tied' : ''}`} className={cx('tnum shrink-0 text-[14px] font-medium leading-none', rank <= 10 ? 'text-ink' : 'text-muted')}>
       {tied && '='}
@@ -917,15 +981,18 @@ function RankBadge({ rank, tied }: { rank: number; tied: boolean }) {
   );
 }
 
-/** Composite score as a filled tile coloured by band (see SCORE_BANDS). */
-function ScoreTile({ value }: { value: number }) {
+/** Whole points: scores move in 2-point steps, so a decimal would claim precision the data lacks (v1.1). */
+const fmtScore = (v: number) => String(Math.round(v));
+
+/** Composite score as a filled tile coloured by band (see SCORE_BANDS); the title gives the evidence range. */
+function ScoreTile({ value, range }: { value: number; range?: [number, number] }) {
   const band = scoreBand(value);
   return (
     <span
-      title={`${band.label} · ${value.toFixed(1)}`}
+      title={`${band.label} · ${fmtScore(value)}${range ? ` (evidence range ${fmtScore(range[0])}–${fmtScore(range[1])})` : ''}`}
       className={cx('tnum inline-flex h-[34px] w-[56px] shrink-0 items-center justify-center text-[15px] font-semibold leading-none', band.tile)}
     >
-      {value.toFixed(1)}
+      {fmtScore(value)}
     </span>
   );
 }
@@ -1507,7 +1574,7 @@ const LeaderRow = memo(function LeaderRow({ brand: b, saved, sortKey, onOpen, on
         </div>
       </div>
       <div className="flex flex-col items-end md:items-start">
-        <ScoreTile value={b.composite} />
+        <ScoreTile value={b.composite} range={b.range} />
         {dim && (
           <div className="tnum mt-1 text-[11px] font-medium text-ink-2">
             {DIM_BY_ID[dim].abbr} {b.scores[dim]}
@@ -1743,12 +1810,23 @@ function BrandDrawer({
           <div className="flex items-center gap-4">
             <Monogram name={b.name} logo={b.logo} size="large" />
             <div className="min-w-0 text-[12px] leading-relaxed text-muted">
-              <div>
-                Ranked <span className="tnum text-ink">#{b.rank}</span> of <span className="tnum">{nf.format(total)}</span> overall
-              </div>
-              <div>
-                <span className="tnum text-ink">#{b.categoryRank}</span> of <span className="tnum">{b.categoryCount}</span> in {cat.label}
-              </div>
+              {b.provisional ? (
+                <div>Provisional: placeholder scores, not ranked</div>
+              ) : (
+                <>
+                  <div>
+                    Ranked{' '}
+                    <span className="tnum text-ink">
+                      {b.tied ? '=' : '#'}
+                      {b.rank}
+                    </span>{' '}
+                    of <span className="tnum">{nf.format(total)}</span> overall
+                  </div>
+                  <div>
+                    <span className="tnum text-ink">#{b.categoryRank}</span> of <span className="tnum">{b.categoryCount}</span> in {cat.label}
+                  </div>
+                </>
+              )}
             </div>
           </div>
           <h2 id="drawer-title" className="mt-5 text-[clamp(1.9rem,5vw,2.6rem)] leading-[1.05] font-semibold tracking-[-0.02em]">
@@ -1761,11 +1839,40 @@ function BrandDrawer({
 
           <div className="mt-8 border-y border-ink py-6">
             <Eyebrow>Index score</Eyebrow>
-            <div className="tnum mt-2 text-[52px] leading-none font-semibold tracking-[-0.03em]">{b.composite.toFixed(1)}</div>
-            <div className="mt-3 flex items-center gap-2 text-[12px] text-muted">
+            <div className="tnum mt-2 text-[52px] leading-none font-semibold tracking-[-0.03em]">{fmtScore(b.composite)}</div>
+            <div className="mt-3 flex flex-wrap items-center gap-2 text-[12px] text-muted">
               <span className={cx('px-1.5 py-0.5 text-[11px] font-medium', scoreBand(b.composite).tile)}>{scoreBand(b.composite).label}</span>
-              Top {Math.max(1, 100 - b.percentile)}% of the catalogue
+              {!b.provisional && <>Top {Math.max(1, 100 - b.percentile)}% of the catalogue · </>}
+              <span title="How far the score could move with fuller evidence: wider for thinly documented brands">
+                Evidence range <span className="tnum text-ink">{fmtScore(b.range[0])}–{fmtScore(b.range[1])}</span>
+              </span>
             </div>
+            <p className="mt-3 text-[12px] leading-relaxed text-muted">
+              {b.evidence?.basis === 'sourced' ? (
+                <>
+                  Scores rest on {b.evidence.sources.length} recorded source{b.evidence.sources.length === 1 ? '' : 's'}:{' '}
+                  {b.evidence.sources.map((s, i) => (
+                    <span key={s.url}>
+                      {i > 0 && ', '}
+                      <a href={s.url} target="_blank" rel="noopener noreferrer" className="underline decoration-rule-strong underline-offset-4 hover:decoration-ink">
+                        {s.title ?? new URL(s.url).hostname}
+                      </a>
+                    </span>
+                  ))}
+                  .
+                </>
+              ) : (
+                <>Editorial assessment; no sources recorded yet.</>
+              )}
+              {b.updatedAt && <> Last assessed {new Date(b.updatedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}.</>}
+            </p>
+            {b.notes && (
+              <ul className="mt-3 space-y-1 text-[12px] leading-relaxed text-ink-2">
+                {b.notes.licensed && <li>Licensed name: different makers produce it by region and decade, so quality varies more than one score can show.</li>}
+                {b.notes.era && <li>Before and after {b.notes.era.until}: {b.notes.era.note}</li>}
+                {b.notes.counterfeitRisk && <li>Widely counterfeited on resale sites: be wary of prices far below the usual.</li>}
+              </ul>
+            )}
           </div>
 
           {b.editorial.summary && <p className="mt-8 text-[16px] leading-relaxed text-ink">{b.editorial.summary}</p>}
@@ -1798,7 +1905,17 @@ function BrandDrawer({
 
           <section className="mt-10">
             <h3 className="mb-4 text-[17px] font-semibold">Score breakdown</h3>
+            {undifferentiatedBuild(b.scores) && (
+              <p className="mb-4 text-[12px] leading-relaxed text-muted">
+                Material, construction, longevity and consistency have not yet been assessed separately for this brand: they carry one build-quality judgement.
+              </p>
+            )}
             <DimensionBars brand={b} medians={medians} weights={weights} />
+            {b.valueEditorial !== undefined && b.valueEditorial !== b.scores.value && (
+              <p className="mt-3 text-[11px] leading-relaxed text-muted">
+                Value is shown relative to other {TIER_BY_ID[b.tier].label.toLowerCase()} brands (first scored {b.valueEditorial} before re-centring within the tier).
+              </p>
+            )}
           </section>
 
           {b.signatures.length > 0 && (
@@ -1971,7 +2088,7 @@ function MyListView({
                     <button type="button" onClick={() => onOpen(b.id)} className="flex items-baseline gap-2 px-3 py-2 text-left hover:bg-paper">
                       <span className="text-[14px] leading-none font-medium">{b.name}</span>
                       <span className="tnum text-[11px] text-muted">
-                        {b.composite.toFixed(1)} · #{b.rank}
+                        {fmtScore(b.composite)}{b.provisional ? ' · provisional' : ` · #${b.rank}`}
                       </span>
                     </button>
                     <label className="flex items-center border-l border-rule">
@@ -2016,6 +2133,8 @@ export default function App() {
   const { saved, toggle, setTier, remove, clear } = useSaved();
   const { hidden, toggleHidden, showAll } = useHiddenCategories();
   const ranked = useMemo(() => rankBrands(data.brands, data.weights), [data.brands, data.weights]);
+  // "#12 of N" counts only ranked brands: provisional placeholders aren't ranked
+  const rankedCount = useMemo(() => ranked.filter((b) => !b.provisional).length, [ranked]);
   const medians = useMemo(() => dimensionMedians(ranked), [ranked]);
   const byId = useMemo(() => new Map(ranked.map((b) => [b.id, b])), [ranked]);
 
@@ -2189,7 +2308,7 @@ export default function App() {
       </main>
 
       {selected && (
-        <BrandDrawer brand={selected} total={ranked.length} medians={medians} weights={data.weights} savedEntry={saved[selected.id]} onClose={closeBrand} onToggle={toggle} onSetTier={setTier} />
+        <BrandDrawer brand={selected} total={rankedCount} medians={medians} weights={data.weights} savedEntry={saved[selected.id]} onClose={closeBrand} onToggle={toggle} onSetTier={setTier} />
       )}
     </div>
   );

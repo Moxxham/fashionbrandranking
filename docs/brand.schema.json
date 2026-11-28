@@ -6,7 +6,7 @@
   "type": "object",
   "required": ["schemaVersion", "brands"],
   "properties": {
-    "schemaVersion": { "const": "1.0" },
+    "schemaVersion": { "enum": ["1.0", "1.1"] },
     "methodologyVersion": { "type": "string" },
     "generatedAt": { "type": "string", "format": "date-time" },
     "generator": { "type": "object" },
@@ -115,9 +115,34 @@
         },
         "status": { "enum": ["active", "hiatus", "defunct"] },
         "provenance": { "enum": ["curated", "ingested"], "description": "Synthetic or placeholder records are not permitted." },
-        "updatedAt": { "type": "string", "format": "date" },
+        "updatedAt": { "type": "string", "format": "date", "description": "Date the scores were last assessed (scripts/reviews.json), not the build date." },
+        "evidence": {
+          "type": "object",
+          "required": ["basis", "reviewedAt", "sources"],
+          "properties": {
+            "basis": { "enum": ["sourced", "editorial"], "description": "sourced once at least one source is recorded." },
+            "reviewedAt": { "type": ["string", "null"], "format": "date" },
+            "sources": {
+              "type": "array",
+              "items": { "type": "object", "required": ["url"], "properties": { "url": { "type": "string", "format": "uri" }, "title": { "type": "string" }, "accessed": { "type": "string", "format": "date" } } }
+            },
+            "assessor": { "type": "string" }
+          },
+          "description": "What the scores rest on (METHODOLOGY.md §5)."
+        },
+        "notes": {
+          "type": "object",
+          "properties": {
+            "licensed": { "const": true, "description": "Licensed to different makers by region or decade." },
+            "era": { "type": "object", "required": ["until", "note"], "properties": { "until": { "type": "integer" }, "note": { "type": "string" } } },
+            "counterfeitRisk": { "const": true, "description": "Widely counterfeited on resale sites." }
+          },
+          "description": "Editorial notes from scripts/brand-notes.mjs; they don't change scores."
+        },
+        "valueEditorial": { "type": "number", "minimum": 0, "maximum": 100, "description": "Value as first scored, before it was re-centred within tier (scores.value is the re-centred figure)." },
         "composite": { "type": "number", "readOnly": true, "description": "Derived by the generator; the app recomputes it." },
-        "rank": { "type": "integer", "readOnly": true, "description": "Derived by the generator; the app recomputes it." }
+        "range": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2, "readOnly": true, "description": "Evidence range around the composite: ± 20 × (1 − confidence)." },
+        "rank": { "type": ["integer", "null"], "readOnly": true, "description": "Competition rank on the whole-point composite; null for provisional brands. The app recomputes it." }
       }
     }
   }

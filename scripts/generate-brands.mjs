@@ -44,24 +44,33 @@ import { ROSTER } from './roster.mjs';
 import { RETAILER_IDS, STOCKISTS } from './stockists.mjs';
 import { WEBSITES } from './websites.mjs';
 import { ALIASES } from './aliases.mjs';
+import { LICENSED, ERA, COUNTERFEIT } from './brand-notes.mjs';
 
 /* ================================================================== */
 /* Methodology — keep in sync with §1/§3 of src/App.tsx.               */
 /* The app reads `weights` from the envelope, so this file is the      */
-/* authority for any dataset it produces.                              */
+/* authority for any dataset it produces. scripts/check-constants.mjs  */
+/* fails the build if the copies in the app and extension disagree.    */
 /* ================================================================== */
 
-const SCHEMA_VERSION = '1.0';
-const METHODOLOGY_VERSION = '1.0';
+const SCHEMA_VERSION = '1.1';
+const METHODOLOGY_VERSION = '1.1';
 const DIMENSIONS = ['material', 'construction', 'design', 'longevity', 'value', 'reputation', 'consistency', 'transparency'];
 const WEIGHTS = { material: 0.2, construction: 0.2, design: 0.15, longevity: 0.15, value: 0.1, reputation: 0.1, consistency: 0.05, transparency: 0.05 };
 const BLEND = 0.75;
 const PRIOR = 60;
 const MIN_CONFIDENCE = 0.5;
-/** Buy-at threshold (discount off RRP) — keep in sync with BUY_AT in src/App.tsx. */
-const BUY_AT = { base: 60, quality: 0.9, value: 0.4, min: 10, max: 70, step: 5 };
+/** Evidence range: ± RANGE_SPAN × (1 − confidence) points around the composite (0.7 → ±6, 0.9 → ±2). */
+const RANGE_SPAN = 20;
+/** Buy-at threshold (discount off RRP) — keep in sync with BUY_AT in src/App.tsx. Whole-percent steps (v1.1). */
+const BUY_AT = { base: 60, quality: 0.9, value: 0.4, min: 10, max: 70, step: 1 };
 const buyAtOf = (b) =>
   Math.min(BUY_AT.max, Math.max(BUY_AT.min, Math.round((BUY_AT.base - BUY_AT.quality * (b.composite - PRIOR) - BUY_AT.value * (b.scores.value - PRIOR)) / BUY_AT.step) * BUY_AT.step));
+const isProvisional = (b) => b.confidence <= MIN_CONFIDENCE;
+/** The four build dimensions, scored within 2 points of each other: not yet assessed separately (audit F2). */
+const BUILD = ['material', 'construction', 'longevity', 'consistency'];
+const undifferentiated = (s) => Math.max(...BUILD.map((d) => s[d])) - Math.min(...BUILD.map((d) => s[d])) <= 2;
+const REVIEWS = existsSync(resolve('scripts/reviews.json')) ? JSON.parse(readFileSync(resolve('scripts/reviews.json'), 'utf8')) : {};
 
 const CATEGORIES = ['tailoring', 'shirting', 'trad', 'heritage', 'denim', 'country', 'technical', 'designer', 'contemporary', 'streetwear', 'essentials', 'knitwear', 'footwear', 'accessories'];
 const TIERS = ['atelier', 'luxury', 'premium', 'accessible', 'mainstream'];
@@ -129,6 +138,11 @@ const log = (...a) => console.error(...a);
 const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
 const round1 = (n) => Math.round(n * 10) / 10;
 
+/**
+ * Composite (v1.1). Shrinkage only tempers scores ABOVE the prior: a thinly evidenced brand needs evidence
+ * to rank high, but a weak brand is never lifted toward 60 for lack of evidence (audit F5). What evidence
+ * is missing is shown as a range instead (`range`).
+ */
 function scoreBrand(b) {
   let a = 0;
   let lg = 0;
@@ -138,21 +152,65 @@ function scoreBrand(b) {
     lg += WEIGHTS[d] * Math.log(s);
   }
   const balanced = BLEND * a + (1 - BLEND) * Math.exp(lg);
-  return round1(PRIOR + clamp(b.confidence, MIN_CONFIDENCE, 1) * (balanced - PRIOR));
+  const c = clamp(b.confidence, MIN_CONFIDENCE, 1);
+  return round1(balanced <= PRIOR ? balanced : PRIOR + c * (balanced - PRIOR));
 }
 
+/** Half-width of the evidence range, in index points. */
+const rangeHalf = (confidence) => Math.round(RANGE_SPAN * (1 - clamp(confidence, MIN_CONFIDENCE, 1)));
+
+/**
+ * Value Integrity is defined relative to tier peers (METHODOLOGY §2.1). The roster scored it largely as
+ * absolute cheapness (correlation with tier −0.65, audit F3), so the published Value is re-centred within each
+ * tier: editorial value − the tier's mean + the catalogue mean. The editorial figure is kept as `valueEditorial`.
+ */
+function valueWithinTier(brands) {
+  const real = brands.filter((b) => !isProvisional(b));
+  const mean = (xs) => xs.reduce((s, x) => s + x, 0) / xs.length;
+  const overall = mean(real.map((b) => b.scores.value));
+  const byTier = Object.fromEntries(TIERS.map((t) => [t, real.filter((b) => b.tier === t).map((b) => b.scores.value)]).filter(([, xs]) => xs.length).map(([t, xs]) => [t, mean(xs)]));
+  for (const b of brands) {
+    const raw = b.valueEditorial ?? b.scores.value;
+    const shift = (byTier[b.tier] ?? overall) - overall;
+    b.valueEditorial = raw;
+    b.scores = { ...b.scores, value: clamp(Math.round(raw - shift), 0, 100) };
+  }
+  return { overall: round1(overall), tierMeans: Object.fromEntries(Object.entries(byTier).map(([t, m]) => [t, round1(m)])) };
+}
+
+/**
+ * Ranks (v1.1): competition ranking on the composite rounded to a whole point, since scores move in 2-point
+ * steps and one decimal implied precision the data doesn't have (audit F4). Provisional brands carry
+ * placeholder scores, so they are not ranked (rank null) and don't count towards the total (audit F9).
+ */
 function rankAll(brands) {
-  for (const b of brands) b.composite = scoreBrand(b);
+  for (const b of brands) {
+    b.composite = scoreBrand(b);
+    const h = rangeHalf(b.confidence);
+    b.range = [round1(Math.max(0, b.composite - h)), round1(Math.min(100, b.composite + h))];
+  }
   brands.sort(
-    (x, y) => y.composite - x.composite || y.scores.construction - x.scores.construction || y.scores.material - x.scores.material || x.name.localeCompare(y.name),
+    (x, y) =>
+      isProvisional(x) - isProvisional(y) ||
+      y.composite - x.composite ||
+      y.scores.construction - x.scores.construction ||
+      y.scores.material - x.scores.material ||
+      x.name.localeCompare(y.name),
   );
   let lastScore = NaN;
   let lastRank = 0;
-  brands.forEach((b, i) => {
-    b.rank = b.composite === lastScore ? lastRank : i + 1;
-    lastScore = b.composite;
+  let i = 0;
+  for (const b of brands) {
+    if (isProvisional(b)) {
+      b.rank = null;
+      continue;
+    }
+    const whole = Math.round(b.composite);
+    b.rank = whole === lastScore ? lastRank : i + 1;
+    lastScore = whole;
     lastRank = b.rank;
-  });
+    i++;
+  }
   return brands;
 }
 
@@ -435,11 +493,46 @@ function main() {
     }
   }
 
-  if (opts.strict && (counts.rejected || counts.duplicates || counts.unresolvedStockists || counts.unresolvedWebsites))
-    die(`${counts.rejected} rejected, ${counts.duplicates} duplicate record(s), ${counts.unresolvedStockists} unresolved stockist id(s), ${counts.unresolvedWebsites ?? 0} unresolved website name(s) (--strict)`);
+  // 7: review records — reviewedAt becomes updatedAt (not the build date); sources make a brand "sourced"
+  let noReview = 0;
+  for (const [id, rec] of byId) {
+    const r = REVIEWS[rec.name];
+    if (!r) {
+      noReview++;
+      if (rec.provenance === 'curated') log(`  ⚠ reviews: no record for "${rec.name}" — run node scripts/reviews-sync.mjs`);
+    }
+    const sources = Array.isArray(r?.sources) ? r.sources.filter((s) => s && typeof s.url === 'string' && /^https?:\/\//.test(s.url)) : [];
+    byId.set(id, {
+      ...rec,
+      updatedAt: r?.reviewedAt ?? rec.updatedAt,
+      evidence: { basis: sources.length ? 'sourced' : 'editorial', reviewedAt: r?.reviewedAt ?? null, sources, ...(r?.assessor ? { assessor: r.assessor } : {}) },
+    });
+  }
+  // 8: brand notes — licensed names, era changes, counterfeit risk on resale
+  const idByName2 = new Map([...byId.values()].map((r) => [r.name, r.id]));
+  let unresolvedNotes = 0;
+  const note = (name, patch) => {
+    const id = idByName2.get(name);
+    if (!id) {
+      unresolvedNotes++;
+      log(`  ⚠ brand-notes: no brand named "${name}"`);
+      return;
+    }
+    const rec = byId.get(id);
+    byId.set(id, { ...rec, notes: { ...(rec.notes ?? {}), ...patch } });
+  };
+  for (const n of LICENSED) note(n, { licensed: true });
+  for (const [n, era] of Object.entries(ERA)) note(n, { era });
+  for (const n of COUNTERFEIT) note(n, { counterfeitRisk: true });
 
-  // score + rank
-  const brands = rankAll([...byId.values()]);
+  if (opts.strict && (counts.rejected || counts.duplicates || counts.unresolvedStockists || counts.unresolvedWebsites || unresolvedNotes || noReview))
+    die(`${counts.rejected} rejected, ${counts.duplicates} duplicate record(s), ${counts.unresolvedStockists} unresolved stockist id(s), ${counts.unresolvedWebsites ?? 0} unresolved website name(s), ${unresolvedNotes} unresolved note name(s), ${noReview} brand(s) without a review record (--strict)`);
+
+  // score + rank: Value re-centred within tier first, then composites, ranges and ranks
+  const all = [...byId.values()];
+  const valueStats = valueWithinTier(all);
+  const brands = rankAll(all);
+  const ranked = brands.filter((b) => b.rank != null).length;
 
   // write
   const envelope = {
@@ -448,7 +541,9 @@ function main() {
     generatedAt: now.toISOString(),
     generator: { name: 'generate-brands.mjs' },
     weights: WEIGHTS,
-    counts: { total: brands.length, curated: counts.curated, ingested: counts.ingested },
+    // Value is published re-centred within tier; these are the editorial means it was re-centred on
+    valueWithinTier: valueStats,
+    counts: { total: brands.length, ranked, provisional: brands.length - ranked, curated: counts.curated, ingested: counts.ingested },
     count: brands.length,
     brands,
   };
@@ -477,20 +572,21 @@ function main() {
     const ext = {
       v: 1,
       generatedAt: envelope.generatedAt,
+      methodologyVersion: METHODOLOGY_VERSION,
       dimensions: DIMENSIONS,
-      // [id, name, aliases, composite, rank, tier, buyAt, scores[8], category, provisional]
-      brands: brands.map((b) => [
-        b.id,
-        b.name,
-        aliasOf.get(b.id) ?? [],
-        b.composite,
-        b.rank,
-        b.tier,
-        buyAtOf(b),
-        DIMENSIONS.map((d) => b.scores[d]),
-        b.category,
-        b.confidence <= MIN_CONFIDENCE ? 1 : 0,
-      ]),
+      ranked,
+      // [id, name, aliases, composite, rank|null, tier, buyAt, scores[8], category, provisional, meta]
+      // meta: { lo, hi } evidence range · src 1 when sourced · lic licensed name · era { until, note } ·
+      //       cf counterfeit risk on resale · und build dimensions not assessed separately
+      brands: brands.map((b) => {
+        const meta = { lo: b.range[0], hi: b.range[1] };
+        if (b.evidence?.basis === 'sourced') meta.src = 1;
+        if (b.notes?.licensed) meta.lic = 1;
+        if (b.notes?.era) meta.era = b.notes.era;
+        if (b.notes?.counterfeitRisk) meta.cf = 1;
+        if (undifferentiated(b.scores)) meta.und = 1;
+        return [b.id, b.name, aliasOf.get(b.id) ?? [], b.composite, b.rank, b.tier, buyAtOf(b), DIMENSIONS.map((d) => b.scores[d]), b.category, isProvisional(b) ? 1 : 0, meta];
+      }),
     };
     const extPath = resolve(dirname(outPath), 'extension.json');
     writeFileSync(extPath, JSON.stringify(ext) + '\n');
@@ -509,6 +605,11 @@ function main() {
   log(`  stockists: ${Object.entries(stockistCounts).map(([r, n]) => `${r} ${n}`).join(' · ')} · websites ${websites} · logos ${logos}`);
   log(`  composite p10 ${pct(0.1)} · median ${pct(0.5)} · p90 ${pct(0.9)} · max ${scoresSorted.at(-1)}`);
   log(`  top 5: ${brands.slice(0, 5).map((b) => `${b.rank}. ${b.name} (${b.composite})`).join(' · ')}`);
+  const buys = brands.filter((b) => b.rank != null).map(buyAtOf);
+  const modeShare = Math.max(...Object.values(buys.reduce((m, x) => ((m[x] = (m[x] ?? 0) + 1), m), {}))) / buys.length;
+  log(`  ranked ${ranked} (provisional ${brands.length - ranked}) · buy-at ${Math.min(...buys)}–${Math.max(...buys)}%, most common value ${(modeShare * 100).toFixed(1)}% of brands`);
+  log(`  value re-centred within tier: ${Object.entries(valueStats.tierMeans).map(([t, m]) => `${t} ${m}`).join(' · ')} (catalogue ${valueStats.overall})`);
+  log(`  evidence: ${brands.filter((b) => b.evidence?.basis === 'sourced').length} sourced · ${brands.filter((b) => undifferentiated(b.scores)).length} with undifferentiated build scores (F2)`);
   log(`  done in ${(performance.now() - t0).toFixed(0)} ms`);
 }
 

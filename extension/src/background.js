@@ -120,11 +120,12 @@ const { fold } = globalThis.MIMarket;
 let unknownQueue = Promise.resolve();
 const queueUnknown = (fn) => (unknownQueue = unknownQueue.then(fn).catch((e) => console.warn('unknown brands', e)));
 
-/** Folded names and aliases of every brand in the stored data. */
+/** Folded names and aliases of every scored brand in the stored data (not provisional placeholders). */
 async function knownNames() {
   const data = (await api.storage.local.get(DATA_KEY))[DATA_KEY];
   const known = new Set();
-  for (const row of data?.brands ?? []) for (const k of [row[1], ...(row[2] || [])]) known.add(fold(k));
+  // provisional brands (row[9]) carry placeholder scores, so they stay on the list until really scored (audit F9)
+  for (const row of data?.brands ?? []) if (!row[9]) for (const k of [row[1], ...(row[2] || [])]) known.add(fold(k));
   return known;
 }
 
@@ -154,6 +155,40 @@ const pruneUnknown = () =>
 api.storage.onChanged.addListener((changes, area) => {
   if (area === 'local' && changes[DATA_KEY]) pruneUnknown();
 });
+
+/* ---------- discounts seen on retail sites (calibration) ---------- */
+// mi-discounts: { "<site>|<tier>": { n, h: [count per whole percent 0–100] } }, one count per listing. The badge
+// tooltip compares a discount with these. mi-discount-seen keeps the most recent listing keys so a listing seen
+// again isn't counted twice.
+const DISCOUNTS_KEY = 'mi-discounts';
+const DISCOUNT_SEEN_KEY = 'mi-discount-seen';
+const DISCOUNT_SEEN_MAX = 20000;
+const TIER_IDS = ['atelier', 'luxury', 'premium', 'accessible', 'mainstream'];
+let discountQueue = Promise.resolve();
+
+const addDiscounts = (siteId, items) =>
+  (discountQueue = discountQueue
+    .then(async () => {
+      const got = await api.storage.local.get([DISCOUNTS_KEY, DISCOUNT_SEEN_KEY]);
+      const stats = got[DISCOUNTS_KEY] || {};
+      const seenList = got[DISCOUNT_SEEN_KEY] || [];
+      const seen = new Set(seenList);
+      let changed = false;
+      for (const it of items) {
+        const d = Math.round(Number(it?.d));
+        const key = `${siteId}:${it?.key}`;
+        if (!it?.key || !TIER_IDS.includes(it.tier) || !(d >= 1 && d <= 100) || seen.has(key)) continue;
+        seen.add(key);
+        seenList.push(key);
+        const k = `${siteId}|${it.tier}`;
+        const s = (stats[k] ??= { n: 0, h: new Array(101).fill(0) });
+        s.h[d]++;
+        s.n++;
+        changed = true;
+      }
+      if (changed) await api.storage.local.set({ [DISCOUNTS_KEY]: stats, [DISCOUNT_SEEN_KEY]: seenList.slice(-DISCOUNT_SEEN_MAX) });
+    })
+    .catch((e) => console.warn('discounts', e)));
 
 /* ---------- market prices (the deal score's price history) ---------- */
 // Listings arrive from the content script (pages browsed and scans); they're saved to IndexedDB and the typical
@@ -225,6 +260,10 @@ api.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
   }
   if (msg?.type === 'mi-market-add' && Array.isArray(msg.items)) {
     addListings(msg.items.map((it) => observation(it))).then(() => sendResponse(true));
+    return true;
+  }
+  if (msg?.type === 'mi-discount-add' && typeof msg.site === 'string' && Array.isArray(msg.items)) {
+    addDiscounts(msg.site, msg.items.slice(0, 500)).then(() => sendResponse(true));
     return true;
   }
   if (msg?.type === 'mi-unknown-add' && Array.isArray(msg.names)) {

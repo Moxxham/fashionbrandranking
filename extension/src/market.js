@@ -7,7 +7,9 @@
  * each category (the median total): about 30 categories, so a brand's T-shirts, denim jackets, parkas, boots and
  * trainers each have their own. Prices are never compared across categories.
  *
- * Deal score = brand score + a price adjustment + a condition adjustment.
+ * Price score (the Vinted deal score; shown as "Price score") = brand score + a price adjustment + a condition adjustment.
+ * A listing far below typical (over 40% for a widely counterfeited brand, over 70% for any) is flagged "unusually
+ * cheap" instead, and its price adjusts nothing.
  *   total    = item + buyer protection + postage estimate (the price you actually pay)
  *   typical  = the brand's median total in that category, blended with its tier's median while the brand
  *              has few listings there (weights: n listings vs PRIOR_WEIGHT), in log space
@@ -30,6 +32,8 @@
   const PRICE_RATE = 17;
   const PRICE_CAP = 15;
   const FULL_CONFIDENCE = 12; // brand listings (or 4× as many tier listings) for the full price effect
+  const CHEAP_RISK = 0.6; // a counterfeit-risk brand under 60% of typical is flagged, not scored up
+  const CHEAP_ANY = 0.3; // any brand under 30% of typical is flagged
   const DEFAULT_POSTAGE = { GBP: 2.99, EUR: 3.5, USD: 5, PLN: 12 };
 
   const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
@@ -329,10 +333,16 @@
     const typical = Math.exp(lnP == null ? lnB : n ? (n * lnB + prior.weight * lnP) / (n + prior.weight) : lnP);
     const total = round2(withFee + postage);
     const confidence = clamp((n + (prior ? prior.n * prior.worth : 0)) / FULL_CONFIDENCE, 0.3, 1);
-    const priceAdj = clamp(PRICE_RATE * Math.log(typical / total), -PRICE_CAP, PRICE_CAP) * confidence;
+    // A price far below typical is also how a fake or a misdescribed item looks: for a widely counterfeited brand
+    // (cf) more than 40% below typical, or any brand more than 70% below, the listing is flagged "unusually cheap"
+    // and its price adds nothing to the score (audit F8).
+    const ratio = total / typical;
+    const flag = (listing.cf && ratio < CHEAP_RISK) || ratio < CHEAP_ANY ? 'cheap' : null;
+    const priceAdj = flag ? 0 : clamp(PRICE_RATE * Math.log(typical / total), -PRICE_CAP, PRICE_CAP) * confidence;
     const condAdj = conditionOf(listing.condition)?.[1] ?? 0;
     const blended = prior && n < 3 * prior.weight;
     return {
+      flag,
       deal: round1(clamp(listing.score + priceAdj + condAdj, 0, 100)),
       total,
       typical: round2(typical),

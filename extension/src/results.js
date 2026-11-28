@@ -48,7 +48,7 @@ const DEAL_WEIGHT = 0.5;
 const DEAL_MAX_GAIN = 15;
 const rrpGain = (brand, discount) => (DEAL_WEIGHT * (discount - brand.buyAt)) / DEAL_RATE;
 const rrpDeal = (brand, discount) =>
-  discount == null ? null : Math.round(Math.max(0, Math.min(100, brand.composite + Math.min(DEAL_MAX_GAIN, rrpGain(brand, discount)))) * 10) / 10;
+  discount == null || discount <= 0 ? null : Math.round(Math.max(0, Math.min(100, brand.composite + Math.min(DEAL_MAX_GAIN, rrpGain(brand, discount)))) * 10) / 10;
 /** Whether this tab shows a retailer's scan (Yoox), priced against the RRP rather than Vinted's price history. */
 const retailScan = () => !!agg?.retail;
 const MODES = [
@@ -125,8 +125,8 @@ function buildBrands(data) {
   brands = new Map();
   if (!data?.brands) return;
   const dims = data.dimensions;
-  for (const [id, name, , composite, rank, tier, buyAt, scores, category, provisional] of data.brands)
-    brands.set(id, { id, name, composite, rank, tier, buyAt, scores: Object.fromEntries(dims.map((d, i) => [d, scores[i]])), category, provisional: !!provisional });
+  for (const [id, name, , composite, rank, tier, buyAt, scores, category, provisional, meta = {}] of data.brands)
+    brands.set(id, { id, name, composite, rank, tier, buyAt, scores: Object.fromEntries(dims.map((d, i) => [d, scores[i]])), category, provisional: !!provisional, counterfeit: !!meta.cf, range: [meta.lo ?? composite, meta.hi ?? composite] });
 }
 
 const keyOf = (it) => (it.brandId ? `id:${it.brandId}` : `raw:${fold(it.brandName) || '(no brand)'}`);
@@ -153,8 +153,10 @@ function enrich(list, hint = '') {
     }
     const withFee = MARKET.withFeeOf(it);
     it.totalPrice = withFee > 0 ? Math.round((withFee + MARKET.postageFor(it.currency, settings, MARKET.marketOf(it.url))) * 100) / 100 : null;
-    it.market = it.brand ? MARKET.dealFor({ ...it, score: it.score, tier: it.brand.tier }, stats, settings) : null;
-    it.deal = it.market?.deal ?? null;
+    it.market = it.brand ? MARKET.dealFor({ ...it, score: it.score, tier: it.brand.tier, cf: it.brand.counterfeit }, stats, settings) : null;
+    // flagged unusually cheap: no price score, so it can't top the deal ranking (it may be a fake)
+    it.flag = it.market?.flag ?? null;
+    it.deal = it.flag ? null : (it.market?.deal ?? null);
     if (!byKey.has(it.key)) byKey.set(it.key, []);
     byKey.get(it.key).push(it);
   }
@@ -246,11 +248,25 @@ function money(v, currency) {
 }
 const cur = () => agg?.items?.find((i) => i.currency)?.currency || '';
 
+// whole points: scores move in 2-point steps (methodology v1.1)
+const fmt = (v) => String(Math.round(v));
+
 function scoreTile(score, title) {
   if (score == null) return h('span', { class: 'score none', title: 'Not in the index' }, '—');
   const [, bg, fg] = BANDS.find((b) => score >= b[0]);
-  return h('span', { class: 'score', style: { background: bg, color: fg }, title }, score >= 100 ? '100' : score.toFixed(1));
+  return h('span', { class: 'score', style: { background: bg, color: fg }, title }, fmt(score));
 }
+
+// a discount or price score: outlined, coloured by how far the price moves it from the brand score, never by the
+// brand-score bands, so it can't be read as a brand rating
+const DEAL_TONE = { good: ['#1d6b3a', '#eaf4ec'], bad: ['#8a2b2b', '#f8e9e7'], even: ['#5c5750', '#f1efea'] };
+function dealTile(deal, brandScore, title) {
+  const tone = deal - brandScore >= 1 ? 'good' : deal - brandScore <= -1 ? 'bad' : 'even';
+  const [fg, bg] = DEAL_TONE[tone];
+  return h('span', { class: 'score deal', style: { color: fg, background: bg, borderColor: fg }, title }, fmt(deal));
+}
+/** What the deal score is called here: from the RRP on retail sites, from price history on Vinted. */
+const dealWord = (retail = retailScan()) => (retail ? 'Discount score' : 'Price score');
 
 function renderRun() {
   const box = $('run');
@@ -335,6 +351,7 @@ function counts(key) {
 function renderFilters() {
   $('min-value').textContent = f.min > 0 ? `${f.min}+` : 'Off';
   $('min-deal-value').textContent = f.minDeal > 0 ? `${f.minDeal}+` : 'Off';
+  $('min-deal-label').textContent = `Minimum ${dealWord().toLowerCase()}`;
   // a retailer's prices are what you pay, with no buyer protection or Vinted price history
   $('postage-wrap').hidden = retailScan();
   $('price-hint').textContent = retailScan()
@@ -387,7 +404,7 @@ function renderSort() {
   const kind = mode === 'brands' ? 'brands' : 'items';
   // a retailer's listings have an RRP discount, and no favourites count
   const list = kind === 'items' && retailScan() ? [...SORTS.items.filter(([v]) => v !== 'favourites'), ['discount', 'Discount off RRP, high to low']] : SORTS[kind];
-  const opts = list.map(([v, label]) => [v, mode === 'saved' && v === 'order' ? 'Recently saved' : label]);
+  const opts = list.map(([v, label]) => [v, mode === 'saved' && v === 'order' ? 'Recently saved' : label.replace('Deal score', dealWord()).replace('deal score', dealWord().toLowerCase())]);
   if (!opts.some(([v]) => v === sort[kind])) sort[kind] = opts[0][0];
   const sel = $('sort');
   sel.replaceChildren(...opts.map(([v, label]) => h('option', { value: v }, label)));
@@ -429,11 +446,16 @@ function card(it) {
         `${ok ? '✓ ' : ''}${it.discount}% off · buy at ${b.buyAt}%+`,
       );
       const adj = it.deal - it.score;
-      dealTitle = `Deal score: brand score ${it.score.toFixed(1)} ${adj >= 0 ? '+' : '−'} ${Math.abs(adj).toFixed(1)} for ${it.discount}% off against a ${b.buyAt}% buy-at threshold${rrpGain(b, it.discount) > DEAL_MAX_GAIN ? ` (a discount adds at most ${DEAL_MAX_GAIN}, as RRPs are often inflated)` : ''}`;
+      dealTitle = `Discount score: brand score ${fmt(it.score)} ${adj >= 0 ? '+' : '−'} ${fmt(Math.abs(adj))} for ${it.discount}% off against a ${b.buyAt}% buy-at threshold${rrpGain(b, it.discount) > DEAL_MAX_GAIN ? ` (a discount adds at most ${DEAL_MAX_GAIN}, as RRPs are often inflated)` : ''}`;
     } else if (b) {
-      vs = h('div', { class: 'vs none' }, `No RRP shown, so no deal score · buy at ${b.buyAt}%+`);
-      dealTitle = `No deal score: the listing shows no RRP. Buy at ${b.buyAt}% off RRP or more.`;
+      const full = it.discount === 0;
+      vs = h('div', { class: 'vs none' }, full ? `Full price · buy at ${b.buyAt}%+` : `No RRP shown, so no discount score · buy at ${b.buyAt}%+`);
+      dealTitle = full ? `Full price, so no discount score. Worth buying at ${b.buyAt}% off RRP or more.` : `No discount score: the listing shows no RRP. Buy at ${b.buyAt}% off RRP or more.`;
     }
+  } else if (m && it.flag) {
+    const pct = Math.round(Math.abs(1 - m.total / m.typical) * 100);
+    vs = h('div', { class: 'vs cheap', title: 'A price this far below typical is also how fakes and misdescribed items look, so it is not scored as a bargain.' }, `⚠ Unusually cheap: ${pct}% below typical ${money(m.typical, it.currency)}${b.counterfeit ? ' · widely faked brand' : ''}. Check it is genuine`);
+    dealTitle = 'Price score withheld: unusually cheap for this brand and item type. Check the seller, photos and labels.';
   } else if (m) {
     const pct = Math.round(Math.abs(1 - m.total / m.typical) * 100);
     const tierName = TIERS.find((t) => t[0] === b.tier)[1];
@@ -448,12 +470,12 @@ function card(it) {
       { class: `vs ${m.total < m.typical ? 'good' : 'bad'}`, title: `Typical total for ${basis} on ${MARKET.marketOf(it.url) || 'Vinted'}. Prices are only compared within a category. Totals include buyer protection and postage.` },
       `${pct ? `${pct}% ${m.total < m.typical ? 'below' : 'above'}` : 'At'} typical ${money(m.typical, it.currency)} for ${catName}`,
     );
-  } else if (b) vs = h('div', { class: 'vs none' }, it.cat === 'other' ? 'Item type unclear from the title, so no deal score' : `Not enough ${it.label} ${catName} prices yet`);
+  } else if (b) vs = h('div', { class: 'vs none' }, it.cat === 'other' ? 'Item type unclear from the title, so no price score' : `Not enough ${it.label} ${catName} prices yet`);
   dealTitle ??= m
-    ? `Deal score: brand score ${it.score.toFixed(1)} ${m.priceAdj >= 0 ? '+' : '−'} ${Math.abs(m.priceAdj).toFixed(1)} for price against typical ${catName}${m.condAdj ? ` ${m.condAdj > 0 ? '+' : '−'} ${Math.abs(m.condAdj)} for condition` : ''}`
+    ? `Price score: brand score ${fmt(it.score)} ${m.priceAdj >= 0 ? '+' : '−'} ${fmt(Math.abs(m.priceAdj))} for price against typical ${catName}${m.condAdj ? ` ${m.condAdj > 0 ? '+' : '−'} ${Math.abs(m.condAdj)} for condition` : ''}`
     : it.cat === 'other'
-      ? 'No deal score: the title doesn’t say what kind of item this is, and prices are only compared within a category'
-      : `No deal score: not enough price history for ${it.label} ${catName} yet`;
+      ? 'No price score: the title doesn’t say what kind of item this is, and prices are only compared within a category'
+      : `No price score: not enough price history for ${it.label} ${catName} yet`;
   const priceNote = it.retail
     ? it.rrp > 0
       ? `${money(it.rrp, it.currency)} RRP`
@@ -477,7 +499,7 @@ function card(it) {
           'div',
           { class: 'top' },
           h('span', { class: 'tile' }, h('small', {}, 'Brand'), scoreTile(it.score, b ? `Brand score · rank #${b.rank.toLocaleString('en-GB')}` : '')),
-          b ? h('span', { class: 'tile' }, h('small', {}, 'Deal'), it.deal != null ? scoreTile(it.deal, dealTitle) : h('span', { class: 'score none', title: dealTitle }, '—')) : null,
+          b ? h('span', { class: 'tile' }, h('small', {}, it.retail ? 'Discount' : 'Price'), it.deal != null ? dealTile(it.deal, it.score, dealTitle) : h('span', { class: 'score none', title: dealTitle }, '—')) : null,
           h('span', { class: 'price', title: priceTitle }, money(it.totalPrice ?? it.price, it.currency), h('small', {}, priceNote)),
         ),
         h('div', { class: 'bname' }, it.label, b ? h('span', { class: 'tier' }, ` ${TIER_SYMBOL[b.tier]}`) : null),
@@ -536,7 +558,7 @@ function renderBrands(rows) {
     h(
       'table',
       {},
-      h('thead', {}, h('tr', {}, h('th', {}, 'Score'), h('th', {}, 'Brand'), h('th', { class: 'hide-sm' }, 'Tier'), h('th', { class: 'num' }, 'Listings'), h('th', { class: 'num' }, 'From'), h('th', { class: 'num' }, 'Median'), h('th', { class: 'num' }, 'Best deal'))),
+      h('thead', {}, h('tr', {}, h('th', {}, 'Score'), h('th', {}, 'Brand'), h('th', { class: 'hide-sm' }, 'Tier'), h('th', { class: 'num' }, 'Listings'), h('th', { class: 'num' }, 'From'), h('th', { class: 'num' }, 'Median'), h('th', { class: 'num' }, retailScan() ? 'Best discount' : 'Best price'))),
       h(
         'tbody',
         {},
@@ -555,7 +577,7 @@ function renderBrands(rows) {
             h('td', { class: 'num' }, r.count),
             h('td', { class: 'num' }, money(r.min, c)),
             h('td', { class: 'num' }, money(r.median, c)),
-            h('td', { class: 'num' }, r.bestDeal != null ? scoreTile(r.bestDeal, 'Best deal score among its listings here') : ''),
+            h('td', { class: 'num' }, r.bestDeal != null ? dealTile(r.bestDeal, r.score ?? r.bestDeal, `Best ${dealWord().toLowerCase()} among its listings here`) : ''),
           ),
         ),
       ),
@@ -610,10 +632,10 @@ function render() {
   );
   const explain = {
     listings: retailScan()
-      ? `Deal score = brand score adjusted for the discount off the RRP the listing shows, measured against the brand’s buy-at threshold (the discount worth waiting for). At exactly the threshold the deal score equals the brand score; the price moves it half as far as the raw discount would, and a discount adds at most ${DEAL_MAX_GAIN}, as RRPs are often inflated. Listings without an RRP get no deal score. ✓ marks a listing at or past its brand’s buy-at threshold.`
-      : 'Deal score = brand score adjusted for price: the total you’d pay (item + buyer protection + postage) against that brand’s typical total for the same kind of item on the same Vinted country site (each keeps its own price history). Prices are only compared within a category: a brand’s T-shirts with its T-shirts, its denim jackets with its jackets, its boots with its boots. At the typical price the deal score equals the brand score; half price adds about 12. Condition adds or takes a little. Listings whose title doesn’t say what they are get no deal score.',
+      ? `Discount score = brand score adjusted for the discount off the RRP the listing shows, measured against the brand’s buy-at threshold (the discount worth waiting for). At exactly the threshold the discount score equals the brand score; the price moves it half as far as the raw discount would, and a discount adds at most ${DEAL_MAX_GAIN}, as RRPs are often inflated. Listings without an RRP, or at full price, get no discount score. ✓ marks a listing at or past its brand’s buy-at threshold. The discount score is outlined, green above the brand score and red below, so it isn’t mistaken for a brand rating.`
+      : 'Price score = brand score adjusted for price: the total you’d pay (item + buyer protection + postage) against that brand’s typical total for the same kind of item on the same Vinted country site (each keeps its own price history). Prices are only compared within a category: a brand’s T-shirts with its T-shirts, its denim jackets with its jackets, its boots with its boots. At the typical price the price score equals the brand score; half price adds about 12. Condition adds or takes a little. Listings whose title doesn’t say what they are get no price score. A listing far below typical (over 40% for a widely faked brand, over 70% for any) is marked ⚠ unusually cheap instead of being scored up: check it is genuine.',
     brands: 'Each brand in the scan, with its listings that match the filters. Click a brand to see its listings.',
-    saved: 'Listings you saved, kept across scans until you remove them. Deal scores are worked out again from the latest price history. Filters don’t apply here.',
+    saved: 'Listings you saved, kept across scans until you remove them. Price scores are worked out again from the latest price history. Filters don’t apply here.',
   }[mode];
   $('explain').textContent = explain;
   $('explain').hidden = !explain;
@@ -642,6 +664,8 @@ function exportCsv() {
     ['rank', (i) => i.brand?.rank ?? ''],
     ['title', (i) => i.title],
     ['deal_score', (i) => i.deal ?? ''],
+    ['deal_kind', (i) => (i.deal == null ? '' : i.retail ? 'discount' : 'price')],
+    ['flag', (i) => (i.flag === 'cheap' ? 'unusually cheap' : '')],
     ['price', (i) => (i.price > 0 ? i.price : '')],
     ['total_price', (i) => i.totalPrice ?? ''],
     ['rrp', (i) => (i.rrp > 0 ? i.rrp : '')],

@@ -66,6 +66,7 @@
       .top { display: flex; align-items: flex-end; gap: 6px; }
       .score { display: inline-flex; justify-content: center; min-width: 38px; padding: 2px 4px; font-weight: 600; font-size: 12px; font-variant-numeric: tabular-nums; }
       .score.none { background: var(--line2); color: var(--muted); }
+      .score.deal { border: 1px solid; padding: 1px 3px; }
       .tier { color: var(--muted); font-size: 11.5px; }
       .price { margin-left: auto; font-weight: 600; font-variant-numeric: tabular-nums; }
       .bname { margin-top: 5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -79,6 +80,7 @@
       .vs.good { color: var(--blue); }
       .vs.bad { color: var(--red); }
       .vs.none { color: var(--muted); font-weight: 400; }
+      .vs.cheap { color: #7a4f00; }
       .actions { display: flex; gap: 4px; padding: 4px 9px 8px; margin-top: auto; }
       .actions button { all: unset; cursor: pointer; font-size: 11.5px; color: var(--muted); padding: 2px 4px; }
       .actions button:hover, .actions button:focus-visible { color: var(--ink); background: var(--line2); }
@@ -120,8 +122,8 @@
     <div class="layout">
       <aside id="filters">
         <h2>Filters</h2>
-        <div class="head"><span>Minimum deal score</span><b id="min-deal-value">Off</b></div>
-        <input type="range" id="min-deal" min="40" max="90" step="1" value="40" aria-label="Minimum deal score" />
+        <div class="head"><span id="min-deal-label">Minimum price score</span><b id="min-deal-value">Off</b></div>
+        <input type="range" id="min-deal" min="40" max="90" step="1" value="40" aria-label="Minimum discount or price score" />
         <div class="head"><span>Minimum brand score</span><b id="min-value">Off</b></div>
         <input type="range" id="min" min="40" max="85" step="1" value="40" aria-label="Minimum brand score" />
         <div class="hint">A minimum hides listings without that score: brands not in the index, and listings without a deal score.</div>

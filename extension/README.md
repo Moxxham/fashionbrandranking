@@ -1,9 +1,9 @@
 # Menswear Index — browser extension
 
-Shows each brand's Menswear Index score, tier and a breakdown next to its name on **Yoox, Farfetch, SSENSE, Grailed, Vinted and eBay**. Where a listing shows its RRP, the badge shows a **deal score** instead, which weighs the brand's score against the price.
+Shows each brand's Menswear Index score, tier and a breakdown next to its name on **Yoox, Farfetch, SSENSE, Grailed, Vinted and eBay**. Where the price can be judged, the badge adds a second score beside it: a **discount score** on retail sites (from the listing's RRP) or a **price score** on Vinted (from that Vinted site's price history). Methodology v1.1 (November 2026) changed how both are shown; see METHODOLOGY.md §2.5.
 
-- **Badge:** a score tile (coloured by band, as on the site) and the tier symbol. When the listing shows its RRP, the tile is the deal score and the badge adds **✓ Buy** (the discount meets the brand's buy-at threshold) or **Wait**. With no RRP, the tile is the index score and there's no verdict.
-- **Tooltip (hover or focus):** rank, tier, the deal score (when there is one), the index score, all eight dimension scores, and the discount against the threshold.
+- **Badge:** the brand score as a filled tile in its band's colour (a whole number), then the tier symbol. With an RRP discount it reads `75 → 80 $$ ✓ Buy`: the discount score is an **outlined** tile, green when the price lifts it above the brand score, red when it drops below, grey within a point, so it is never mistaken for a brand rating; then **✓ Buy** (the discount meets the brand's buy-at threshold) or **Wait**. At full price (0% off) the badge says **Full price** instead of scoring it. On Vinted, `75 → 81` shows the price score, or **⚠ Check** when a listing is unusually cheap. With no price to judge, the brand score alone.
+- **Tooltip (hover or focus):** where the brand stands ("Top 4% of 3,857 rated brands"), tier, the discount or price score and how far it moves from the brand score, the brand score with its band and **evidence range**, the eight dimension scores (or one build-quality bar where material, construction, longevity and consistency haven't been assessed separately), the discount against the threshold and how it compares with the discounts this browser has seen for the same tier on the same site, notes for licensed names, documented changes in make and made-for-outlet stock, and whether the score rests on recorded sources.
 - **Click:** opens the brand's dossier on the site in a new tab, without following the product link.
 
 ## Best brands on a page
@@ -50,15 +50,17 @@ Filters (in every view except Saved): minimum deal score, minimum brand score (a
 
 ## Brands not in the index
 
-When a site labels a listing's brand with a name that isn't in the data, the extension adds that name to a list kept in `storage.local` (`mi-unknown`). The list holds names only, no counts, and each name appears once (compared the way brand names are matched, so case and accents don't make duplicates). Provisional brands count as known, even with them hidden.
+When a site labels a listing's brand with a name that isn't in the data, the extension adds that name to a list kept in `storage.local` (`mi-unknown`). The list holds names only, no counts, and each name appears once (compared the way brand names are matched, so case and accents don't make duplicates). Provisional brands (137 labels with placeholder scores) are listed too, so they get properly scored.
 
 A name is taken from a brand label inside a listing (not from menus, filters or dialogs), from a listing's structured data or "Brand:" title, and from the brands of listings read by a scan. Names that aren't brands are skipped: "Other", "Unbranded", "Handmade", "Vintage", "No brand" and the same in other languages; anything over 40 characters or 5 words; prices; numbers. Sites that label brands give the most (Vinted, Yoox, Farfetch, Grailed). eBay results don't label brands, so unknown brands there can't be told from the rest of the title.
 
 The popup's **Brands not in the index** section shows how many there are, with **Copy list** (one name per line), **Download** (`menswear-index-unknown-brands.txt`, sorted A–Z) and **Clear** (click twice). When the data updates, names it now includes leave the list. Once scores for them are added to the roster and published, they drop off at the next sync.
 
-## Deal score on Vinted
+## Price score on Vinted
 
-Vinted listings have no RRP, so the deal score there comes from the extension’s own price history instead. It sits next to the brand score: on the badge (`76.0 → 91.5`), on every card in the results tab, and in the popup’s ranking of brands on a page.
+Vinted listings have no RRP, so the deal score there, called the **price score**, comes from the extension’s own price history instead. It sits next to the brand score: on the badge (`76 → 91`), on every card in the results tab, and in the popup’s ranking of brands on a page.
+
+**Unusually cheap listings.** A price far below typical is also how a fake or a misdescribed item looks. A listing more than 40% below the typical price for a brand widely counterfeited on resale (`scripts/brand-notes.mjs`: Stone Island, Moncler, Canada Goose, Nike and so on), or more than 70% below for any brand, is marked **⚠ Check**. Its price adds nothing to its score, so it can't top the results tab's deal ranking, and the tooltip and card say why.
 
 **The price history.** Every Vinted listing the extension sees, whether you browse a page or scan several, is saved in the extension’s IndexedDB (`mi-market`, in `src/market.js`): brand, category, condition, listed price and the price including buyer protection. The category comes from the title, with the brand name taken out first; if the title doesn’t say, it comes from where the listing was found (your search words, or the Vinted category page, e.g. `/catalog/79-jumpers-sweaters`). There are about 30 categories, so a brand’s T-shirts, polos, shirts, knitwear, sweatshirts, denim jackets, parkas, gilets, fleeces, blazers, suits, jeans, trousers, shorts, swimwear, boots, trainers, shoes, sandals, bags, hats, belts and so on each have their own typical price. Categories are worked out again from the saved titles every time typical prices are rebuilt, so improvements to the categoriser apply to the whole history. A listing seen again keeps its latest price. Prices from the last 180 days count, and anything older than a year is deleted. The background rebuilds the typical prices a few seconds after new listings arrive and publishes them to `storage.local` (`mi-market-stats`). Scans saved before this existed were added to the history when the extension updated.
 
@@ -109,7 +111,7 @@ npm run extension:build    # writes extension/dist/chrome and extension/dist/fir
 
 Brand names that are everyday words ("Next", "On", "Gap", "Closed", …) are matched only where the page labels the text as a brand, never by scanning titles.
 
-**Deal score.** The index score adjusted for the price paid, weighted towards the brand:
+**Discount score** (the retail deal score). The brand score adjusted for the price paid, weighted towards the brand. It applies only when the listing is discounted: at full price the badge says "Full price" and keeps the brand score.
 
 ```
 price-adjusted = index score + (discount − buy-at threshold) ÷ 0.9
@@ -119,12 +121,14 @@ deal score     = average of index score and price-adjusted score,
 
 The 0.9 comes from the buy-at formula, which lowers the threshold by 0.9 discount points for each index point. So the extension reuses the index's own exchange rate between quality and discount rather than adding a new one.
 
-RRPs are often inflated, especially at outlets, so the deal score leans on the brand. Averaging halves the price's pull: each point of discount past the threshold adds about 0.55, and each point short of it takes about 0.55 away. A discount can add at most 15 points, so a headline "−85%" can't carry a middling brand into the top bands. At exactly the threshold, the deal score equals the index score.
+**Discount context.** Every RRP discount the extension sees on a retail site is counted in the browser by site and tier (`mi-discounts`, one count per listing). Once 30 are known for a tier, the tooltip says how deep a discount is against them. This is local market context for the fixed buy-at threshold, and the data a future calibration of it needs.
+
+RRPs are often inflated, especially at outlets, so the discount score leans on the brand. Averaging halves the price's pull: each point of discount past the threshold adds about 0.55, and each point short of it takes about 0.55 away. A discount can add at most 15 points, so a headline "−85%" can't carry a middling brand into the top bands. At exactly the threshold, the discount score equals the brand score.
 
 Examples:
-- Gucci (index 72.2, buy at 55%) at €40 instead of €520 is 92% off. It scores 87.2, which is the full +15.
-- Buscemi (index 61.8, buy at 65%) at £46 from a £298 "reference price" scores 72.9.
-- Uniqlo (index 67.0, buy at 40%) scores 67.0 at 40% off and 44.8 at full price.
+- Gucci (brand score 73, buy at 51%) at €40 instead of €520 is 92% off. Its discount score is 88, which is the full +15.
+- Buscemi (brand score 63, buy at 62%) at £46 from a £298 "reference price" is 85% off, a discount score of 76.
+- Uniqlo (brand score 66, buy at 44%) has a discount score of 66 at 44% off. At full price the badge says "Full price" and shows no discount score (in v1.0 it showed 44.8, in red).
 
 A brand with a high Value score has a lower threshold, so its full price already counts as fairer. The weight and the cap are `DEAL_WEIGHT` and `DEAL_MAX_GAIN` in `src/content.js`.
 
