@@ -127,7 +127,20 @@
     { id: 'grailed', name: 'Grailed', host: /(^|\.)grailed\.com$/, label: '[class*="designer" i]', card: 'a[href*="/listings/"]', title: null, deal: null },
     // Farfetch also sells pre-owned pieces in the same grids: those get no RRP deal score (see preOwned)
     { id: 'farfetch', name: 'Farfetch', host: /(^|\.)farfetch\.com$/, label: '[data-component="ProductCardBrandName"],[data-component="ProductBrand"]', card: 'a[href*="/shopping/"]', title: null, deal: 'rrp' },
-    { id: 'yoox', name: 'Yoox', host: /(^|\.)yoox\.com$/, label: '[class*="brand" i]', card: 'a[href*="/item"]', title: null, deal: 'rrp' },
+    // Yoox (checked on the live site, November 2026): <article data-variant="16406867HF"><a href="/it/16406867HF/item">
+    // … <span class="item-data"><div><strong>BURBERRY</strong><span>Giubbotti</span></div> and prices tagged
+    // data-ta="current-price", "retail-price" (the RRP) and "minimum-price" (the EU 30-day low, not an RRP)
+    {
+      id: 'yoox',
+      name: 'Yoox',
+      host: /(^|\.)yoox\.com$/,
+      label: '[class*="brand" i],.item-data strong',
+      card: 'a[href*="/item"]',
+      title: null,
+      deal: 'rrp',
+      prices: { now: '[data-ta="current-price"]', rrp: '[data-ta="retail-price"]' },
+      itemType: '.item-data strong ~ span:not(.mi-badge-host)', // the badge sits right after the brand
+    },
     {
       id: 'ebay',
       name: 'eBay',
@@ -265,8 +278,19 @@
   const cleanPrice = (t) => t.trim().replace(PRICE_WORDS, '').replace(PRICE_PCT, '');
   const looksLikePrice = (t) => PRICE_RE.test(t) && CURRENCY_RE.test(t);
   const isLeaf = (el) => el.childElementCount === 0;
-  // a price the page calls the RRP in words, without striking it through (Yoox: "Reference price £ 298")
-  const RRP_LABEL = /\b(?:rrp|was|reference price|ref\.? price|original price|retail price|list price|regular price|compare at|uvp|statt)\b/i;
+  // a price the page calls the RRP in words, without striking it through (Yoox: "Reference price £ 298", "Prezzo retail € 1.990"),
+  // in English, Italian, French, German, Spanish and Dutch
+  const RRP_LABEL =
+    /\b(?:rrp|was|reference price|ref\.? price|original price|retail price|list price|regular price|compare at|uvp|statt|prezzo retail|prezzo di listino|prezzo originale|prezzo consigliato|prix de vente conseill[ée]|prix d'origine|prix initial|prix retail|ursprünglich|unverbindliche preisempfehlung|precio original|precio de venta recomendado|pvpr|adviesprijs|oorspronkelijke prijs)\b/i;
+  // the EU's "lowest price in the last 30 days": shown beside sale prices, but neither the RRP nor what you pay
+  const LOW30_LABEL = /lowest price|30[- ]?(?:day|gg|giorni|jours|tage|días|dagen)|prezzo più basso|prix le plus bas|niedrigste[rn]? preis|precio más bajo|laagste prijs/i;
+  const low30 = (el) => {
+    for (let n = el, d = 0; n && d < 3; n = n.parentElement, d++) {
+      if (n.matches?.('[data-ta="minimum-price"]')) return true;
+      if (d > 0 && n.textContent.length <= 60 && LOW30_LABEL.test(n.textContent)) return true;
+    }
+    return false;
+  };
   const PRICE_COUNT = /[£$€¥]\s?\d|\d[\d.,]*\s?(?:€|kr|zł|eur|usd|gbp)\b/gi;
   function labelledRrp(el) {
     if (RRP_LABEL.test(el.textContent)) return true;
@@ -310,11 +334,24 @@
    * full-price retailer, a single unstruck price is the RRP itself, so 0. Otherwise null.
    */
   /** The prices shown inside an element, each marked as an RRP (struck through or labelled) or not. */
-  const pricesIn = (node) =>
-    [...node.querySelectorAll('span, div, p, s, del, strong, b, ins, mark, em')]
-      .filter((el) => isLeaf(el) && el.textContent.trim().length <= 32 && looksLikePrice(cleanPrice(el.textContent)))
+  function pricesIn(node) {
+    // a site that tags its prices (Yoox): read exactly those, whatever language the labels are in
+    const tagged = site.prices && node.querySelector?.(site.prices.now);
+    if (tagged) {
+      const priceLeaf = (el) => (el && [el, ...el.querySelectorAll('*')].reverse().find((e) => isLeaf(e) && looksLikePrice(cleanPrice(e.textContent)))) || null;
+      return [
+        [priceLeaf(tagged), false],
+        [priceLeaf(node.querySelector(site.prices.rrp)), true],
+      ]
+        .filter(([el]) => el)
+        .map(([el, was]) => ({ el, value: parseAmount(cleanPrice(el.textContent)), was }))
+        .filter((p) => p.value > 0);
+    }
+    return [...node.querySelectorAll('span, div, p, s, del, strong, b, ins, mark, em')]
+      .filter((el) => isLeaf(el) && el.textContent.trim().length <= 32 && looksLikePrice(cleanPrice(el.textContent)) && !low30(el))
       .map((el) => ({ el, value: parseAmount(cleanPrice(el.textContent)), was: struck(el) || labelledRrp(el) }))
       .filter((p) => p.value > 0);
+  }
 
   function readDiscount(from) {
     let node = from;
@@ -796,28 +833,38 @@
         ? [...new Set([...document.querySelectorAll(`${site.item} a[href*="/items/"]`)].map((a) => itemIdOf(a.getAttribute('href'))).filter(Boolean))]
         : [];
 
-  // the page-number bar: a navigation element (not the site's own menus) holding numbered page controls
+  // the page bar: a navigation element (not the site's own menus) holding numbered page controls, or a
+  // "page 1 of 334" count with arrows (Yoox: "Pagina 1 di 334")
   const PAGER = 'nav, [role="navigation"], [class*="paginat" i], [class*="pager" i], [aria-label*="paginat" i], [data-testid*="paginat" i]';
   const isNumber = (el) => /^\s*\d{1,4}\s*$/.test(el.textContent);
   const pagerControls = (p) => [...p.querySelectorAll('a[href], button, [role="button"]')];
+  // "1 of 334", "1 di 334", "1 de 334", "1 von 334", "1 sur 334", "1 / 334", "1 z 334", "1 van 334"
+  const PAGE_OF = /\b(\d{1,4})\s*(?:of|di|de|von|sur|\/|z|van|av|af)\s*(\d{1,4})\b/i;
   function pagers() {
-    const all = [...document.querySelectorAll(PAGER)].filter((p) => !p.closest('header, footer') && pagerControls(p).some(isNumber));
+    const all = [...document.querySelectorAll(PAGER)].filter(
+      (p) => !p.closest('header, footer') && pagerControls(p).length > 0 && (pagerControls(p).some(isNumber) || PAGE_OF.test(p.textContent)),
+    );
     return all.filter((p) => !all.some((q) => q !== p && p.contains(q))); // the innermost bar, not the page wrapper around it
   }
-  /** The page number this tab shows: from the address, else the page bar's current page, else 1. */
+  /** The page number this tab shows: from the address, else the page bar ("Pagina 2 di 334", or its current page), else 1. */
   function currentPage() {
     const fromUrl = parseInt(new URL(location.href).searchParams.get('page'), 10);
     if (fromUrl > 0) return fromUrl;
     for (const p of pagers()) {
+      const of = p.textContent.match(PAGE_OF);
+      if (of) return parseInt(of[1], 10);
       const cur = p.querySelector('[aria-current="page"], [aria-current="true"], [class*="active" i], [class*="current" i], [class*="selected" i]');
       const n = cur && parseInt(cur.textContent.trim(), 10);
       if (n > 0) return n;
     }
     return 1;
   }
-  /** The highest page number in the page bar ("1 2 3 … 42" -> 42), or null. */
+  /** The last page: from "page 1 of 334", else the highest number in the page bar ("1 2 3 … 42" -> 42), or null. */
   function pagerMax() {
-    const ns = pagers().flatMap((p) => pagerControls(p).filter(isNumber).map((el) => parseInt(el.textContent, 10)));
+    const ns = pagers().flatMap((p) => {
+      const of = p.textContent.match(PAGE_OF);
+      return of ? [parseInt(of[2], 10)] : pagerControls(p).filter(isNumber).map((el) => parseInt(el.textContent, 10));
+    });
     return ns.length ? Math.max(...ns) : null;
   }
 
@@ -1093,7 +1140,8 @@
     // the item type ("Jacket", "Sneakers"): a category or title element, else the image's alt text, else the other words
     const fb = fold(brandName);
     const notBrand = (el) => fold(el.textContent) !== fb;
-    const titled = words.find((el) => notBrand(el) && /microcat|categor|title|descr|name/i.test(`${el.className?.baseVal ?? el.className ?? ''} ${el.parentElement?.className ?? ''}`) && !/brand/i.test(el.className || ''));
+    const typed = site.itemType && cell.querySelector(site.itemType); // Yoox: <strong>BURBERRY</strong><span>Giubbotti</span>
+    const titled = (typed && notBrand(typed) ? typed : null) || words.find((el) => notBrand(el) && /microcat|categor|title|descr|name/i.test(`${el.className?.baseVal ?? el.className ?? ''} ${el.parentElement?.className ?? ''}`) && !/brand/i.test(el.className || ''));
     const img = cell.querySelector('img');
     const alt = img?.alt?.trim() || '';
     const title =
@@ -1173,6 +1221,7 @@
   // what a next-page arrow says about itself, in its label, class, test id, text or icon (English, French, German, Italian, Spanish, Dutch)
   const NEXT_RE = /\bnext\b|›|→|»|>|chevron[-_ ]?right|arrow[-_ ]?right|icon[-_ ]?right|caret[-_ ]?right|\bright\b|forward|suivant|weiter|nächste|successiv|siguiente|volgende/i;
   const PREV_RE = /\bprev|previous|‹|←|«|<|chevron[-_ ]?left|arrow[-_ ]?left|\bleft\b|\bback\b|précédent|precedent|zurück|vorherige|precedente|anterior|vorige/i;
+  const LAST_RE = /\blast\b|\bultima\b|letzte|derni[eè]re|última|laatste|ostatni|sista/i;
   const cls = (el) => el?.getAttribute?.('class') || '';
   const describe = (el) =>
     [
@@ -1189,7 +1238,7 @@
   const inactive = (el) =>
     el.disabled ||
     el.getAttribute('aria-disabled') === 'true' ||
-    /\bdisabled\b|is-disabled|--disabled/i.test(`${cls(el)} ${cls(el.parentElement)}`) ||
+    /disabled/i.test(`${cls(el)} ${cls(el.parentElement)}`) || // also CSS-module names (Yoox: li.Pagination_disabled__Hm_XB)
     (el.matches('a') && !el.getAttribute('href')?.replace('#', '')) ||
     el.getClientRects().length === 0;
 
@@ -1197,7 +1246,9 @@
   function nextArrow() {
     for (const p of pagers()) {
       const controls = pagerControls(p);
-      const named = controls.find((el) => !isNumber(el) && !inactive(el) && NEXT_RE.test(describe(el)) && !PREV_RE.test(`${el.getAttribute('aria-label') || ''} ${el.getAttribute('rel') || ''} ${el.textContent}`));
+      const says = (el) => `${el.getAttribute('aria-label') || ''} ${el.getAttribute('title') || ''} ${el.getAttribute('rel') || ''} ${el.textContent}`;
+      // forward, but not back, and not the jump to the last page (Yoox: "Ultima pagina")
+      const named = controls.find((el) => !isNumber(el) && !inactive(el) && NEXT_RE.test(describe(el)) && !PREV_RE.test(says(el)) && !LAST_RE.test(says(el)));
       if (named) return named;
       // an arrow with nothing to read: the last control, if it comes after the page numbers and isn't a number itself
       const lastNumber = controls.findLastIndex(isNumber);
@@ -1214,7 +1265,17 @@
   function findNext() {
     if (RETAIL_SCAN) {
       const arrow = nextArrow();
-      if (arrow) return { el: arrow, href: arrow.matches('a[href]') && !/^#|^javascript:/i.test(arrow.getAttribute('href')) ? arrow.href : null };
+      if (arrow) {
+        let href = arrow.matches('a[href]') && !/^#|^javascript:/i.test(arrow.getAttribute('href')) ? arrow.href : null;
+        // Yoox's arrow links point at an internal server (yoox-navigation-prd01-master.head.yoox.aws.prod.e-comm/it/…):
+        // point the link back at this site first, so the click works whether the page handles it or the browser follows it
+        if (href && new URL(href).host !== location.host) {
+          const u = new URL(href);
+          href = new URL(u.pathname + u.search + u.hash, location.origin).href;
+          arrow.setAttribute('href', href);
+        }
+        return { el: arrow, href };
+      }
     }
     const want = String(currentPage() + 1);
     const links = [...document.querySelectorAll('a[href]')].filter((a) => {
@@ -1228,7 +1289,11 @@
     });
     const el =
       links.find((a) => /next/i.test(`${a.getAttribute('rel') || ''} ${a.getAttribute('aria-label') || ''} ${a.dataset.testid || ''}`)) || links[0];
-    if (el) return { el, href: el.href };
+    if (el) {
+      // a link to another host (Yoox's internal server) is pointed back at this site before it's used
+      if (new URL(el.href).host !== location.host) el.setAttribute('href', new URL(el.pathname + el.search + el.hash, location.origin).href);
+      return { el, href: el.href };
+    }
     const btn = [...document.querySelectorAll('nav button, [data-testid*="pagination" i] button, [class*="pagination" i] button')].find(
       (b) => !b.disabled && b.getAttribute('aria-disabled') !== 'true' && /next|›|→|»/i.test(`${b.getAttribute('aria-label') || ''} ${b.dataset.testid || ''} ${b.textContent}`),
     );
