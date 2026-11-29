@@ -1258,7 +1258,7 @@ function Masthead({ data, tab, setTab, savedCount }: { data: DataState; tab: Tab
       </div>
       {data.status === 'ready' && data.source === 'embedded' && (
         <p className="mx-auto max-w-[1360px] px-4 pb-2 text-[12px] text-oxblood sm:px-8" title={data.error}>
-          Showing the built-in sample: the full index (brands.json) could not be loaded.
+          Sample data only: brands.json didn’t load.
         </p>
       )}
     </header>
@@ -1388,9 +1388,8 @@ function ControlPanel({
           </div>
         </div>
         <div role="group" aria-label="Hide disciplines">
-          <div className="mb-2 flex items-baseline gap-3">
+          <div className="mb-2 flex items-baseline gap-3" title="Saved on this device">
             <Eyebrow>Hide disciplines</Eyebrow>
-            <span className="text-[11.5px] text-muted">Saved on this device</span>
             {hidden.length > 0 && (
               <button type="button" onClick={onShowAll} className="text-[11.5px] text-ink-2 underline decoration-rule-strong underline-offset-4 hover:text-ink">
                 Show all
@@ -1669,8 +1668,7 @@ function Leaderboard({ items, saved, sortKey, onOpen, onToggle }: { items: Ranke
 function EmptyState({ onReset }: { onReset: () => void }) {
   return (
     <div className="border-t border-ink py-24 text-center">
-      <p className="text-xl font-semibold">Nothing on the rail.</p>
-      <p className="mt-2 text-[14px] text-muted">No brands match the current search and filters.</p>
+      <p className="text-xl font-semibold">No matches.</p>
       <button type="button" onClick={onReset} className="mt-6 inline-flex items-center gap-2 border border-ink px-4 py-2 text-[13px] hover:bg-ink hover:text-paper">
         <RotateCcw size={14} /> Reset filters
       </button>
@@ -1689,7 +1687,7 @@ function DimensionBars({ brand, medians, weights }: { brand: RankedBrand; median
           const m = medians[d.id];
           const delta = v - m;
           return (
-            <li key={d.id} title={`${d.label}: ${v} (catalogue median ${m}) — ${d.question}`}>
+            <li key={d.id} title={`${d.label}: ${v}; red mark = catalogue median (${m}); ${Math.round(weights[d.id] * 100)}% of the composite. ${d.question}`}>
               <div className="flex items-baseline justify-between gap-3">
                 <span className="text-[13px] text-ink">
                   {d.label} <span className="tnum ml-1 text-[11px] text-muted">{Math.round(weights[d.id] * 100)}%</span>
@@ -1710,15 +1708,6 @@ function DimensionBars({ brand, medians, weights }: { brand: RankedBrand; median
           );
         })}
       </ul>
-      <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1 text-[11px] text-muted">
-        <span className="inline-flex items-center gap-1.5">
-          <span className="inline-block h-[6px] w-4 bg-ink" aria-hidden /> Brand score
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <span className="inline-block h-3 w-[2px] bg-oxblood" aria-hidden /> Catalogue median
-        </span>
-        <span>% = weight in composite</span>
-      </div>
     </div>
   );
 }
@@ -1840,37 +1829,33 @@ function BrandDrawer({
             <div className="tnum mt-2 text-[52px] leading-none font-semibold tracking-[-0.03em]">{fmtScore(b.composite)}</div>
             <div className="mt-3 flex flex-wrap items-center gap-2 text-[12px] text-muted">
               <span className={cx('px-1.5 py-0.5 text-[11px] font-medium', scoreBand(b.composite).tile)}>{scoreBand(b.composite).label}</span>
-              {!b.provisional && <>Top {Math.max(1, 100 - b.percentile)}% of the catalogue · </>}
+              {!b.provisional && <>Top {Math.max(1, 100 - b.percentile)}% · </>}
               <span title="How far the score could move with fuller evidence: wider for thinly documented brands">
-                Evidence range <span className="tnum text-ink">{fmtScore(b.range[0])}–{fmtScore(b.range[1])}</span>
+                Range <span className="tnum text-ink">{fmtScore(b.range[0])}–{fmtScore(b.range[1])}</span>
               </span>
             </div>
-            <p className="mt-3 text-[12px] leading-relaxed text-muted">
-              {b.evidence?.basis === 'sourced' ? (
-                <>
-                  Scores rest on {b.evidence.sources.length} recorded source{b.evidence.sources.length === 1 ? '' : 's'}:{' '}
-                  {b.evidence.sources.map((s, i) => (
-                    <span key={s.url}>
-                      {i > 0 && ', '}
-                      <a href={s.url} target="_blank" rel="noopener noreferrer" className="underline decoration-rule-strong underline-offset-4 hover:decoration-ink">
-                        {s.title ?? new URL(s.url).hostname}
-                      </a>
-                    </span>
-                  ))}
-                  .
-                </>
-              ) : (
-                <>Editorial assessment; no sources recorded yet.</>
-              )}
-              {b.updatedAt && <> Last assessed {new Date(b.updatedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}.</>}
-            </p>
+            {b.evidence?.basis === 'sourced' && (
+              <p
+                className="mt-3 text-[12px] leading-relaxed text-muted"
+                title={b.updatedAt ? `Last assessed ${new Date(b.updatedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}` : undefined}
+              >
+                Sources:{' '}
+                {b.evidence.sources.map((s, i) => (
+                  <span key={s.url}>
+                    {i > 0 && ', '}
+                    <a href={s.url} target="_blank" rel="noopener noreferrer" className="underline decoration-rule-strong underline-offset-4 hover:decoration-ink">
+                      {s.title ?? new URL(s.url).hostname}
+                    </a>
+                  </span>
+                ))}
+              </p>
+            )}
             {b.notes && (
               <ul className="mt-3 space-y-1 text-[12px] leading-relaxed text-ink-2">
-                {b.notes.licensed && <li>Licensed name: different makers produce it by region and decade, so quality varies more than one score can show.</li>}
+                {b.notes.licensed && <li title="Different makers produce it by region and decade, so quality varies more than one score can show">Licensed name: quality varies by maker</li>}
                 {b.notes.era && <li>Before and after {b.notes.era.until}: {b.notes.era.note}</li>}
-                {b.notes.counterfeitRisk && <li>Widely counterfeited on resale sites: be wary of prices far below the usual.</li>}
-                {b.notes.clothingReview && <li>Best known for shoes or accessories: rated on its clothing only, which hasn't yet been assessed from evidence.</li>}
-                {b.notes.movedFrom && <li>Rated on its clothing only: {b.notes.movedFrom === 'footwear' ? 'footwear' : 'accessories'} {b.notes.movedFrom === 'footwear' ? 'is' : 'are'} outside the index.</li>}
+                {b.notes.counterfeitRisk && <li>Widely faked on resale sites</li>}
+                {(b.notes.clothingReview || b.notes.movedFrom) && <li>Rated on its clothing only</li>}
               </ul>
             )}
           </div>
@@ -1906,25 +1891,24 @@ function BrandDrawer({
           <section className="mt-10">
             <h3 className="mb-4 text-[17px] font-semibold">Score breakdown</h3>
             {b.buildBasis === 'neutral' ? (
-              <p className="mb-4 text-[12px] leading-relaxed text-muted">
-                No evidence about how {b.notes?.movedFrom ? 'its clothing' : 'its clothes'} {b.notes?.movedFrom ? 'is' : 'are'} made has been recorded yet, so material, construction, longevity and consistency are shown at the neutral {NEUTRAL_BUILD}, not inferred from price
-                {b.buildEditorial?.material !== undefined && b.buildEditorial.material !== NEUTRAL_BUILD ? ` (the roster had scored build at about ${Math.round(((b.buildEditorial.material ?? 0) + (b.buildEditorial.construction ?? 0) + (b.buildEditorial.longevity ?? 0) + (b.buildEditorial.consistency ?? 0)) / 4)}${b.notes?.movedFrom ? `, on its ${b.notes.movedFrom === 'footwear' ? 'shoes' : 'accessories'}` : ''})` : ''}.
+              <p
+                className="mb-4 text-[12px] text-muted"
+                title={`No evidence about how the clothes are made has been recorded yet, so material, construction, longevity and consistency sit at the neutral ${NEUTRAL_BUILD}, not inferred from price`}
+              >
+                Build: not yet assessed (neutral {NEUTRAL_BUILD})
               </p>
             ) : b.buildBasis === 'evidence' ? (
-              <p className="mb-4 text-[12px] leading-relaxed text-muted">Material, construction, longevity and consistency are scored from recorded evidence about the clothing (sources above), not from its price.</p>
+              <p className="mb-4 text-[12px] text-muted" title="Material, construction, longevity and consistency are scored from recorded evidence about the clothing, not from its price">
+                Build: from evidence
+              </p>
             ) : (
               undifferentiatedBuild(b.scores) && (
-                <p className="mb-4 text-[12px] leading-relaxed text-muted">
-                  Material, construction, longevity and consistency have not yet been assessed separately for this brand: they carry one build-quality judgement.
+                <p className="mb-4 text-[12px] text-muted" title="Material, construction, longevity and consistency carry one build-quality judgement, not yet assessed separately">
+                  Build: one overall judgement
                 </p>
               )
             )}
             <DimensionBars brand={b} medians={medians} weights={weights} />
-            {b.valueEditorial !== undefined && b.valueEditorial !== b.scores.value && (
-              <p className="mt-3 text-[11px] leading-relaxed text-muted">
-                Value is shown relative to other {TIER_BY_ID[b.tier].label.toLowerCase()} brands (first scored {b.valueEditorial} before re-centring within the tier).
-              </p>
-            )}
           </section>
 
           {b.signatures.length > 0 && (
@@ -1958,17 +1942,14 @@ function BrandDrawer({
 
           <section className="mt-10 border border-ink p-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <Eyebrow>Your list</Eyebrow>
-                <p className="mt-1 text-[13px] text-ink-2">{savedEntry ? 'Saved on this device. Place it in your personal tier list:' : 'Save this brand to build a personal tier list (stored locally).'}</p>
-              </div>
+              <Eyebrow>Your list</Eyebrow>
               <button
                 type="button"
                 onClick={() => onToggle(b.id)}
                 className={cx('inline-flex items-center gap-2 border px-4 py-2 text-[13px]', savedEntry ? 'border-oxblood text-oxblood hover:bg-oxblood hover:text-paper' : 'border-ink bg-ink text-paper hover:bg-ink-2')}
               >
                 {savedEntry ? <BookmarkCheck size={15} /> : <Bookmark size={15} />}
-                {savedEntry ? 'Saved — remove' : 'Save brand'}
+                {savedEntry ? 'Saved' : 'Save'}
               </button>
             </div>
             {savedEntry && (
@@ -2035,7 +2016,6 @@ function MyListView({
     return (
       <div className="py-24 text-center">
         <p className="text-2xl font-semibold">Your list is empty.</p>
-        <p className="mx-auto mt-3 max-w-md text-[14px] text-muted">Use the bookmark on any brand to save it, then sort your saves into a personal tier list. Everything stays in this browser.</p>
         <button type="button" onClick={onBrowse} className="mt-6 border border-ink px-5 py-2.5 text-[13px] hover:bg-ink hover:text-paper">
           Browse the index
         </button>
@@ -2048,8 +2028,8 @@ function MyListView({
         <div>
           <h2 className="text-3xl font-semibold tracking-[-0.02em]">My tier list</h2>
           <p className="mt-2 text-[13px] text-muted">
-            {entries.length - missing} saved brand{entries.length - missing === 1 ? '' : 's'} · stored locally on this device
-            {missing > 0 && ` · ${missing} not in the current dataset`}
+            {entries.length - missing} saved
+            {missing > 0 && ` · ${missing} no longer listed`}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -2085,9 +2065,8 @@ function MyListView({
           <section key={g.id} className="grid gap-4 border-b border-rule py-5 md:grid-cols-[200px_1fr]">
             <div className="flex items-baseline gap-3 md:block">
               <div className="text-4xl leading-none font-semibold">{g.id === 'U' ? '—' : g.id}</div>
-              <div>
-                <div className="mt-1 text-[13px] font-medium">{g.label}</div>
-                <div className="text-[11.5px] text-muted">{g.hint}</div>
+              <div className="mt-1 text-[13px] font-medium" title={g.hint}>
+                {g.label}
               </div>
             </div>
             {g.brands.length ? (
@@ -2117,7 +2096,7 @@ function MyListView({
                 ))}
               </ul>
             ) : (
-              <p className="self-center text-[12.5px] text-muted">Nothing here yet.</p>
+              <p className="self-center text-[12.5px] text-muted">—</p>
             )}
           </section>
         ))}
