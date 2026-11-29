@@ -232,7 +232,15 @@ async function ensureAlarm() {
   if (!(await api.alarms.get(ALARM))) api.alarms.create(ALARM, { periodInMinutes: 24 * 60, delayInMinutes: 1 });
 }
 
+/** Listing dates read by an earlier version (since removed): deleted. */
+async function dropListingDates() {
+  const keys = Object.keys(await api.storage.local.get(null)).filter((k) => k.startsWith('mi-listed-'));
+  if (keys.length) await api.storage.local.remove(keys);
+  await api.storage.session?.remove('mi-vinted-tabs').catch(() => {});
+}
+
 api.runtime.onInstalled.addListener(async () => {
+  dropListingDates().catch(() => {});
   await migrateScans();
   seedMarketFromScans().catch((e) => console.warn('market seed', e));
   await seedFromBundle();
@@ -249,188 +257,7 @@ api.alarms.onAlarm.addListener((a) => {
     pruneObservations().then(rebuildStats).catch(() => {});
   }
 });
-/* ---------- listing dates (Vinted) ---------- */
-// A Vinted listing's page says when it went up ("Uploaded 3 hours ago"); the catalogue doesn't. Vinted allows about
-// 20 page reads a minute (measured November 2026: the 21st or so in a minute gets "You are rate limited") and the
-// shopper's own clicks count too, so the reading is paced here, one queue per Vinted site whichever tabs ask: a
-// read about every 6 seconds, the listings most recently scrolled into view first, then scanned listings the
-// results tab asks about in the order it shows them. An open tab of that site does each read (only a page of the
-// site can), and the dates are kept per site (MIMarket.LISTED_PREFIX + site), so each listing is read once.
-const LISTED_MAX = 25000; // listings kept per Vinted site, the most recently read
-const TABS_KEY = 'mi-vinted-tabs'; // tab id -> Vinted site, for open tabs that can read listing pages
-const DATE_GAP = 6000; // ms between reads, at best
-const DATE_GAP_MAX = 20000; // after "too many requests", reads slow down to at most one every 20 s
-const tabStore = api.storage.session ?? null; // cleared when the browser closes, like the tabs it lists
-const dateQueues = new Map(); // site -> { items: Map(id -> { prio, at, tab }), gap, lastAt, pausedUntil, strikes, busy, timer, noTab }
-let listedQueue = Promise.resolve();
-let listedBatch = new Map(); // site -> { id: entry } not yet written
-let listedTimer = 0;
-
-const listedKey = (market) => globalThis.MIMarket.LISTED_PREFIX + market;
-function flushListed() {
-  listedTimer = 0;
-  const batch = listedBatch;
-  listedBatch = new Map();
-  return (listedQueue = listedQueue
-    .then(async () => {
-      for (const [market, entries] of batch) {
-        const key = listedKey(market);
-        const cur = (await api.storage.local.get(key))[key] || {};
-        Object.assign(cur, entries);
-        const ids = Object.keys(cur);
-        if (ids.length > LISTED_MAX) {
-          ids.sort((a, b) => cur[a][3] - cur[b][3]);
-          for (const id of ids.slice(0, ids.length - LISTED_MAX)) delete cur[id];
-        }
-        await api.storage.local.set({ [key]: cur });
-      }
-    })
-    .catch((e) => console.warn('listed', e)));
-}
-function keepListed(market, id, entry) {
-  const [t, unit, words, at] = Array.isArray(entry) ? entry : [];
-  if (!(t >= 0 && unit >= 0 && at > 0) || typeof words !== 'string') return;
-  if (!listedBatch.has(market)) listedBatch.set(market, {});
-  listedBatch.get(market)[id] = [t, unit, words.slice(0, 40), at];
-  // written every few reads: the tab that read it shows it at once; the results tab within ~15 s
-  if (!listedTimer) listedTimer = setTimeout(flushListed, 15000);
-}
-
-async function vintedTabs() {
-  try {
-    return (await tabStore?.get(TABS_KEY))?.[TABS_KEY] || {};
-  } catch {
-    return {};
-  }
-}
-async function setVintedTabs(tabs) {
-  await tabStore?.set({ [TABS_KEY]: tabs }).catch(() => {});
-}
-async function noteVintedTab(tabId, market) {
-  if (tabId == null || !market) return;
-  const tabs = await vintedTabs();
-  if (tabs[tabId] === market) return;
-  tabs[tabId] = market;
-  await setVintedTabs(tabs);
-}
-api.tabs?.onRemoved?.addListener(async (tabId) => {
-  const tabs = await vintedTabs();
-  if (!(tabId in tabs)) return;
-  delete tabs[tabId];
-  await setVintedTabs(tabs);
-});
-
-const datesOff = (s) => !s.enabled || s.sites?.vinted === false || s.dates === false;
-function queueOf(market) {
-  if (!dateQueues.has(market)) dateQueues.set(market, { items: new Map(), gap: DATE_GAP, lastAt: 0, pausedUntil: 0, strikes: 0, busy: false, timer: 0, noTab: false });
-  return dateQueues.get(market);
-}
-/** Adds listings to a site's queue: prio 0 = on screen now (newest first), 1 = asked for by the results tab (in order). */
-async function queueDates(market, ids, prio, tab) {
-  const key = listedKey(market);
-  const known = (await api.storage.local.get(key))[key] || {};
-  const pending = listedBatch.get(market) || {};
-  const q = queueOf(market);
-  const now = Date.now();
-  ids.forEach((raw, i) => {
-    const id = String(raw);
-    if (!/^\d{1,15}$/.test(id) || id in known || id in pending) return;
-    const cur = q.items.get(id);
-    if (cur && cur.prio < prio) return; // already wanted sooner
-    // on-screen listings: the latest seen go first; results-tab ones keep the order asked (i keeps a batch in order)
-    q.items.set(id, { prio, at: prio === 0 ? now + i : cur?.at ?? now + i, tab: tab ?? cur?.tab ?? null });
-  });
-  pumpDates(market);
-  return q;
-}
-function nextDate(q) {
-  let best = null;
-  for (const [id, v] of q.items)
-    if (!best || v.prio < best[1].prio || (v.prio === best[1].prio && (v.prio === 0 ? v.at > best[1].at : v.at < best[1].at))) best = [id, v];
-  return best;
-}
-async function pumpDates(market) {
-  const q = queueOf(market);
-  if (q.busy || q.timer || !q.items.size) return;
-  const wait = Math.max(q.pausedUntil, q.lastAt + q.gap) - Date.now();
-  if (wait > 0) {
-    q.timer = setTimeout(() => {
-      q.timer = 0;
-      pumpDates(market);
-    }, wait);
-    return;
-  }
-  if (datesOff(await settings())) return q.items.clear();
-  const [id, v] = nextDate(q);
-  q.items.delete(id);
-  q.busy = true;
-  q.lastAt = Date.now();
-  let r = null;
-  try {
-    const tabs = await vintedTabs();
-    const order = [...new Set([v.tab, ...Object.keys(tabs).filter((t) => tabs[t] === market).map(Number)].filter((t) => t != null))];
-    for (const tabId of order) {
-      try {
-        r = await api.tabs.sendMessage(tabId, { type: 'mi-dates-read', id });
-        if (r?.market === market && !r.off) break;
-      } catch {
-        /* closed, or no longer a page the extension runs on */
-      }
-      r = null;
-      if (tabs[tabId]) {
-        delete tabs[tabId];
-        await setVintedTabs(tabs);
-      }
-    }
-  } finally {
-    q.busy = false;
-  }
-  if (!r) {
-    // no open tab of this site: wait until a tab or the results tab asks again
-    q.items.set(id, v);
-    q.noTab = true;
-    return;
-  }
-  q.noTab = false;
-  if (r.status === 429 || r.status === 403) {
-    // too many requests, or a bot check: put it back, pause (45 s, then longer each time up to 15 min) and slow down
-    q.items.set(id, v);
-    q.strikes++;
-    q.pausedUntil = Date.now() + Math.min(15 * 60e3, 45e3 * 2 ** (q.strikes - 1));
-    q.gap = Math.min(DATE_GAP_MAX, Math.round(q.gap * 1.25));
-  } else {
-    if (r.entry) {
-      q.strikes = 0;
-      keepListed(market, id, r.entry);
-    }
-  }
-  pumpDates(market);
-}
-/** The results tab's request: read these listings' dates. Returns how it's going. */
-async function wantDates({ market, ids, prefer }) {
-  if (datesOff(await settings())) return { off: true };
-  const tabs = await vintedTabs();
-  const q = await queueDates(market, ids.slice(0, 5000), 1, prefer ?? null);
-  const anyTab = prefer != null || Object.values(tabs).includes(market);
-  return { queued: q.items.size, gap: q.gap, pausedUntil: q.pausedUntil > Date.now() ? q.pausedUntil : 0, noTab: q.noTab || !anyTab };
-}
-
-api.runtime.onMessage.addListener((msg, sender, sendResponse) => {
-  const vintedSite = (m) => typeof m === 'string' && /^vinted\.[a-z.]+$/.test(m);
-  if (msg?.type === 'mi-dates-here' && vintedSite(msg.market)) {
-    noteVintedTab(sender.tab?.id, msg.market).then(() => sendResponse(true));
-    return true;
-  }
-  if (msg?.type === 'mi-dates-need' && vintedSite(msg.market) && Array.isArray(msg.ids)) {
-    noteVintedTab(sender.tab?.id, msg.market)
-      .then(() => queueDates(msg.market, msg.ids.slice(0, 500), 0, sender.tab?.id ?? null))
-      .then(() => sendResponse(true));
-    return true;
-  }
-  if (msg?.type === 'mi-dates-want' && vintedSite(msg.market) && Array.isArray(msg.ids)) {
-    wantDates(msg).then(sendResponse);
-    return true;
-  }
+api.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
   if (msg?.type === 'mi-sync') {
     sync().then(sendResponse);
     return true; // async response

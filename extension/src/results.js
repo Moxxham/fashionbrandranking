@@ -63,8 +63,6 @@ const SORTS = {
     ['price-asc', 'Total price, low to high'],
     ['price-desc', 'Total price, high to low'],
     ['favourites', 'Most favourited'],
-    ['newest', 'Newest listed first'],
-    ['oldest', 'Oldest listed first'],
     ['order', 'Page order'],
   ],
   brands: [
@@ -87,16 +85,6 @@ const fold = (s) =>
     .replace(/[^a-z0-9]+/g, ' ')
     .trim();
 const median = (sorted) => (sorted.length % 2 ? sorted[(sorted.length - 1) / 2] : (sorted[sorted.length / 2 - 1] + sorted[sorted.length / 2]) / 2);
-// "listed within" choices, in days (0 = any)
-const AGES = [[0, 'Any'], [1, '24 hours'], [3, '3 days'], [7, '7 days'], [30, '30 days'], [90, '3 months']];
-/**
- * When each listing went up. Vinted's listing pages say ("Uploaded 3 hours ago"): the extension reads them in the
- * background from an open Vinted tab and keeps the dates per Vinted site (MARKET.LISTED_PREFIX + site).
- * site -> Map(listing id -> [upload time (0 = unknown), unit s, Vinted's words, read at]).
- */
-let listed = new Map();
-const listedFor = (it) => listed.get(MARKET.marketOf(it.url || ''))?.get(String(it.id)) ?? null;
-
 const ago = (t) => {
   const m = Math.round((Date.now() - t) / 60000);
   return m < 1 ? 'just now' : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} d ago`;
@@ -127,7 +115,7 @@ let muted = {}; // brand key -> display name
 let siteUrl = DEFAULT_SITE;
 let settings = {}; // mi-settings: the postage estimate
 let stats = null; // typical prices from the price history (market.js)
-const blank = () => ({ min: 0, minDeal: 0, priceMin: '', priceMax: '', q: '', rated: false, multi: false, tiers: new Set(), cats: new Set(), sizes: new Set(), conditions: new Set(), within: 0, brand: null });
+const blank = () => ({ min: 0, minDeal: 0, priceMin: '', priceMax: '', q: '', rated: false, multi: false, tiers: new Set(), cats: new Set(), sizes: new Set(), conditions: new Set(), brand: null });
 let f = blank();
 let mode = 'listings';
 let sort = { items: 'deal', brands: 'deal' };
@@ -154,9 +142,6 @@ function enrich(list, hint = '') {
     it.label = it.brand?.name || it.brandName || 'No brand';
     if (hint && !it.hint) it.hint = hint;
     it.cat = MARKET.categorise(it.title, it.brandName, it.hint);
-    // when it went up, from Vinted's listing page; none on a retailer
-    it.listed = it.retail ? null : listedFor(it);
-    it.ageAt = it.listed?.[0] > 0 ? it.listed[0] : null;
     if (it.retail) {
       // a retailer: the price shown is what you pay, and the deal score comes from the discount off the RRP
       it.totalPrice = it.price > 0 ? it.price : null;
@@ -188,7 +173,6 @@ function passes(it, { ignoreBrand = false } = {}) {
   if (f.min > 0 && !(it.score >= f.min)) return false;
   if (f.minDeal > 0 && !(it.deal >= f.minDeal)) return false;
   if (f.rated && !it.brand) return false;
-  if (f.within > 0 && !retailScan() && !(it.ageAt >= Date.now() - f.within * 864e5)) return false;
   if (f.multi && it.groupSize < 3) return false;
   const lo = parseFloat(f.priceMin);
   const hi = parseFloat(f.priceMax);
@@ -218,8 +202,6 @@ function sortItems(list, by) {
     'price-desc': (a, b) => (b.totalPrice || 0) - (a.totalPrice || 0),
     favourites: (a, b) => nullsLast(a.favourites, b.favourites, (x, y) => y - x),
     discount: (a, b) => nullsLast(a.discount, b.discount, (x, y) => y - x) || nullsLast(a.deal, b.deal, (x, y) => y - x),
-    newest: (a, b) => nullsLast(a.ageAt, b.ageAt, (x, y) => y - x),
-    oldest: (a, b) => nullsLast(a.ageAt, b.ageAt, (x, y) => x - y),
     order: (a, b) => (a.savedAt && b.savedAt ? b.savedAt - a.savedAt : a.order - b.order),
   }[by];
   return list.slice().sort(cmp);
@@ -392,29 +374,6 @@ function renderFilters() {
   chipGroup($('cats'), counts('cat'), f.cats, (c) => MARKET.CATEGORY_LABEL[c] ?? c);
   chipGroup($('sizes'), counts('size').slice(0, 30), f.sizes);
   chipGroup($('conditions'), counts('condition'), f.conditions);
-  // listed within: one choice at a time (Vinted only: retailers don't say when a listing went up)
-  $('age-wrap').hidden = retailScan() || !agg;
-  if (!retailScan() && agg) {
-    $('age-hint').textContent = datesHint();
-    $('ages').replaceChildren(
-      ...AGES.map(([days, label]) =>
-        h(
-          'button',
-          {
-            type: 'button',
-            'aria-pressed': String(f.within === days),
-            onclick: () => {
-              f.within = days;
-              limit = PAGE;
-              render();
-            },
-          },
-          label,
-          days ? h('span', { class: 'n' }, items.filter((i) => i.ageAt >= Date.now() - days * 864e5).length) : null,
-        ),
-      ),
-    );
-  }
   const mutedKeys = Object.keys(muted);
   $('muted-wrap').hidden = !mutedKeys.length;
   $('muted').replaceChildren(
@@ -444,7 +403,7 @@ function renderFilters() {
 function renderSort() {
   const kind = mode === 'brands' ? 'brands' : 'items';
   // a retailer's listings have an RRP discount, and no favourites count
-  const list = kind === 'items' && retailScan() ? [...SORTS.items.filter(([v]) => !['favourites', 'newest', 'oldest'].includes(v)), ['discount', 'Discount off RRP, high to low']] : SORTS[kind];
+  const list = kind === 'items' && retailScan() ? [...SORTS.items.filter(([v]) => v !== 'favourites'), ['discount', 'Discount off RRP, high to low']] : SORTS[kind];
   const opts = list.map(([v, label]) => [v, mode === 'saved' && v === 'order' ? 'Recently saved' : label.replace('Deal score', dealWord()).replace('deal score', dealWord().toLowerCase())]);
   if (!opts.some(([v]) => v === sort[kind])) sort[kind] = opts[0][0];
   const sel = $('sort');
@@ -474,17 +433,6 @@ async function muteBrand(it) {
 function card(it) {
   const b = it.brand;
   const meta = [it.size, it.condition, it.favourites ? `♥ ${it.favourites}` : null].filter(Boolean).join(' · ');
-  const when =
-    it.listed && (it.listed[0] > 0 || it.listed[2])
-      ? h(
-          'div',
-          {
-            class: `when${it.ageAt >= Date.now() - 864e5 ? ' fresh' : ''}`,
-            title: `Vinted's listing page said “${it.listed[2]}” when the extension read it (${new Date(it.listed[3]).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })})`,
-          },
-          it.ageAt ? `Listed ${MARKET.since(it.ageAt, it.listed[1])}` : it.listed[2],
-        )
-      : null;
   const m = it.market;
   const catName = (MARKET.CATEGORY_LABEL[it.cat] ?? it.cat).toLowerCase();
   let vs = null;
@@ -557,7 +505,6 @@ function card(it) {
         h('div', { class: 'bname' }, it.label, b ? h('span', { class: 'tier' }, ` ${TIER_SYMBOL[b.tier]}`) : null),
         h('div', { class: 'title', title: it.title }, it.title || ' '),
         h('div', { class: 'meta' }, meta || ' '),
-        when,
         vs,
       ),
     ),
@@ -729,8 +676,6 @@ function exportCsv() {
     ['size', (i) => i.size],
     ['condition', (i) => i.condition],
     ['favourites', (i) => i.favourites ?? ''],
-    ['listed_at', (i) => (i.ageAt ? new Date(i.ageAt).toISOString() : '')],
-    ['listed_vinted_words', (i) => i.listed?.[2] ?? ''],
     ['url', (i) => i.url],
   ];
   const cell = (v) => {
@@ -747,49 +692,6 @@ function exportCsv() {
 /* ------------------------------------------------------------------ */
 /* Boot                                                                */
 /* ------------------------------------------------------------------ */
-
-/** The listing dates kept for each Vinted site the scan and the saved listings are from. */
-async function loadListed() {
-  const markets = new Set([scanMarket(), ...Object.values(saved).map((s) => MARKET.marketOf(s.url || ''))].filter(Boolean));
-  const keys = [...markets].map((m) => MARKET.LISTED_PREFIX + m);
-  const got = keys.length ? await api.storage.local.get(keys) : {};
-  listed = new Map([...markets].map((m) => [m, new Map(Object.entries(got[MARKET.LISTED_PREFIX + m] || {}))]));
-}
-
-// how the reading is going, from the Vinted tab doing it: { queued, pausedUntil, off } or { noTab }
-let dateState = null;
-let dateTimer = 0;
-const missingDates = () => (retailScan() || !agg ? [] : items.filter((i) => !i.listed));
-function datesHint() {
-  const all = items.length;
-  const missing = missingDates().length;
-  const where = scanMarket() || 'Vinted';
-  if (!all) return '';
-  if (!missing) return `From each listing’s page on ${where}.`;
-  const done = `${(all - missing).toLocaleString('en-GB')} of ${plural(all, 'listing')} dated.`;
-  if (!dateState) return `${done} Reading the rest…`;
-  if (dateState.off) return `${done} Listing dates are switched off in the extension’s settings.`;
-  if (dateState.noTab) return `${done} Open any ${where} page in a tab to read the rest: the dates come from each listing’s page.`;
-  if (dateState.pausedUntil > Date.now())
-    return `${done} ${where} asked for a pause; reading again at ${new Date(dateState.pausedUntil).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}. Listings without a date are left out when a time is chosen.`;
-  const mins = Math.max(1, Math.round((missing * (dateState.gap || 6000)) / 60000));
-  return `${done} Reading the rest from ${where}, one at a time (about ${mins} min). Listings without a date are left out when a time is chosen.`;
-}
-/** Ask an open tab of the scan's Vinted site to read the missing dates, the listings shown first. Repeats until done. */
-async function askForDates() {
-  clearTimeout(dateTimer);
-  const missing = missingDates();
-  if (!missing.length || !scanMarket()) return;
-  const shown = new Set(mode === 'listings' ? currentList().slice(0, limit).map((i) => i.id) : []);
-  const ids = [...missing.filter((i) => shown.has(i.id)), ...missing.filter((i) => !shown.has(i.id))].map((i) => String(i.id));
-  try {
-    dateState = await api.runtime.sendMessage({ type: 'mi-dates-want', market: scanMarket(), ids, prefer: agg.tabId ?? null });
-  } catch {
-    dateState = { noTab: true };
-  }
-  renderSoon();
-  dateTimer = setTimeout(askForDates, dateState?.noTab || dateState?.off ? 15000 : 60000);
-}
 
 function takeAgg(a) {
   agg = a?.items ? a : null;
@@ -937,10 +839,7 @@ async function init() {
   siteUrl = (got[SETTINGS_KEY]?.endpoint || DEFAULT_SITE).replace(/\/+$/, '');
   saved = got[SAVED_KEY] || {};
   muted = got[MUTED_KEY] || {};
-  agg = scan?.items ? scan : null; // which Vinted site, for its listing dates
-  await loadListed();
   takeAgg(scan);
-  askForDates();
   bindFilters();
   showPostage();
   render();
@@ -970,12 +869,7 @@ async function init() {
     }
     if (changes[SAVED_KEY]) saved = changes[SAVED_KEY].newValue || {};
     if (changes[MUTED_KEY]) muted = changes[MUTED_KEY].newValue || {};
-    // new listing dates, read by a Vinted tab
-    const dated = Object.keys(changes).filter((k) => k.startsWith(MARKET.LISTED_PREFIX) && listed.has(k.slice(MARKET.LISTED_PREFIX.length)));
-    for (const k of dated) listed.set(k.slice(MARKET.LISTED_PREFIX.length), new Map(Object.entries(changes[k].newValue || {})));
-    if (dated.length && !mine && !restat && !changes[DATA_KEY]) takeAgg(agg);
-    if (changes[DATA_KEY] || mine || restat || changes[SAVED_KEY] || changes[MUTED_KEY] || dated.length) renderSoon();
-    if (mine) askForDates(); // a running scan has added listings
+    if (changes[DATA_KEY] || mine || restat || changes[SAVED_KEY] || changes[MUTED_KEY]) renderSoon();
   });
   // keep "x min ago" and the interrupted check current
   setInterval(renderRun, 30000);

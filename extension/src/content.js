@@ -775,161 +775,6 @@
   }
 
   /* ------------------------------------------------------------------ */
-  /* Listing dates (Vinted)                                              */
-  /* ------------------------------------------------------------------ */
-
-  // Vinted's catalogue doesn't say when a listing went up; the listing's own page does ("Uploaded 3 hours ago").
-  // So the extension reads those pages in the background. Vinted allows only about 20 page reads a minute, and
-  // your own clicks count too, so one queue per Vinted site lives in the background (background.js, dates): it
-  // picks the next listing about every 6 seconds (those just scrolled into view first, then scanned listings the
-  // results tab asks about) and has an open tab of that site read it, as only a page of the site can. What it
-  // learns is kept per site (MARKET.LISTED_PREFIX + site), so each listing is read once.
-  const dates = (() => {
-    const market = MARKET?.marketOf(location.hostname) || '';
-    const KEY = MARKET ? MARKET.LISTED_PREFIX + market : '';
-    const on = () => site.id === 'vinted' && !!MARKET && !!market && settings.enabled && settings.sites?.vinted !== false && settings.dates !== false;
-    let known = new Map(); // listing id -> [upload time (0 = unknown), unit s, Vinted's words, read at]
-    const onScreen = new Set(); // listings near the screen with no date yet
-    let fresh = []; // just scrolled into view, not yet sent
-    let needTimer = 0;
-    let againTimer = 0;
-
-    async function load() {
-      if (!KEY) return;
-      known = new Map(Object.entries((await api.storage.local.get(KEY))[KEY] || {}));
-    }
-    // the "Uploaded" value from the listing page's embedded data, with its JSON escaping undone (\" and é)
-    function uploadedIn(html) {
-      const i = html.indexOf('upload_date');
-      if (i < 0) return null;
-      const m = html.slice(i, i + 400).match(/upload_date\\*"\s*,\s*\\*"data\\*"\s*:\s*\{\s*\\*"title\\*"\s*:\s*\\*"(?:[^"\\]|\\[^"])*\\*"\s*,\s*\\*"value\\*"\s*:\s*\\*"((?:[^"\\]|\\u[0-9a-fA-F]{4}|\\[^"])*)\\*"/);
-      if (!m) return null;
-      return m[1].replace(/\\+u([0-9a-fA-F]{4})/g, (_, h) => String.fromCharCode(parseInt(h, 16))).replace(/\\/g, '').trim();
-    }
-    /** Reads one listing's page, when the background asks: { status, entry } (no entry: try again some other time). */
-    async function read(id) {
-      if (!on()) return { status: 0, off: true };
-      let res;
-      try {
-        res = await pageFetch(`${location.origin}/items/${id}`, { credentials: 'include', headers: { accept: 'text/html' } });
-      } catch {
-        return { status: 0 }; // offline or blocked
-      }
-      if (!res.ok && res.status !== 404 && res.status !== 410) return { status: res.status }; // 429: too many, for now
-      // gone (sold and removed, or deleted), or a page without the value: kept as unknown, so it isn't read again
-      const words = res.ok ? uploadedIn(await res.text()) : null;
-      const entry = words ? MARKET.listedEntry(words) : [0, 0, '', Date.now()];
-      known.set(String(id), entry);
-      onScreen.delete(String(id));
-      paintId(String(id));
-      return { status: res.status, entry };
-    }
-    // tell the background which listings are on screen without a date: the newest sent go first
-    function need(ids) {
-      if (!on() || !ids.length) return;
-      send({ type: 'mi-dates-need', market, ids });
-    }
-    const flush = () => {
-      needTimer = 0;
-      const ids = fresh.filter((id) => onScreen.has(id));
-      fresh = [];
-      need(ids);
-    };
-    // the background forgets its queue when the browser puts it to sleep: say again what's still waiting
-    const again = () => {
-      againTimer = 0;
-      if (onScreen.size) need([...onScreen].filter((id) => !known.has(id)));
-      if (onScreen.size && !dead) againTimer = setTimeout(again, 30000);
-    };
-
-    /* the label on each catalogue card: "Listed 3 h ago" under the size and condition */
-    const CSS = `:host{all:initial} span{display:inline-block;margin-top:3px;font:500 11px/1.3 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#5c5750;white-space:nowrap} .fresh{color:#1f6b3a;font-weight:600}`;
-    const cellId = (cell) => {
-      const a = cell.querySelector('a[href*="/items/"]');
-      return a ? itemIdOf(a.getAttribute('href')) : null;
-    };
-    function paint(cell, id) {
-      const v = known.get(id);
-      let host = cell.querySelector('.mi-date-host');
-      if (!v || !(v[0] > 0 || v[2]) || !on()) return host?.remove();
-      if (!host) {
-        host = document.createElement('span');
-        host.className = 'mi-date-host';
-        host.style.cssText = 'all:initial;display:block;line-height:0;';
-        host.attachShadow({ mode: 'open' });
-        const sub = cell.querySelector('[data-testid$="--description-subtitle"]');
-        if (sub) sub.insertAdjacentElement('afterend', host);
-        else cell.append(host);
-      }
-      const label = v[0] > 0 ? `Listed ${MARKET.since(v[0], v[1])}` : v[2];
-      const readAt = new Date(v[3]).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-      const tip = `Vinted's listing page said “${v[2]}” when the extension read it (${readAt})`;
-      host.shadowRoot.innerHTML = `<style>${CSS}</style><span class="${v[0] > Date.now() - 864e5 ? 'fresh' : ''}" title="${esc(tip)}">${esc(label)}</span>`;
-    }
-    function paintId(id) {
-      if (!site.item) return;
-      for (const a of document.querySelectorAll(`${site.item} a[href*="/items/${id}"]`)) {
-        const cell = a.closest(site.item);
-        if (cell && cellId(cell) === id) paint(cell, id);
-      }
-    }
-    const io =
-      typeof IntersectionObserver === 'function'
-        ? new IntersectionObserver(
-            (entries) => {
-              for (const e of entries) {
-                const id = cellId(e.target);
-                if (!id) continue;
-                if (!e.isIntersecting) {
-                  onScreen.delete(id);
-                  continue;
-                }
-                if (known.has(id)) paint(e.target, id);
-                else if (!outOfScope(e.target)) {
-                  onScreen.add(id);
-                  fresh.push(id);
-                }
-              }
-              if (fresh.length && !needTimer) needTimer = setTimeout(flush, 600);
-              if (onScreen.size && !againTimer) againTimer = setTimeout(again, 30000);
-            },
-            { rootMargin: '300px 0px' },
-          )
-        : null;
-    const watched = new WeakSet();
-    function watch(root = document.body) {
-      if (!on() || !site.item || !io) return;
-      const cells = root.matches?.(site.item) ? [root] : [...root.querySelectorAll(site.item)];
-      for (const cell of cells) {
-        const id = cellId(cell);
-        if (id && known.has(id)) paint(cell, id);
-        if (!watched.has(cell)) {
-          watched.add(cell);
-          io.observe(cell);
-        }
-      }
-    }
-    function clear() {
-      document.querySelectorAll('.mi-date-host').forEach((h) => h.remove());
-    }
-    function changed(entries) {
-      for (const [id, v] of Object.entries(entries || {}))
-        if (!known.has(id) || known.get(id)[3] < v[3]) {
-          known.set(id, v);
-          onScreen.delete(id);
-          paintId(id);
-        }
-    }
-    stopHooks.push(() => {
-      io?.disconnect();
-      clearTimeout(needTimer);
-      clearTimeout(againTimer);
-      onScreen.clear();
-    });
-    return { KEY, market, on, load, read, watch, clear, changed };
-  })();
-
-  /* ------------------------------------------------------------------ */
   /* Page summary & spotlight                                            */
   /* ------------------------------------------------------------------ */
 
@@ -1750,9 +1595,6 @@
     } else if (msg?.type === 'mi-agg-start') {
       aggStart(msg).then(sendResponse);
       return true; // async response
-    } else if (msg?.type === 'mi-dates-read' && /^\d{1,15}$/.test(String(msg.id))) {
-      dates.read(String(msg.id)).then((r) => sendResponse({ ...r, market: dates.market }));
-      return true;
     } else if (msg?.type === 'mi-agg-stop') {
       aggStop(msg.id).then(() => sendResponse(aggStatus()));
       return true;
@@ -1856,12 +1698,10 @@
     scanLabels(root);
     scanCards(root);
     scanTitles(root);
-    dates.watch(root);
   }
 
   function clearAll() {
     document.querySelectorAll('.mi-badge-host').forEach((h) => h.remove());
-    dates.clear();
     document.querySelectorAll(`[${DONE}]`).forEach((e) => e.removeAttribute(DONE));
     for (const { listings } of registry.values()) for (const { card } of listings) spotlightCard(card, -1);
     registry.clear();
@@ -1871,7 +1711,7 @@
   let pending = new Set();
   let timer = 0;
   const observer = new MutationObserver((mutations) => {
-    for (const m of mutations) for (const n of m.addedNodes) if (n.nodeType === 1 && !n.classList?.contains('mi-badge-host') && !n.classList?.contains('mi-date-host')) pending.add(n);
+    for (const m of mutations) for (const n of m.addedNodes) if (n.nodeType === 1 && !n.classList?.contains('mi-badge-host')) pending.add(n);
     if (pending.size && !timer)
       timer = setTimeout(() => {
         timer = 0;
@@ -1906,15 +1746,12 @@
     if (got[DATA_KEY]?.brands) buildIndex(got[DATA_KEY]);
     if (MARKET) marketStats = got[MARKET.STATS_KEY] ?? null;
     discountStats = got[DISCOUNTS_KEY] ?? null;
-    await dates.load();
-    if (dates.on()) send({ type: 'mi-dates-here', market: MARKET.marketOf(location.hostname) });
   }
 
   api.storage.onChanged.addListener(async (changes, area) => {
     if (area !== 'local') return;
     // new typical prices apply to listings badged from now on; the first set redraws the page so deal scores appear
     if (changes[DISCOUNTS_KEY]) discountStats = changes[DISCOUNTS_KEY].newValue ?? null; // used by tooltips from now on
-    if (dates.KEY && changes[dates.KEY]) dates.changed(changes[dates.KEY].newValue); // read in another tab
     const stats = MARKET && changes[MARKET.STATS_KEY];
     const firstStats = stats && !marketStats && stats.newValue;
     if (stats) marketStats = stats.newValue ?? null;

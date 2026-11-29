@@ -346,7 +346,6 @@ async function init() {
   setInterval(() => renderPage(), 2000);
   $('enabled').checked = s.enabled;
   $('provisional').checked = s.showProvisional;
-  $('dates').checked = s.dates !== false;
   $('endpoint').value = s.endpoint;
   for (const [id, name] of SITES) {
     const label = document.createElement('label');
@@ -362,7 +361,6 @@ async function init() {
   }
   $('enabled').addEventListener('change', (e) => patch({ enabled: e.target.checked }));
   $('provisional').addEventListener('change', (e) => patch({ showProvisional: e.target.checked }));
-  $('dates').addEventListener('change', (e) => patch({ dates: e.target.checked }));
   $('save').addEventListener('click', async () => {
     const v = $('endpoint').value.trim().replace(/\/+$/, '');
     if (!/^https:\/\/[^/\s]+/.test(v)) {
