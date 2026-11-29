@@ -1,5 +1,5 @@
 {
- "about": "Build scores (material, construction, longevity, consistency) assessed from recorded evidence, which replace the editorial build scores. Each is judged on facts about the clothing: what it is made of, where and how it is made, repairability, independent tests. Never on price. Sources are in scripts/reviews.json. First entries from the 28 November 2026 research pilot (docs/research-pilot).",
+ "about": "Build scores (material, construction, longevity, consistency) assessed from recorded evidence, which replace the editorial build scores. Each is judged on facts about the clothing: what it is made of, where and how it is made, repairability, independent tests. Never on price. Sources are in scripts/reviews.json. First entries from the 28 November 2026 research pilot (docs/research-pilot). Entries marked pass \"quick\" come from a quicker pass (one search per brand, 29 November 2026, working down docs/review-queue.csv): a dimension moves off the neutral 60 only on a fact about it (fibre content for material; origin or construction detail for construction; durability reports for longevity; quality-control reports for consistency), and stays at 60 otherwise.",
  "brands": {
   "Geoffrey B. Small": {
    "material": 92,
@@ -110,6 +110,408 @@
    "evidence": "partial",
    "findings": "Heavyweight ringspun cotton tees with reinforced seams; Heddels found the densest fabric in its test; jeans and tees widely rated well for the price.",
    "assessedAt": "2026-11-28"
+  },
+  "Adidas": {
+   "material": 58,
+   "construction": 60,
+   "longevity": 60,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Essentials track jacket is 100% recycled polyester tricot; buyers split on durability, one summary calls the fabric thin and the logo prone to peeling. Country given only as \"imported\". Nothing independent.",
+   "assessedAt": "2026-11-29",
+   "pass": "quick"
+  },
+  "Nike": {
+   "material": 62,
+   "construction": 62,
+   "longevity": 56,
+   "consistency": 58,
+   "evidence": "partial",
+   "findings": "Tech Fleece (cotton/polyester): pilling is the most common complaint (an independent reviewer saw it after about a dozen wears); shrinkage after drying and a zip failing at 2.5 months reported; others say pieces last years.",
+   "assessedAt": "2026-11-29",
+   "pass": "quick"
+  },
+  "Jordan": {
+   "material": 60,
+   "construction": 58,
+   "longevity": 60,
+   "consistency": 56,
+   "evidence": "partial",
+   "findings": "Brooklyn Fleece is 80% cotton / 20% polyester; reviewers report thinner fabric than earlier runs, a sewn-on rather than embroidered badge, and pocket stitching coming loose after two wears.",
+   "assessedAt": "2026-11-29",
+   "pass": "quick"
+  },
+  "Gucci": {
+   "material": 66,
+   "construction": 64,
+   "longevity": 60,
+   "consistency": 60,
+   "priceUSD": 650,
+   "priceItem": "logo cotton T-shirt ($650)",
+   "evidence": "partial",
+   "findings": "T-shirts in cotton jersey, some heavy cotton, made in Italy; some hand-wash only. Only retailer specs: no independent assessment of durability or consistency.",
+   "assessedAt": "2026-11-29",
+   "pass": "quick"
+  },
+  "Louis Vuitton": {
+   "material": 68,
+   "construction": 66,
+   "longevity": 60,
+   "consistency": 60,
+   "priceUSD": 730,
+   "priceItem": "Embossed LV T-shirt ($730)",
+   "evidence": "partial",
+   "findings": "Men's T-shirts in heavyweight cotton jersey and piqué; Embossed LV tee is 100% cotton, inside-out construction, ribbed collar and cuffs, made in Italy. Brand pages only: no independent reviews.",
+   "assessedAt": "2026-11-29",
+   "pass": "quick"
+  },
+  "Prada": {
+   "material": 70,
+   "construction": 64,
+   "longevity": 60,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Knitwear in superfine virgin wool; cotton poplin shirts made in Italy; some shirts recycled polyester with elastane. Brand and retailer specs only.",
+   "assessedAt": "2026-11-29",
+   "pass": "quick"
+  },
+  "New Balance": {
+   "material": 66,
+   "construction": 64,
+   "longevity": 58,
+   "consistency": 58,
+   "priceUSD": 175,
+   "priceItem": "Made in USA Core Hoodie ($175)",
+   "evidence": "partial",
+   "findings": "Made in USA line: 440 gsm 100% cotton French terry from domestic fabric, double-lined hood. The main line is imported cotton/poly; buyers report shrinkage and thin hoodies.",
+   "assessedAt": "2026-11-29",
+   "pass": "quick"
+  },
+  "Timberland": {
+   "material": 64,
+   "construction": 66,
+   "longevity": 64,
+   "consistency": 62,
+   "priceUSD": 72,
+   "priceItem": "midweight flannel shirt (~$72)",
+   "evidence": "partial",
+   "findings": "100% cotton 7 oz midweight flannel; PRO Woodfort shirt has a double-layer back panel; reviewers say well made and washes well, some find shirt-jackets rough or itchy; workwear jackets called solidly built.",
+   "assessedAt": "2026-11-29",
+   "pass": "quick"
+  },
+  "Hermès": {
+   "material": 80,
+   "construction": 64,
+   "longevity": 60,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Crewneck in 100% Scottish cashmere knitted by Hermès; one listing gives Made in Great Britain. No independent reviews; nothing on longevity or consistency.",
+   "assessedAt": "2026-11-29",
+   "pass": "quick"
+  },
+  "Converse": {
+   "material": 62,
+   "construction": 60,
+   "longevity": 60,
+   "consistency": 62,
+   "evidence": "partial",
+   "findings": "Cotton patch tees reviewed as holding up through washes; hoodies 100% cotton or 70/30 cotton-poly, described as lightweight; screen prints can crack with dryer heat.",
+   "assessedAt": "2026-11-29",
+   "pass": "quick"
+  },
+  "Fear of God Essentials": {
+   "material": 62,
+   "construction": 58,
+   "longevity": 56,
+   "consistency": 54,
+   "evidence": "partial",
+   "findings": "High-cotton fleece; buyers of 2024-25 drops report inconsistent quality control (loose stitching, defects) and pilling after a few washes, where 2018-21 drops were praised.",
+   "assessedAt": "2026-11-29",
+   "pass": "quick"
+  },
+  "Simon Carter": {
+   "material": 64,
+   "construction": 60,
+   "longevity": 60,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Shirts in 100% linen or 100% cotton; origin varies by piece (China for one linen shirt, Portugal for a chambray). No reviews of how they wear.",
+   "assessedAt": "2026-11-29",
+   "pass": "quick"
+  },
+  "The North Face": {
+   "material": 70,
+   "construction": 66,
+   "longevity": 62,
+   "consistency": 56,
+   "evidence": "partial",
+   "findings": "Nuptse: 700-fill down, heavier outer fabric, YKK zips; OutdoorGearLab scored durability 7/10, Nuptse 2 adds double taffeta on the shoulders. Many buyers report down leaking, easy tears and declining quality.",
+   "assessedAt": "2026-11-29",
+   "pass": "quick"
+  },
+  "Lacoste": {
+   "material": 66,
+   "construction": 64,
+   "longevity": 60,
+   "consistency": 56,
+   "evidence": "partial",
+   "findings": "L.12.12: 185 gsm petit piqué in long-staple cotton, ribbed collar and cuffs, mother-of-pearl buttons; Gentleman's Gazette examined seven. Long-time buyers report lighter fabric over the decade and shrinkage.",
+   "assessedAt": "2026-11-29",
+   "pass": "quick"
+  },
+  "Polo Ralph Lauren": {
+   "material": 64,
+   "construction": 60,
+   "longevity": 58,
+   "consistency": 54,
+   "evidence": "partial",
+   "findings": "Soft cotton interlock polos; recurring reports of thinner fabric than before, shrinking, sagging and flimsy collars, with fit and quality varying by factory (Cambodia, China, Vietnam).",
+   "assessedAt": "2026-11-29",
+   "pass": "quick"
+  },
+  "DC Shoes": {
+   "material": 60,
+   "construction": 60,
+   "longevity": 60,
+   "consistency": 58,
+   "evidence": "partial",
+   "findings": "Hoodies 80% cotton / 20% polyester fleece; buyer comments mixed (soft lining, one \"not such a good quality\"). Little else.",
+   "assessedAt": "2026-11-29",
+   "pass": "quick"
+  },
+  "Maison Margiela": {
+   "material": 70,
+   "construction": 66,
+   "longevity": 60,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Knits in cotton/wool blends (14- and 7-gauge stated), made in Italy; one knit shirt polyester/viscose with silk. Retailer and brand specs only.",
+   "assessedAt": "2026-11-29",
+   "pass": "quick"
+  },
+  "Vans": {
+   "material": 64,
+   "construction": 60,
+   "longevity": 56,
+   "consistency": 58,
+   "evidence": "partial",
+   "findings": "Versa hoodie 88/12 cotton-poly with a cotton face for abrasion; reports of hoodies and tees tearing after a wash or first wear, alongside heavyweight tees said to hold shape.",
+   "assessedAt": "2026-11-29",
+   "pass": "quick"
+  },
+  "Dior": {
+   "material": 74,
+   "construction": 66,
+   "longevity": 60,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Knit tees in wool-silk (16-gauge) and cotton-silk, jackets in cotton-wool with silk lining, made in Italy (some France). Brand pages only.",
+   "assessedAt": "2026-11-29",
+   "pass": "quick"
+  },
+  "Asics": {
+   "material": 66,
+   "construction": 64,
+   "longevity": 60,
+   "consistency": 62,
+   "evidence": "partial",
+   "findings": "Independent tests: Fujitrail jackets (Pertex Shield 2.5L) praised for breathability and durability; thin PR Lyte and Metarun shirts raise durability doubts (OutdoorGearLab, Men's Fitness).",
+   "assessedAt": "2026-11-29",
+   "pass": "quick"
+  },
+  "Balenciaga": {
+   "material": 66,
+   "construction": 66,
+   "longevity": 60,
+   "consistency": 60,
+   "priceUSD": 1000,
+   "priceItem": "cotton jersey hoodie (€940)",
+   "evidence": "partial",
+   "findings": "Tees and hoodies in 100% cotton jersey or fleece, embroidered logos; made in Portugal, one listing stating knitting, dyeing and making all there. No independent reviews.",
+   "assessedAt": "2026-11-29",
+   "pass": "quick"
+  },
+  "Valentino": {
+   "material": 70,
+   "construction": 62,
+   "longevity": 60,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Jackets in 100% virgin wool, made in Italy; a StyleForum owner judged a wool-mohair suit half-canvassed or fused. Little else.",
+   "assessedAt": "2026-11-29",
+   "pass": "quick"
+  },
+  "Diadora": {
+   "material": 62,
+   "construction": 64,
+   "longevity": 64,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Legacy track jacket made in Italy in Italian polyamide with mesh lining; 1986-94 Italy-issue jackets still resell graded 4-8/10, with pilling, faded logos and worn zips the usual faults.",
+   "assessedAt": "2026-11-29",
+   "pass": "quick"
+  },
+  "Onitsuka Tiger": {
+   "material": 62,
+   "construction": 62,
+   "longevity": 60,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Track tops 100% polyester; a graphic tee in 100% cotton listed as made in Japan. No reviews of how the clothing wears.",
+   "assessedAt": "2026-11-29",
+   "pass": "quick"
+  },
+  "A Bathing Ape": {
+   "material": 66,
+   "construction": 66,
+   "longevity": 60,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Shark hoodie: 100% cotton midweight jersey, made in Japan, two panels spliced with a zip, split pocket, ribbed trims. Retailer specs only.",
+   "assessedAt": "2026-11-29",
+   "pass": "quick"
+  },
+  "Eytys": {
+   "material": 64,
+   "construction": 60,
+   "longevity": 60,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Jeans in 100% cotton (dry clean); no mill, weight or country of manufacture found, and no owner reviews.",
+   "assessedAt": "2026-11-29",
+   "pass": "quick"
+  },
+  "Ariat": {
+   "material": 66,
+   "construction": 68,
+   "longevity": 68,
+   "consistency": 64,
+   "evidence": "partial",
+   "findings": "Rebar DuraCanvas jackets and DuraStretch shirts: triple-stitched seams; owners report jackets lasting several seasons and better abrasion resistance than other brands; fit complaints.",
+   "assessedAt": "2026-11-29",
+   "pass": "quick"
+  },
+  "Filling Pieces": {
+   "material": 70,
+   "construction": 64,
+   "longevity": 60,
+   "consistency": 60,
+   "priceUSD": 200,
+   "priceItem": "heavyweight hoodie (€140-260)",
+   "evidence": "partial",
+   "findings": "Hoodies in 450-500 gsm brushed 100% organic cotton, made in Portugal (brand pages). No independent reviews.",
+   "assessedAt": "2026-11-29",
+   "pass": "quick"
+  },
+  "Kavu": {
+   "material": 64,
+   "construction": 66,
+   "longevity": 64,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Throwshirts sewn in one American sew shop (brand); 7.5 oz recycled polar fleece; lifetime manufacturer warranty listed.",
+   "assessedAt": "2026-11-29",
+   "pass": "quick"
+  },
+  "Luke 1977": {
+   "material": 60,
+   "construction": 58,
+   "longevity": 58,
+   "consistency": 56,
+   "evidence": "partial",
+   "findings": "Store reviews mixed: hoodies praised by some; others report cheap-feeling cloth, a jacket zip that keeps opening, and a long-time customer says quality has dropped sharply.",
+   "assessedAt": "2026-11-29",
+   "pass": "quick"
+  },
+  "C.P. Company": {
+   "material": 72,
+   "construction": 64,
+   "longevity": 60,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Garment-dyed technical fabrics (20-denier coated nylon, 50 Fili cotton-polyamide, GRS recycled Chrome-R); one jacket woven and dyed in Italy but sewn in Bulgaria, another made in Italy. Brand specs only.",
+   "assessedAt": "2026-11-29",
+   "pass": "quick"
+  },
+  "Dolce & Gabbana": {
+   "material": 64,
+   "construction": 64,
+   "longevity": 60,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Shirts in cotton poplin or stretch cotton-polyamide, made in Italy. Brand pages and resale listings only.",
+   "assessedAt": "2026-11-29",
+   "pass": "quick"
+  },
+  "Versace": {
+   "material": 64,
+   "construction": 60,
+   "longevity": 60,
+   "consistency": 58,
+   "evidence": "partial",
+   "findings": "Logo tees in 100% midweight cotton jersey; the same style is listed as made in Italy at one retailer and in Tunisia at another. No independent reviews.",
+   "assessedAt": "2026-11-29",
+   "pass": "quick"
+  },
+  "Bottega Veneta": {
+   "material": 64,
+   "construction": 60,
+   "longevity": 60,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Knitwear in cashmere and wool, but a turtleneck listed at 83% viscose / 17% polyester; no country of manufacture or reviews found.",
+   "assessedAt": "2026-11-29",
+   "pass": "quick"
+  },
+  "Supreme": {
+   "material": 66,
+   "construction": 64,
+   "longevity": 60,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Box logo hoodie in heavyweight cross-grain fleece (84/16 cotton-poly or all cotton by season), embroidered logo, reported made in Canada. Retailer and resale listings only.",
+   "assessedAt": "2026-11-29",
+   "pass": "quick"
+  },
+  "Puma": {
+   "material": 60,
+   "construction": 60,
+   "longevity": 60,
+   "consistency": 58,
+   "evidence": "partial",
+   "findings": "Hoodies in cotton/poly blends (66/34 Essentials); some praised as thick, others (Squad) called thin and poor. Small review counts.",
+   "assessedAt": "2026-11-29",
+   "pass": "quick"
+  },
+  "Off-White": {
+   "material": 64,
+   "construction": 64,
+   "longevity": 60,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Tees and hoodies in 100% midweight cotton jersey, made in Portugal; one tee 160 gsm cotton-hemp. Retailer specs only.",
+   "assessedAt": "2026-11-29",
+   "pass": "quick"
+  },
+  "Reebok": {
+   "material": 60,
+   "construction": 60,
+   "longevity": 62,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Customer reviews: hoodies soft, quality called \"adequate\"; tees keep their shape after washing. No fabric or origin details beyond marketing.",
+   "assessedAt": "2026-11-29",
+   "pass": "quick"
+  },
+  "And1": {
+   "material": 60,
+   "construction": 60,
+   "longevity": 62,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Basketball shorts in polyester performance interlock, said thicker than usual; owners describe older shorts as very durable; tees soft, prints don't peel.",
+   "assessedAt": "2026-11-29",
+   "pass": "quick"
   }
  },
  "noEvidence": {
@@ -142,6 +544,12 @@
    "checkedAt": "2026-11-28",
    "evidence": "weak",
    "finding": "Trustpilot 4.0 from 705 reviews: heavy denim and fair prices praised, but holes after washing, defects and inconsistent sizing reported."
+  },
+  "Kelme": {
+   "checkedAt": "2026-11-29",
+   "evidence": "weak",
+   "finding": "Training tops and goalkeeper kits in 100% polyester (jacquard, ventilation holes); buyer reviews say good for the money, sizing inconsistent. Nothing on how well they are made.",
+   "pass": "quick"
   }
  },
  "aboutNoEvidence": "Brands researched without finding facts about how their clothing is made (evidence none or weak: little beyond positioning and price). Their build is published at the neutral score, whatever their confidence."
