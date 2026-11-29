@@ -397,7 +397,57 @@
     };
   }
 
+  /* ---------- when a listing went up (Vinted) ---------- */
+  // A Vinted listing's own page says when it was uploaded, only as relative words in the browser's language
+  // ("Uploaded 3 hours ago", "a week ago", "il y a 2 jours", "vor einer Woche"). agoOf reads those words as
+  // { ago, unit } in seconds: how long ago, and how coarse the words are (an hour, a week…); null if unreadable.
+  const LISTED_PREFIX = 'mi-listed-'; // + market: { listing id: [upload time ms (0 = unknown), unit s, Vinted's words, read at ms] }
+  const L = (s) => new RegExp(`(?:^|[^\\p{L}])(?:${s})(?![\\p{L}])`, 'u');
+  // shortest unit first, so "an hour" is an hour before "an" can be read as French for a year
+  const UNITS = [
+    [1, L('s|secs?|seconds?|secondes?|sekunden?|second[oi]|segundos?|seconden|sekund\\p{L}*|sekunder|sekuntia?|másodperc\\p{L}*|secunde|δευτερόλεπτ\\p{L}*')],
+    [60, L('m|mins?|minutes?|minuten?|minut[oi]|minutos?|minut\\p{L}*|minutter|minuutti\\p{L}*|perc\\p{L}*|λεπτ\\p{L}*')],
+    [3600, L('h|hrs?|hours?|heures?|stunden?|or[ae]|horas?|uur|godzin\\p{L}*|hodin\\p{L}*|timm[ae]r?|timer?|tunti\\p{L}*|ór[aá]\\p{L}*|or[ăe]|sat[ai]?|ώρ\\p{L}*|valand\\p{L}*')],
+    [86400, L('d|days?|jours?|tag(en)?|giorn[oi]|días?|dias?|dag(en|ar)?|dage|dni|dzień|dny|dní|dňa\\p{L}*|dni|päivä\\p{L}*|nap\\p{L}*|zi(le)?|dan[a]?|ημέρ\\p{L}*|μέρ\\p{L}*|dien\\p{L}*|dien[aų]')],
+    [604800, L('w|wks?|weeks?|semaines?|wochen?|settiman[ae]|semanas?|weken|tydzień|tygodni\\p{L}*|týd\\p{L}*|týžd\\p{L}*|veck(a|or)|uge[r]?|viikko\\p{L}*|hét\\p{L}*|hete|săptămân\\p{L}*|tjed\\p{L}*|εβδομάδ\\p{L}*|savait\\p{L}*')],
+    [2629800, L('mos?|months?|mois|monate?n?|mes[ei]|mes(es)?|meses|maand(en)?|miesi\\p{L}*|měsíc\\p{L}*|mesiac\\p{L}*|månad(er)?|måned(er)?|kuukau\\p{L}*|hónap\\p{L}*|lun[ăai]|mjesec\\p{L}*|μήν\\p{L}*|μήνα|mėnes\\p{L}*')],
+    [31557600, L('yrs?|years?|ans?|anos?|lata|années?|jahre?n?|ann[oi]|años?|jaar|lat|rok\\p{L}*|let[yi]?|år|vuo\\p{L}*|év\\p{L}*|ani|godin\\p{L}*|χρόν\\p{L}*|έτ\\p{L}*|met\\p{L}*')],
+  ];
+  const JUST_NOW = L('just now|now|moments? ago|à l’instant|à l\'instant|gerade( eben)?|adesso|ahora( mismo)?|zojuist|przed chwilą|právě( teď)?|práve( teraz)?|nyss|lige nu|juuri nyt|éppen most|chiar acum|upravo( sada)?|μόλις( τώρα)?|ką tik|agora( mesmo)?');
+  const YESTERDAY = L('yesterday|hier|gestern|ieri|ayer|gisteren|wczoraj|včera|vcera|igår|i går|eilen|tegnap|jučer|χθες|vakar|ontem');
+  function agoOf(text) {
+    const t = String(text || '').toLowerCase().trim();
+    if (!t) return null;
+    if (JUST_NOW.test(t)) return { ago: 0, unit: 60 };
+    if (YESTERDAY.test(t)) return { ago: 86400, unit: 86400 };
+    const hit = UNITS.find(([, re]) => re.test(t));
+    if (!hit) return null;
+    const n = parseInt((t.match(/\d+/) || [])[0], 10);
+    const count = Number.isFinite(n) ? n : 1; // "a week ago", "une semaine", "vor einer Woche": one
+    return { ago: count * hit[0], unit: hit[0] };
+  }
+  /** The entry kept for a listing read just now: [upload time, unit, Vinted's words, read at]. */
+  function listedEntry(text, readAt = Date.now()) {
+    const a = agoOf(text);
+    return [a ? Math.round((readAt - a.ago * 1000) / 60000) * 60000 : 0, a ? a.unit : 0, String(text || '').slice(0, 40), readAt];
+  }
+  /** "3 h ago", "2 weeks ago": rounded no finer than the words Vinted gave (a week stays weeks, not "9 days"). */
+  function since(t, unit = 0, now = Date.now()) {
+    const s = Math.max(0, (now - t) / 1000);
+    const r = (n, one, many) => `${Math.max(1, Math.round(n))} ${Math.max(1, Math.round(n)) === 1 ? one : many} ago`;
+    if (unit >= 31557600 || s >= 2 * 31557600) return r(s / 31557600, 'year', 'years');
+    if (unit >= 2629800 || s >= 60 * 86400) return r(s / 2629800, 'month', 'months');
+    if (unit >= 604800 || s >= 14 * 86400) return r(s / 604800, 'week', 'weeks');
+    if (unit >= 86400 || s >= 86400) return s < 2 * 86400 ? 'yesterday' : r(s / 86400, 'day', 'days');
+    if (s >= 3570) return `${Math.round(s / 3600)} h ago`; // 59.5 min and up reads as an hour, not "60 min"
+    return s < 60 ? 'just now' : `${Math.round(s / 60)} min ago`;
+  }
+
   globalThis.MIMarket = {
+    LISTED_PREFIX,
+    agoOf,
+    listedEntry,
+    since,
     STATS_KEY,
     fold,
     marketOf,
