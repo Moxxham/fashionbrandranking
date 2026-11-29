@@ -1,0 +1,148 @@
+{
+ "about": "Build scores (material, construction, longevity, consistency) assessed from recorded evidence, which replace the editorial build scores. Each is judged on facts about the clothing: what it is made of, where and how it is made, repairability, independent tests. Never on price. Sources are in scripts/reviews.json. First entries from the 28 November 2026 research pilot (docs/research-pilot).",
+ "brands": {
+  "Geoffrey B. Small": {
+   "material": 92,
+   "construction": 88,
+   "longevity": 80,
+   "consistency": 74,
+   "priceUSD": 1450,
+   "priceItem": "Como silk shirt (€1,340)",
+   "evidence": "partial",
+   "findings": "Made in his own Cavarzere workrooms; Como silk, Piacenza cashmere, handwoven cloth; many pieces hand- or 'accident'-dyed, one-offs or tiny runs. Standard silk shirts €1,340; a supercoat near $110,000.",
+   "assessedAt": "2026-11-28"
+  },
+  "Fusalp": {
+   "material": 72,
+   "construction": 72,
+   "longevity": 72,
+   "consistency": 72,
+   "priceUSD": 310,
+   "priceItem": "Giorgio long-sleeve polo ($310 US list)",
+   "evidence": "partial",
+   "findings": "Ski jackets about €950 with PrimaLoft; the Power jacket is made in China, wool sweaters in Portugal (€330-385). Piqué polo €190 / $310. No independent quality reviews found. Price-blind check: synthetic shells and insulation with no independent tests, so material 72.",
+   "assessedAt": "2026-11-28"
+  },
+  "Carinthia": {
+   "material": 78,
+   "construction": 78,
+   "longevity": 80,
+   "consistency": 76,
+   "priceUSD": 260,
+   "priceItem": "HIG 4.0 G-Loft jacket",
+   "evidence": "partial",
+   "findings": "Military and outdoor insulated jackets with G-Loft fill and Cordura reinforcements; reviewers call them tough. $228-427. Country of manufacture not confirmed.",
+   "assessedAt": "2026-11-28"
+  },
+  "Represent": {
+   "material": 68,
+   "construction": 68,
+   "longevity": 66,
+   "consistency": 68,
+   "priceUSD": 195,
+   "priceItem": "Owners Club hoodie (£149-160)",
+   "evidence": "partial",
+   "findings": "Made in Portugal, 100% cotton, pre-shrunk; hoodies £149-160. Praise found was GQ quoted on the brand's own page. Price-blind check: plain 100% cotton jersey, so material 68.",
+   "assessedAt": "2026-11-28"
+  },
+  "Vaude": {
+   "material": 66,
+   "construction": 64,
+   "longevity": 72,
+   "consistency": 64,
+   "priceUSD": 200,
+   "priceItem": "mid-range jacket (€180 list)",
+   "evidence": "partial",
+   "findings": "Made largely in Vietnam; repair service, spare parts and self-repairable zips; reviews mixed (Bikeradar 3.5/5; one user reports a jacket not waterproof).",
+   "assessedAt": "2026-11-28"
+  },
+  "Wacko Maria": {
+   "material": 66,
+   "construction": 70,
+   "longevity": 64,
+   "consistency": 70,
+   "priceUSD": 300,
+   "priceItem": "rayon Hawaiian shirt ($280-400)",
+   "evidence": "partial",
+   "findings": "Hawaiian shirts 100% rayon, made in Japan; $280 (Jaws) to about $400, collaborations higher. No independent quality review. Price-blind check: rayon is a middling fibre, so material 66; Japanese make supports construction 70.",
+   "assessedAt": "2026-11-28"
+  },
+  "Indochino": {
+   "material": 58,
+   "construction": 52,
+   "longevity": 54,
+   "consistency": 56,
+   "priceUSD": 500,
+   "priceItem": "made-to-measure suit (from $499)",
+   "evidence": "partial",
+   "findings": "Older reviews say half-canvassed; recent (competitor) comparisons say primarily fused now. Suits from $499, about $649 with alterations.",
+   "assessedAt": "2026-11-28"
+  },
+  "MeUndies": {
+   "material": 60,
+   "construction": 54,
+   "longevity": 50,
+   "consistency": 52,
+   "priceUSD": 26,
+   "priceItem": "UltraModal boxer brief",
+   "evidence": "partial",
+   "findings": "MicroModal and elastane, $26; customer reviews mixed, with durability-after-washing and sizing complaints.",
+   "assessedAt": "2026-11-28"
+  },
+  "Bad Birdie": {
+   "material": 60,
+   "construction": 62,
+   "longevity": 58,
+   "consistency": 62,
+   "priceUSD": 78,
+   "priceItem": "Core performance polo",
+   "evidence": "partial",
+   "findings": "Polyester-spandex polos made in Peru or Korea, $78-88; buyers praise fabric and fit; Reviewed.com positive.",
+   "assessedAt": "2026-11-28"
+  },
+  "Kirkland Signature": {
+   "material": 62,
+   "construction": 60,
+   "longevity": 62,
+   "consistency": 64,
+   "priceUSD": 5,
+   "priceItem": "crew T-shirt (6-pack about $25)",
+   "evidence": "partial",
+   "findings": "Heavyweight ringspun cotton tees with reinforced seams; Heddels found the densest fabric in its test; jeans and tees widely rated well for the price.",
+   "assessedAt": "2026-11-28"
+  }
+ },
+ "noEvidence": {
+  "Jet Set": {
+   "checkedAt": "2026-11-28",
+   "evidence": "none",
+   "finding": "St. Moritz luxury skiwear since 1969; ski jackets list around €1,300-1,500, a vest €745. One suit credited to Italian craftsmanship. Nothing found on build quality."
+  },
+  "Moschino": {
+   "checkedAt": "2026-11-28",
+   "evidence": "weak",
+   "finding": "Logo tees made in Italy, plain cotton jersey; RRP $333. No independent quality review found: scores rest on price-to-material reasoning only."
+  },
+  "Takeo Kikuchi": {
+   "checkedAt": "2026-11-28",
+   "evidence": "weak",
+   "finding": "Some shirts made in Japan from Banshu-ori cloth, ¥19,800; retailer notes collar work. No independent review."
+  },
+  "Vanquish": {
+   "checkedAt": "2026-11-28",
+   "evidence": "none",
+   "finding": "Shibuya label, current shirts about ¥16,500. Nothing found on build quality."
+  },
+  "Chocoolate": {
+   "checkedAt": "2026-11-28",
+   "evidence": "none",
+   "finding": "I.T Group casualwear since 2006, accessible prices; nothing found on build quality."
+  },
+  "Mnml": {
+   "checkedAt": "2026-11-28",
+   "evidence": "weak",
+   "finding": "Trustpilot 4.0 from 705 reviews: heavy denim and fair prices praised, but holes after washing, defects and inconsistent sizing reported."
+  }
+ },
+ "aboutNoEvidence": "Brands researched without finding facts about how their clothing is made (evidence none or weak: little beyond positioning and price). Their build is published at the neutral score, whatever their confidence."
+}

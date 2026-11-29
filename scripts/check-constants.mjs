@@ -39,7 +39,7 @@ const same = (label, a, b) => {
 
 const W = obj(gen, 'WEIGHTS', 'generate-brands.mjs');
 same('weights (generator vs site)', W, Object.fromEntries(Object.keys(W).map((k) => [k, appWeights[k]])));
-for (const name of ['BLEND', 'PRIOR', 'MIN_CONFIDENCE', 'RANGE_SPAN']) same(`${name} (generator vs site)`, num(gen, name, 'generate-brands.mjs'), num(app, name, 'App.tsx'));
+for (const name of ['BLEND', 'PRIOR', 'MIN_CONFIDENCE', 'RANGE_SPAN', 'NEUTRAL_BUILD', 'NEUTRAL_RANGE']) same(`${name} (generator vs site)`, num(gen, name, 'generate-brands.mjs'), num(app, name, 'App.tsx'));
 const buyAt = obj(gen, 'BUY_AT', 'generate-brands.mjs');
 same('BUY_AT (generator vs site)', buyAt, obj(app, 'BUY_AT', 'App.tsx'));
 for (const name of ['DEAL_RATE', 'DEAL_WEIGHT', 'DEAL_MAX_GAIN']) same(`${name} (content.js vs results.js)`, num(content, name, 'content.js'), num(results, name, 'results.js'));
@@ -49,4 +49,4 @@ if (problems.length) {
   console.error(`✖ scoring constants disagree:\n  ${problems.join('\n  ')}`);
   process.exit(1);
 }
-console.log(`✔ scoring constants agree across the generator, the site and the extension (weights, BLEND, PRIOR, MIN_CONFIDENCE, RANGE_SPAN, BUY_AT, deal score)`);
+console.log(`✔ scoring constants agree across the generator, the site and the extension (weights, BLEND, PRIOR, MIN_CONFIDENCE, RANGE_SPAN, NEUTRAL_BUILD, NEUTRAL_RANGE, BUY_AT, deal score)`);

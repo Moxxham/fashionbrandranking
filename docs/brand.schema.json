@@ -6,7 +6,7 @@
   "type": "object",
   "required": ["schemaVersion", "brands"],
   "properties": {
-    "schemaVersion": { "enum": ["1.0", "1.1"] },
+    "schemaVersion": { "enum": ["1.0", "1.1", "1.2"] },
     "methodologyVersion": { "type": "string" },
     "generatedAt": { "type": "string", "format": "date-time" },
     "generator": { "type": "object" },
@@ -42,7 +42,7 @@
       "additionalProperties": false
     },
     "category": {
-      "enum": ["tailoring", "shirting", "trad", "heritage", "denim", "country", "technical", "designer", "contemporary", "streetwear", "essentials", "knitwear", "footwear", "accessories"]
+      "enum": ["tailoring", "shirting", "trad", "heritage", "denim", "country", "technical", "designer", "contemporary", "streetwear", "essentials", "knitwear"]
     },
     "brand": {
       "type": "object",

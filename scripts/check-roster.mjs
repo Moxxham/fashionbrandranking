@@ -19,7 +19,7 @@ import { pathToFileURL } from 'node:url';
 import { ROSTER } from './roster.mjs';
 import { ALIASES } from './aliases.mjs';
 
-const CATEGORIES = ['tailoring', 'shirting', 'trad', 'heritage', 'denim', 'country', 'technical', 'designer', 'contemporary', 'streetwear', 'essentials', 'knitwear', 'footwear', 'accessories'];
+const CATEGORIES = ['tailoring', 'shirting', 'trad', 'heritage', 'denim', 'country', 'technical', 'designer', 'contemporary', 'streetwear', 'essentials', 'knitwear']; // clothing only (v1.2)
 const TIERS = ['atelier', 'luxury', 'premium', 'accessible', 'mainstream'];
 const gen = readFileSync('scripts/generate-brands.mjs', 'utf8');
 const COUNTRY_CODES = new Set([...gen.slice(gen.indexOf('const COUNTRIES'), gen.indexOf('};', gen.indexOf('const COUNTRIES'))).matchAll(/\b([A-Z]{2}):/g)].map((m) => m[1]));

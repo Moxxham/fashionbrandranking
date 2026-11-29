@@ -62,7 +62,7 @@ export default [
   ['Bedwin & the Heartbreakers', 'JP', 'Tokyo', null, 'streetwear', 'premium', [68, 66, 70, 66, 56, 56, 66, 48], 'Americana streetwear', 'Tokyo label mixing Americana and rock references.', 0.7],
   ['Diet Butcher Slim Skin', 'JP', 'Tokyo', null, 'designer', 'premium', [66, 64, 70, 62, 52, 50, 64, 48], 'Slim dark designer wear', 'Tokyo designer label.', 0.7],
   ['Christian Dada', 'JP', 'Tokyo', null, 'designer', 'premium', [66, 64, 74, 62, 50, 54, 62, 48], 'Punk-romantic designer wear', 'Tokyo designer label.', 0.7],
-  ['Y-3', 'JP', null, null, 'designer', 'premium', [70, 68, 82, 66, 50, 76, 68, 56], 'Qasa sneaker | Technical sportswear', 'Yohji Yamamoto’s long-running sportswear line with Adidas.', 0.74],
+  ['Y-3', 'JP', null, null, 'designer', 'premium', [70, 68, 82, 66, 50, 76, 68, 56], 'Technical sportswear', 'Yohji Yamamoto’s long-running sportswear line with Adidas.', 0.74],
   ['Freak’s Store', 'JP', null, null, 'contemporary', 'accessible', [62, 62, 62, 62, 66, 54, 62, 48], 'American-casual house label', 'Japanese select-shop chain with a casual house label.', 0.7],
   ['Coen', 'JP', null, null, 'contemporary', 'mainstream', [58, 58, 56, 58, 72, 50, 60, 48], 'Casual basics', 'United Arrows’ casual-basics chain.', 0.7],
   ['Green Label Relaxing', 'JP', null, null, 'contemporary', 'accessible', [64, 64, 60, 64, 70, 58, 66, 50], 'Smart-casual basics', 'United Arrows’ smart-casual line.', 0.7],

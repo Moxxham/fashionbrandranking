@@ -695,7 +695,9 @@ function exportCsv() {
 
 function takeAgg(a) {
   agg = a?.items ? a : null;
-  items = agg ? enrich(agg.items.map((i) => ({ ...i })), MARKET.hintFromUrl(agg.startUrl)) : [];
+  // clothing only (v1.2): shoes and accessories in scans made before then are left out
+  const hint = MARKET.hintFromUrl(agg?.startUrl || '');
+  items = agg ? enrich(agg.items.filter((i) => !MARKET.nonClothing(i.title, i.hint || hint, [i.brandName])).map((i) => ({ ...i })), hint) : [];
 }
 
 let renderTimer = 0;

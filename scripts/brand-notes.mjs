@@ -15,7 +15,6 @@ export const LICENSED = [
   'Pierre Cardin',
   'Lonsdale',
   'Slazenger',
-  'Kangol',
   'Ben Sherman',
   'Lee Cooper',
   'Umbro',
@@ -29,8 +28,6 @@ export const LICENSED = [
 
 export const ERA = {
   "Levi's": { until: 2003, note: 'US-made Levi’s, from before the last US factories closed in 2003–04, are made differently from later, offshore production.' },
-  'Dr. Martens': { until: 2003, note: 'Made in England until 2003; most production has been in Asia since, apart from the Made in England line.' },
-  Clarks: { until: 2005, note: 'Clarks closed its last UK shoe factories by 2005; older UK-made pairs differ from later production.' },
   Burberry: { until: 2007, note: 'Burberry closed its Treorchy, Wales factory in 2007; older pieces may differ in make from later ones.' },
 };
 
@@ -71,7 +68,4 @@ export const COUNTERFEIT = [
   'Adidas',
   'The North Face',
   "Arc'teryx",
-  'Ray-Ban',
-  'Oakley',
-  'UGG',
 ];

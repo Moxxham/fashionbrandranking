@@ -86,7 +86,6 @@ export default [
   ['Kiel James Patrick', 'US', null, null, 'trad', 'accessible', [60, 60, 62, 60, 58, 52, 60, 48], 'Rope bracelets and knits', 'New England preppy label.', 0.7],
   ['Southern Marsh', 'US', null, null, 'trad', 'accessible', [58, 58, 56, 58, 62, 50, 58, 46], 'Performance polos', 'Southern preppy label.', 0.7],
   ['Collared Greens', 'US', null, null, 'trad', 'accessible', [58, 58, 60, 58, 62, 48, 58, 46], 'Printed bow ties and polos', 'Southern preppy label.', 0.7],
-  ['Smathers & Branson', 'US', null, null, 'accessories', 'accessible', [62, 66, 66, 64, 58, 54, 64, 50], 'Needlepoint belts', 'American maker of hand-stitched needlepoint belts.', 0.7],
   ['Castaway Nantucket', 'US', 'Nantucket', null, 'trad', 'accessible', [60, 60, 60, 60, 60, 48, 60, 46], 'Island-inspired preppy wear', 'Nantucket preppy label.', 0.7],
   ['Murray’s Toggery', 'US', 'Nantucket', null, 'trad', 'accessible', [62, 62, 58, 64, 62, 60, 62, 48], 'Nantucket Reds trousers', 'Nantucket shop known for its fading red trousers.', 0.7],
   ['Hertling', 'US', 'Brooklyn', null, 'tailoring', 'premium', [76, 78, 62, 78, 66, 60, 76, 54], 'Made-in-Brooklyn trousers', 'Brooklyn trouser factory making for top retailers and under its own name.', 0.7],
@@ -125,7 +124,6 @@ export default [
   ['Brooklyn Tailors', 'US', 'Brooklyn', null, 'tailoring', 'premium', [76, 74, 70, 74, 60, 54, 72, 54], 'Ready-to-wear tailoring', 'Brooklyn tailoring label.', 0.7],
   ['Atelier & Repairs', 'US', 'Los Angeles', null, 'designer', 'premium', [68, 66, 74, 66, 52, 54, 64, 74], 'Reworked deadstock', 'Los Angeles label reworking deadstock and vintage.', 0.7],
   ['Unis', 'US', 'New York', null, 'contemporary', 'premium', [72, 70, 64, 70, 58, 54, 70, 52], 'Chinos and casual shirts', 'New York menswear label.', 0.7],
-  ['Hill-Side', 'US', 'New York', null, 'accessories', 'premium', [72, 72, 70, 72, 58, 58, 70, 52], 'Selvedge-chambray ties and shirts', 'New York accessories label known for workwear-fabric ties.', 0.7],
   ['Mark McNairy New Amsterdam', 'US', null, null, 'designer', 'premium', [72, 72, 74, 70, 52, 60, 68, 48], 'Ivy-punk shoes and clothing', 'Mark McNairy’s irreverent take on American classics.', 0.7],
   ['Alex Crane', 'US', null, null, 'contemporary', 'premium', [70, 68, 66, 66, 54, 48, 66, 66], 'Linen shirts and trousers', 'American label of natural-fibre summer clothing.', 0.7],
   ['Industry of All Nations', 'US', 'Los Angeles', null, 'essentials', 'premium', [70, 66, 62, 66, 56, 50, 64, 78], 'Origin-traced basics', 'Los Angeles label making clothing at its source with traced supply chains.', 0.7],
@@ -136,8 +134,4 @@ export default [
   ['Kardo', 'IN', null, null, 'contemporary', 'premium', [72, 70, 72, 68, 56, 54, 68, 70], 'Hand-woven Indian shirts', 'Indian label of hand-woven, naturally dyed shirts.', 0.7],
   ['Healthknit', 'US', null, null, 'essentials', 'accessible', [62, 62, 56, 62, 66, 54, 62, 48], 'Waffle-knit tees', 'Revived American underwear and knit label.', 0.7],
   // Leather goods and bags
-  ['Mission Mercantile', 'US', null, null, 'accessories', 'premium', [74, 76, 60, 80, 62, 52, 72, 50], 'Leather and canvas bags', 'American leather-goods maker.', 0.7],
-  ['Whipping Post', 'US', null, null, 'accessories', 'premium', [72, 74, 62, 78, 60, 50, 70, 50], 'Leather bags', 'American leather-goods maker.', 0.7],
-  ['Will Leather Goods', 'US', 'Eugene', null, 'accessories', 'premium', [72, 72, 66, 76, 58, 56, 70, 54], 'Leather bags and belts', 'Oregon leather-goods maker.', 0.7],
-  ['Jack Spade', 'US', 'New York', null, 'accessories', 'premium', [68, 68, 66, 68, 56, 60, 66, 48], 'Canvas and leather bags', 'New York men’s accessories label.', 0.7],
 ];

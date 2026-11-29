@@ -117,6 +117,46 @@
 
   const categorise = (title, brandName, hint) => categoryIn(title, brandName) ?? (hint ? categoryIn(hint, brandName) : null) ?? 'other';
 
+  /* ---------- clothing only (methodology v1.2) ---------- */
+  // Footwear and accessories are outside the index, so the extension skips their listings: no badge, no deal score,
+  // no scan, no price history. A listing is footwear or an accessory when its title names one and no garment, or
+  // when its title names nothing and the page it is on (a "trainers" category, a search for "bags") does.
+  const GARMENT_FAMILIES = new Set(['tops', 'bottoms', 'outerwear', 'tailoring']);
+  const OUT_FAMILIES = { footwear: 'footwear', bags: 'accessory', accessories: 'accessory' };
+  // words that describe a material or detail, not a garment: "denim sneakers" is footwear, "tie-dye tee" a T-shirt
+  const NOT_A_GARMENT = /\b(denim|selvedge|merino|cashmere|lambswool|knit|knitted|flannel|oxford|fleece|corduroys?|cords|pile|shell|sweat|hooded|suede|leather|canvas|mesh)\b/g;
+  const NOT_FOOTWEAR = /\b(boot ?cut|bootleg)\b/g; // jeans
+  const GENERIC_GARMENTS = /\b(clothing|clothes|apparel|sportswear|casualwear|menswear|tailoring|kits?|knits|outerwear|shells|dusters?|wetsuits?|jerseys?|uniforms?|workwear|loungewear|nightwear|underwear|boxers?|briefs)\b/;
+  const NOT_ACCESSORY = /\b(tie ?dye|tie ?front|cap sleeves?|bag(gy|gies))\b/g;
+  // trainer models a title often names without saying "trainers"
+  const SHOE_MODELS =
+    /\b(air max|air force 1|af1|dunk (low|high)|air jordan|jordan (1|3|4|5|6|11) (low|mid|high|retro)|yeezy|samba|gazelle|spezial|stan smith|superstar|campus 00s|handball spezial|chuck taylor|chuck 70|all star|old skool|sk8 hi|new balance [0-9]{3,4}r?|nb [0-9]{3,4}|gel (kayano|lyte|nyc|1130)|speedcross|xt 6|cortez|vomero|ultraboost|nmd|wallabees?|desert boots?|chelsea boots?|1460|6 inch)\b/;
+  // more footwear and accessory words, in the languages of the retail sites (Yoox shows Italian item types)
+  const MORE_SHOES = /\b(stivaletti|polacchini|mocassini|stringate|ciabatte|infradito|zoccoli|decollete|clogs?|espadrillas)\b/;
+  const MORE_ACCESSORIES = /\b(borse|zaini|portafogli|cappelli|cinture|sciarpe|cravatte|orologi|orologio|watch(es)?|montre|uhr|reloj|necklaces?|bracelets?|cufflinks|earrings?|umbrellas?|key ?rings?|phone case|bum bag|fanny pack)\b/;
+
+  function outOfScope(text, brandNames = []) {
+    let t = ` ${fold(text)} `;
+    // the brand's own name is not an item: "Polo Ralph Lauren" names no polo shirt
+    for (const n of brandNames) { const b = fold(n); if (b) t = t.split(` ${b} `).join(' '); }
+    t = t.replace(NOT_FOOTWEAR, ' ').replace(NOT_ACCESSORY, ' ');
+    const garments = t.replace(NOT_A_GARMENT, ' ');
+    // a garment named anywhere makes it clothing (socks count as clothing), including generic words for clothes
+    if (GENERIC_GARMENTS.test(garments)) return { clothing: true };
+    if (CATEGORIES.some(([id, , family, re]) => (GARMENT_FAMILIES.has(family) || id === 'socks') && re.test(garments))) return { clothing: true };
+    for (const [id, , family, re] of CATEGORIES) if (OUT_FAMILIES[family] && id !== 'socks' && re.test(t)) return { out: OUT_FAMILIES[family] };
+    if (SHOE_MODELS.test(t) || MORE_SHOES.test(t)) return { out: 'footwear' };
+    if (MORE_ACCESSORIES.test(t)) return { out: 'accessory' };
+    return null;
+  }
+  /** 'footwear' | 'accessory' when a listing is outside the index, else null (clothing, or can't tell). brandNames: the listing's brand and aliases, left out of the test. */
+  function nonClothing(title, hint, brandNames = []) {
+    const own = outOfScope(title || '', brandNames);
+    if (own) return own.out ?? null;
+    const page = hint ? outOfScope(hint, brandNames) : null;
+    return page?.out ?? null;
+  }
+
   /* ---------- condition ---------- */
   const CONDITION = [
     ['nwt', 3, /new with tags|neuf avec etiquette|neu mit etikett|nuovo con cartellino|nuevo con etiquetas|nowy z metk/],
@@ -280,6 +320,7 @@
         uncategorised++;
         continue;
       }
+      if (OUT_FAMILIES[FAMILY[cat]] && cat !== 'socks') continue; // shoes and accessories are outside the index (v1.2)
       count++;
       cats[cat] = (cats[cat] || 0) + 1;
       markets[r.market] = (markets[r.market] || 0) + 1;
@@ -367,6 +408,7 @@
     hintFromUrl,
     DEFAULT_POSTAGE,
     categorise,
+    nonClothing,
     conditionOf,
     protectionFee,
     withFeeOf,

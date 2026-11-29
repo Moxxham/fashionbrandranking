@@ -222,7 +222,7 @@ async function seedMarketFromScans() {
   // only Vinted scans: the history holds Vinted prices, and a Yoox scan's prices are retail
   for (const [k, scan] of Object.entries(all))
     if (k.startsWith('mi-scan-') && Array.isArray(scan?.items) && !scan.retail && (scan.site ?? 'Vinted') === 'Vinted')
-      for (const it of scan.items) rows.push(observation(it, scan.updatedAt || Date.now()));
+      for (const it of scan.items) if (!globalThis.MIMarket.nonClothing(it.title, it.hint)) rows.push(observation(it, scan.updatedAt || Date.now()));
   await addListings(rows);
   await pruneObservations();
   await rebuildStats();

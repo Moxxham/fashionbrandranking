@@ -59,12 +59,6 @@ export default [
   ['Caliban', 'IT', null, null, 'shirting', 'premium', [74, 72, 66, 72, 62, 52, 70, 50], 'Casual shirts', 'Italian shirt and casualwear label.', 0.7],
   ['Camicissima', 'IT', null, null, 'shirting', 'mainstream', [58, 58, 54, 58, 76, 52, 60, 48], 'Value Italian dress shirts', 'Italian shirt retailer selling dress shirts at low prices.', 0.7],
   ['Montezemolo', 'IT', null, null, 'shirting', 'premium', [76, 74, 66, 74, 60, 56, 72, 50], 'Shirts and ties', 'Italian shirt and tie label.', 0.7],
-  ['Petronius 1926', 'IT', 'Naples', 1926, 'accessories', 'premium', [80, 80, 66, 78, 62, 60, 76, 50], 'Neapolitan silk ties', 'Neapolitan tie maker.', 0.7],
-  ['Maria Santangelo', 'IT', 'Naples', null, 'accessories', 'premium', [80, 80, 68, 78, 62, 58, 76, 50], 'Hand-rolled ties and pocket squares', 'Neapolitan tie maker with a hand-sewn house style.', 0.7],
-  ['Francesco Marino', 'IT', 'Naples', null, 'accessories', 'premium', [80, 82, 66, 78, 62, 58, 76, 50], 'Hand-made seven-fold ties', 'Neapolitan tie maker.', 0.7],
-  ['E.G. Cappelli', 'IT', 'Naples', null, 'accessories', 'luxury', [84, 84, 66, 80, 56, 62, 78, 50], 'Hand-made ties', 'Neapolitan tie and accessories maker.', 0.7],
-  ['Massimo Bizzocchi', 'IT', null, null, 'accessories', 'premium', [80, 80, 70, 78, 62, 56, 76, 50], 'Silk ties', 'Italian tie maker.', 0.7],
-  ['Franco Bassi', 'IT', 'Como', null, 'accessories', 'premium', [80, 80, 64, 78, 64, 58, 76, 50], 'Como silk ties', 'Como tie maker.', 0.7],
   // British tailoring and shirtmakers
   ['Kent, Haste & Lachter', 'GB', 'London', null, 'tailoring', 'atelier', [90, 92, 74, 90, 58, 82, 88, 56], 'Savile Row bespoke suits', 'Savile Row partnership of Bernard Weatherill-trained cutters with an old-school structured line.', 0.75],
   ['Steven Hitchcock', 'GB', 'London', null, 'tailoring', 'atelier', [90, 92, 74, 90, 58, 78, 88, 54], 'Soft-drape bespoke', 'Savile Row bespoke tailor trained in the Anderson & Sheppard drape tradition.', 0.72],

@@ -228,6 +228,10 @@
         era: meta.era ?? null,
         counterfeit: !!meta.cf,
         undifferentiated: !!meta.und,
+        neutralBuild: !!meta.nb, // no build evidence: build published at the neutral score (v1.2)
+        evidenceBuild: !!meta.be, // build scored from recorded evidence
+        movedFrom: meta.mv ?? null, // moved from footwear or accessories: rated on its clothing only
+        clothingReview: !!meta.cr, // best known for shoes or accessories: rated on its clothing
       };
       const keys = [name, ...aliases].map(fold).filter(Boolean);
       keys.forEach((k, i) => {
@@ -525,9 +529,12 @@
       // the four build dimensions, when scored as one judgement, show as one bar (audit F2)
       const bar = (labelText, v) => `<span>${labelText}</span><span class="bar"><i style="width:${v}%"></i></span><span class="num">${v}</span>`;
       const BUILD = ['material', 'construction', 'longevity', 'consistency'];
-      const dims = b.undifferentiated
+      const buildNote = b.neutralBuild
+        ? 'Not yet assessed from evidence: shown at the neutral score, not inferred from price'
+        : 'Material, construction, longevity and consistency not yet assessed separately';
+      const dims = b.neutralBuild || b.undifferentiated
         ? bar('Build quality', Math.round(BUILD.reduce((s, d) => s + b.scores[d], 0) / BUILD.length)) +
-          '<span class="undiff">Material, construction, longevity and consistency not yet assessed separately</span>' +
+          `<span class="undiff">${buildNote}</span>` +
           ['design', 'value', 'reputation', 'transparency'].map((d) => bar(DIM_LABELS[d], b.scores[d])).join('')
         : Object.keys(DIM_LABELS)
             .map((d) => bar(DIM_LABELS[d], b.scores[d]))
@@ -583,6 +590,9 @@
       const range = b.range[1] - b.range[0] >= 2 ? ` · range ${fmt(b.range[0])}–${fmt(b.range[1])}` : '';
       const notes = [
         b.licensed && 'Licensed name: different makers produce it by region and decade, so quality varies more than one score can show.',
+        b.movedFrom && `Rated on its clothing only: ${b.movedFrom === 'footwear' ? 'footwear' : 'accessories'} ${b.movedFrom === 'footwear' ? 'is' : 'are'} outside the index.`,
+        b.evidenceBuild && 'Build scores come from recorded evidence about the clothing, not its price.',
+        b.clothingReview && 'Best known for shoes or accessories: rated on its clothing only.',
         b.era && `Before and after ${b.era.until}: ${esc(b.era.note)}`,
         b.counterfeit && !cheap && site.id === 'vinted' && 'Widely faked on resale sites: be wary of prices far below the usual.',
         site.id === 'yoox' && discount > 0 && 'Outlet stock can include ranges made for outlets, which the brand score doesn’t cover.',
@@ -638,6 +648,23 @@
     for (let n = walk.nextNode(); n; n = walk.nextNode()) parts.push(n.nodeValue);
     return parts.join(' ');
   }
+  /* Clothing only (v1.2): footwear and accessory listings are skipped: no badge, no deal score, no scan, no price
+     history, no unscored-brand note. Told from the listing's text, or from the page when the text names no item. */
+  const pageHint = () => {
+    let path = location.pathname;
+    try {
+      path = decodeURIComponent(path);
+    } catch {
+      /* not valid percent-encoding */
+    }
+    const q = new URL(location.href).searchParams;
+    return [site.id === 'vinted' && MARKET ? MARKET.hintFromUrl(location.href) : path.replace(/[-_/+.]/g, ' '), q.get('search_text') || q.get('q') || q.get('_nkw') || q.get('textsearch') || q.get('query') || ''].join(' ');
+  };
+  // the listing's own words: its visible text plus the titles and alt text sites put on links and images
+  const itemText = (box) =>
+    [spacedText(box), ...[box, ...box.querySelectorAll('[title], img[alt], [aria-label]')].slice(0, 12).map((n) => `${n.getAttribute?.('title') || ''} ${n.getAttribute?.('alt') || ''} ${n.getAttribute?.('aria-label') || ''}`)].join(' ');
+  const outOfScope = (box, brandNames = []) => !!(MARKET && box && MARKET.nonClothing(itemText(box), pageHint(), brandNames));
+
   const preOwned = (card) => /\bpre-?owned\b|\bpre-?loved\b|\bsecond[- ]hand\b/i.test(spacedText(card));
 
   function inject(anchor, brand) {
@@ -647,6 +674,7 @@
     if (card && card !== document.body && hasBadge(card)) return;
     // each site's deal score on its own terms: the RRP on new-retail sites, Vinted's own price history, or none on resale
     const box = card && card !== document.body ? card : anchor;
+    if (outOfScope(box, [brand.name, anchor.textContent])) return; // a shoe or an accessory: outside the index (v1.2)
     const why = site.deal == null ? 'resale' : site.deal === 'rrp' && preOwned(box) ? 'preowned' : null;
     const discount = site.deal === 'rrp' && !why ? readDiscount(anchor) : null;
     const market = site.deal === 'history' ? marketFor(anchor, brand) : null;
@@ -720,6 +748,7 @@
       const { id, brandName, title, condition, price, total, currency } = it;
       const market = MARKET.marketOf(location.hostname); // this Vinted country site: its prices are kept apart from the others
       const hint = it.hint ?? MARKET.hintFromUrl(location.href); // category clue when the title names none
+      if (MARKET.nonClothing(it.title, hint, [it.brandName])) continue; // shoes and accessories stay out of the price history
       recordBatch.push({ id, market, brandId, brandName, title, hint, condition, price, total, currency });
     }
     if (recordBatch.length && !recordTimer)
@@ -1068,6 +1097,7 @@
     let added = 0;
     for (const it of items) {
       if (!it.id || aggIds.has(it.id) || agg.items.length >= AGG_MAX_ITEMS) continue;
+      if (MARKET?.nonClothing(it.title, it.hint || pageHint(), [it.brandName])) continue; // scans hold clothing only
       aggIds.add(it.id);
       const b = it.brandName ? lookup(it.brandName, { allowCommon: true }) : null;
       if (it.brandName && !b) noteUnknown(it.brandName);
@@ -1606,7 +1636,7 @@
       if (!text || text.length > 60) continue;
       const brand = lookup(text, { allowCommon: true });
       if (brand) inject(el, brand);
-      else if (el.childElementCount === 0 && inListing(el)) noteUnknown(text); // a bare label, not a wrapper holding more text
+      else if (el.childElementCount === 0 && inListing(el) && !outOfScope(containerOf(el), [text])) noteUnknown(text); // a bare label, not a wrapper holding more text
     }
   }
 

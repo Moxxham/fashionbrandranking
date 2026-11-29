@@ -45,6 +45,8 @@ import { RETAILER_IDS, STOCKISTS } from './stockists.mjs';
 import { WEBSITES } from './websites.mjs';
 import { ALIASES } from './aliases.mjs';
 import { LICENSED, ERA, COUNTERFEIT } from './brand-notes.mjs';
+import { MOVED, REVIEW_ON_CLOTHING } from './scope.mjs';
+const ON_CLOTHING = new Set(REVIEW_ON_CLOTHING);
 
 /* ================================================================== */
 /* Methodology — keep in sync with §1/§3 of src/App.tsx.               */
@@ -53,8 +55,8 @@ import { LICENSED, ERA, COUNTERFEIT } from './brand-notes.mjs';
 /* fails the build if the copies in the app and extension disagree.    */
 /* ================================================================== */
 
-const SCHEMA_VERSION = '1.1';
-const METHODOLOGY_VERSION = '1.1';
+const SCHEMA_VERSION = '1.2';
+const METHODOLOGY_VERSION = '1.2';
 const DIMENSIONS = ['material', 'construction', 'design', 'longevity', 'value', 'reputation', 'consistency', 'transparency'];
 const WEIGHTS = { material: 0.2, construction: 0.2, design: 0.15, longevity: 0.15, value: 0.1, reputation: 0.1, consistency: 0.05, transparency: 0.05 };
 const BLEND = 0.75;
@@ -71,8 +73,22 @@ const isProvisional = (b) => b.confidence <= MIN_CONFIDENCE;
 const BUILD = ['material', 'construction', 'longevity', 'consistency'];
 const undifferentiated = (s) => Math.max(...BUILD.map((d) => s[d])) - Math.min(...BUILD.map((d) => s[d])) <= 2;
 const REVIEWS = existsSync(resolve('scripts/reviews.json')) ? JSON.parse(readFileSync(resolve('scripts/reviews.json'), 'utf8')) : {};
+/** Build scores assessed from recorded evidence (scripts/build-evidence.json): they replace the editorial ones. */
+const BUILD_FILE = existsSync(resolve('scripts/build-evidence.json')) ? JSON.parse(readFileSync(resolve('scripts/build-evidence.json'), 'utf8')) : {};
+const BUILD_EVIDENCE = BUILD_FILE.brands ?? {};
+/** Brands researched without finding facts about how their clothing is made: neutral build whatever their confidence. */
+const NO_BUILD_EVIDENCE = BUILD_FILE.noEvidence ?? {};
+/**
+ * v1.2: build quality is never inferred from price. Where there is no build evidence (the least-documented brands,
+ * confidence 0.70 or below, and brands moved from footwear or accessories, whose build was scored on those), the
+ * four build dimensions are published at the neutral NEUTRAL_BUILD, the methodology's "competent, unremarkable"
+ * prior, with an evidence range of at least ±NEUTRAL_RANGE.
+ */
+const NEUTRAL_BUILD = 60;
+const NEUTRAL_RANGE = 12;
+const NEUTRAL_MAX_CONFIDENCE = 0.7;
 
-const CATEGORIES = ['tailoring', 'shirting', 'trad', 'heritage', 'denim', 'country', 'technical', 'designer', 'contemporary', 'streetwear', 'essentials', 'knitwear', 'footwear', 'accessories'];
+const CATEGORIES = ['tailoring', 'shirting', 'trad', 'heritage', 'denim', 'country', 'technical', 'designer', 'contemporary', 'streetwear', 'essentials', 'knitwear']; // clothing only (v1.2): footwear and accessories are out of scope
 const TIERS = ['atelier', 'luxury', 'premium', 'accessible', 'mainstream'];
 const OWNERSHIP = ['independent', 'family', 'group', 'public', 'private-equity'];
 
@@ -157,7 +173,37 @@ function scoreBrand(b) {
 }
 
 /** Half-width of the evidence range, in index points. */
-const rangeHalf = (confidence) => Math.round(RANGE_SPAN * (1 - clamp(confidence, MIN_CONFIDENCE, 1)));
+const rangeHalf = (b) => {
+  const h = Math.round(RANGE_SPAN * (1 - clamp(b.confidence, MIN_CONFIDENCE, 1)));
+  return b.buildBasis === 'neutral' ? Math.max(h, NEUTRAL_RANGE) : h;
+};
+
+/**
+ * Where each brand's build scores come from (v1.2): 'evidence' (scripts/build-evidence.json, judged on facts about
+ * the clothing, never price), 'neutral' (no build evidence: published at NEUTRAL_BUILD) or 'editorial'. The build
+ * scores the roster gave are kept as buildEditorial whenever they are replaced.
+ */
+function applyBuildBasis(brands) {
+  const counts = { evidence: 0, neutral: 0, editorial: 0 };
+  for (const b of brands) {
+    const before = Object.fromEntries(BUILD.map((d) => [d, b.scores[d]]));
+    const ev = BUILD_EVIDENCE[b.name];
+    if (ev) {
+      b.buildEditorial = before;
+      b.scores = { ...b.scores, ...Object.fromEntries(BUILD.map((d) => [d, ev[d]])) };
+      b.buildBasis = 'evidence';
+      if (!b.priceUSD && ev.priceUSD > 0) b.priceUSD = { from: ev.priceUSD, to: ev.priceUSD, reference: ev.priceItem };
+    } else if (MOVED[b.name]?.neutralBuild || ON_CLOTHING.has(b.name) || NO_BUILD_EVIDENCE[b.name] || (!isProvisional(b) && b.confidence <= NEUTRAL_MAX_CONFIDENCE)) {
+      b.buildEditorial = before;
+      b.scores = { ...b.scores, ...Object.fromEntries(BUILD.map((d) => [d, NEUTRAL_BUILD])) };
+      b.buildBasis = 'neutral';
+    } else b.buildBasis = 'editorial';
+    if (MOVED[b.name]) b.notes = { ...(b.notes ?? {}), movedFrom: MOVED[b.name].from };
+    if (ON_CLOTHING.has(b.name)) b.notes = { ...(b.notes ?? {}), clothingReview: true };
+    counts[b.buildBasis]++;
+  }
+  return counts;
+}
 
 /**
  * Value Integrity is defined relative to tier peers (METHODOLOGY §2.1). The roster scored it largely as
@@ -186,7 +232,7 @@ function valueWithinTier(brands) {
 function rankAll(brands) {
   for (const b of brands) {
     b.composite = scoreBrand(b);
-    const h = rangeHalf(b.confidence);
+    const h = rangeHalf(b);
     b.range = [round1(Math.max(0, b.composite - h)), round1(Math.min(100, b.composite + h))];
   }
   brands.sort(
@@ -531,6 +577,7 @@ function main() {
   // score + rank: Value re-centred within tier first, then composites, ranges and ranks
   const all = [...byId.values()];
   const valueStats = valueWithinTier(all);
+  const buildCounts = applyBuildBasis(all);
   const brands = rankAll(all);
   const ranked = brands.filter((b) => b.rank != null).length;
 
@@ -544,6 +591,8 @@ function main() {
     // Value is published re-centred within tier; these are the editorial means it was re-centred on
     valueWithinTier: valueStats,
     counts: { total: brands.length, ranked, provisional: brands.length - ranked, curated: counts.curated, ingested: counts.ingested },
+    // where build scores come from (v1.2): evidence, neutral (no build evidence, published at neutralBuild) or editorial
+    buildBasis: { ...buildCounts, neutralBuild: NEUTRAL_BUILD, neutralRange: NEUTRAL_RANGE },
     count: brands.length,
     brands,
   };
@@ -584,7 +633,11 @@ function main() {
         if (b.notes?.licensed) meta.lic = 1;
         if (b.notes?.era) meta.era = b.notes.era;
         if (b.notes?.counterfeitRisk) meta.cf = 1;
-        if (undifferentiated(b.scores)) meta.und = 1;
+        if (b.buildBasis === 'neutral') meta.nb = 1;
+        else if (b.buildBasis === 'evidence') meta.be = 1;
+        else if (undifferentiated(b.scores)) meta.und = 1;
+        if (b.notes?.movedFrom) meta.mv = b.notes.movedFrom;
+        if (b.notes?.clothingReview) meta.cr = 1;
         return [b.id, b.name, aliasOf.get(b.id) ?? [], b.composite, b.rank, b.tier, buyAtOf(b), DIMENSIONS.map((d) => b.scores[d]), b.category, isProvisional(b) ? 1 : 0, meta];
       }),
     };
@@ -609,6 +662,7 @@ function main() {
   const modeShare = Math.max(...Object.values(buys.reduce((m, x) => ((m[x] = (m[x] ?? 0) + 1), m), {}))) / buys.length;
   log(`  ranked ${ranked} (provisional ${brands.length - ranked}) · buy-at ${Math.min(...buys)}–${Math.max(...buys)}%, most common value ${(modeShare * 100).toFixed(1)}% of brands`);
   log(`  value re-centred within tier: ${Object.entries(valueStats.tierMeans).map(([t, m]) => `${t} ${m}`).join(' · ')} (catalogue ${valueStats.overall})`);
+  log(`  build basis: ${buildCounts.evidence} from evidence · ${buildCounts.neutral} neutral (no build evidence) · ${buildCounts.editorial} editorial`);
   log(`  evidence: ${brands.filter((b) => b.evidence?.basis === 'sourced').length} sourced · ${brands.filter((b) => undifferentiated(b.scores)).length} with undifferentiated build scores (F2)`);
   log(`  done in ${(performance.now() - t0).toFixed(0)} ms`);
 }

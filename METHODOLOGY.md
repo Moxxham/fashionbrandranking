@@ -1,4 +1,10 @@
-# The Menswear Index — Methodology v1.1
+# The Menswear Index — Methodology v1.2
+
+**What changed in v1.2 (29 November 2026):**
+
+- **Clothing only.** Footwear and accessories are out of scope. 973 footwear-only and accessories-only brands were removed, then six more makers of backpacks, blankets and scarves. 44 brands classed footwear or accessories that sell substantial clothing (Nike, Adidas, New Balance, Timberland, Hermès, Louis Vuitton and others) stay, moved to a clothing discipline and rated on their clothing alone (`scripts/scope.mjs`). Sock makers count as clothing. 21 clothing brands best known for shoes or bags (Prada, Gucci, Dior, Balenciaga, Aigle and others) are rated on their clothing, with a neutral build until it is assessed (REVIEW_ON_CLOTHING). Signature pieces that are shoes or accessories were removed from every brand. The extension skips shoe and accessory listings.
+- **Build quality is never inferred from price.** Where there is no build evidence, the four build dimensions are published at the neutral 60 with an evidence range of at least ±12 (§2.2). That covers the least-documented brands, the 44 moved brands (whose build was scored on shoes or accessories) and brands researched without finding build facts. Build scores move only on recorded evidence about the clothing (§5).
+- The first evidence-based build scores, for 10 brands from the 28 November research pilot (`docs/research-pilot`), and two tier corrections from price evidence: Geoffrey B. Small to atelier, Fusalp to premium.
 
 **What changed in v1.1 (28 November 2026), after an audit of the ratings against their main use, the browser extension:**
 
@@ -36,8 +42,8 @@ Each brand has one **primary** discipline, which determines its discipline rank.
 | `streetwear` | Streetwear | Skate, hip-hop and youth culture; drop economies | Ura-Harajuku, NYC skate |
 | `essentials` | Essentials & Basics | Tees, sweats, underwear; fabric and fit | Loopwheel jersey, Supima, mass basics |
 | `knitwear` | Knitwear | Specialist knitters and fibre houses | Scottish Borders, fully-fashioned fine gauge |
-| `footwear` | Footwear | Welted shoemakers, bootmakers, sneakers | Northampton, Mallorca, Pacific Northwest |
-| `accessories` | Leather Goods & Accessories | Bags, belts, hats, umbrellas, ties | Saddlery, hatters, umbrella makers |
+
+The index covers **clothing only** (v1.2): footwear, bags, hats, eyewear, watches, ties, belts and other accessories are out of scope. Socks count as clothing.
 
 ### 1.2 Market tiers
 
@@ -91,6 +97,7 @@ Range = Index ± round(20·(1 − c))     evidence range: c 0.7 → ±6, 0.9 →
 
 - **The geometric term.** It was meant to penalise weak links, so that one spectacular dimension can't carry a brand with a poor one. Because the dimensions are so strongly correlated in the data, it moves composites by about 0.1 point on average: it is kept, but it is not a safeguard.
 - **Confidence (v1.1).** Every record carries an evidence confidence `c`. A thinly evidenced high score is pulled toward the prior of **60** ("competent, unremarkable"), so a newcomer needs real evidence to outrank an established maker. In v1.0 the same formula also *lifted* weak brands toward 60 (KiK from 40.3 to 46.2), which made unknown quantities look like safe mid-table brands and eased their buy-at thresholds. From v1.1 a score at or below 60 is not shrunk. What the evidence can't settle is shown instead as the **evidence range**, on the site and in the extension's tooltip. Today 58% of brands sit at the default 0.70 (±6 points); §5 sets out how confidence should follow recorded evidence.
+- **No build evidence, no inferred build (v1.2).** In v1.0–1.1 the price tier explained 71% of the build scores of the least-documented brands: their build was largely inferred from price. From v1.2, a brand with no recorded build evidence gets the neutral **60** on material, construction, longevity and consistency, the same "competent, unremarkable" prior, whatever its price, and its evidence range widens to at least **±12**. This applies to brands at confidence 0.70 or below, to brands moved from footwear or accessories, to clothing brands best known for shoes or bags, and to brands researched without finding build facts (`noEvidence` in `scripts/build-evidence.json`). The roster's own build scores are kept as `buildEditorial`. Today 1,780 brands are neutral, 10 are evidence-based and 1,225 keep editorial build scores. Among those 1,225, price tier still explains 60% of build: they are next in the review queue.
 - **Worked example (Anderson & Sheppard):** with Value re-centred within its tier, B ≈ 90.8 and c = 0.95, so Index = 60 + 0.95 × 30.8 ≈ **89.3**, evidence range 88–90.
 
 ### 2.3 Ranking
@@ -126,6 +133,8 @@ The extension shows a second number beside the brand score where a listing's pri
 | New retail: SSENSE, Farfetch, Yoox | **Discount score** | Brand score + ½ × (discount − buy-at) ÷ 0.9, at most +15, from the listing's own RRP. Full price (0% off) gets no discount score: the badge says "Full price". Farfetch pre-owned pieces get none. |
 | Vinted | **Price score** | Brand score + a price adjustment (17 × ln(typical ÷ total), at most ±15, scaled by how much history there is) + condition, against typical prices on the same Vinted country site only. |
 | Resale without history: Grailed, eBay | None | A struck-through price there is the seller's earlier asking price, not an RRP. |
+
+**Clothing only (v1.2).** Shoe and accessory listings get no badge and no deal score, and stay out of scans and the Vinted price history. A listing counts as footwear or an accessory when its title names one and no garment ("boot-cut jeans" and "tie-dye tee" are clothing; the brand's own name is ignored, so "Polo Ralph Lauren boots" are boots), or when its title names nothing and the page it is on does (a trainers category, a search for bags). Common trainer models ("Air Max", "Samba", "550") count as footwear. Italian, French, German and Spanish item words are covered.
 
 - **Its own scale.** A deal score is an outlined tile, green when the price lifts it above the brand score, red when it drops it below, grey within a point. It is never shown in the brand-score band colours, so it can't be read as a brand rating.
 - **Unusually cheap (Vinted).** A listing more than 40% below typical for a brand widely counterfeited on resale (`scripts/brand-notes.mjs`), or more than 70% below for any brand, is marked "⚠ Check" and its price adds nothing: a price that low is also how fakes look.
@@ -179,7 +188,7 @@ interface Brand {
 
 - Curated scores are **editorial assessments**, and as of v1.1 **none has recorded sources yet** (§5). They are not audits or lab tests. Each record says so (`evidence.basis`), and the site and extension show it.
 - **One score per brand.** It can't capture a brand's sub-lines, licensees, made-for-outlet ranges or changes over the decades. Major sub-lines with their own make are separate entries (HUGO, Lauren Ralph Lauren, Fear of God Essentials, Emporio Armani, EA7 and so on). Licensed names and documented changes in make are noted in `scripts/brand-notes.mjs` and shown in the tooltip, without changing the score.
-- **Four dimensions are often one judgement.** For 1,910 brands, material, construction, longevity and consistency are within 2 points of each other: they have not been assessed separately. The site and extension say so, and the extension shows them as one build-quality bar; re-scoring them separately is part of §5.
+- **Four dimensions are often one judgement.** For 537 brands with editorial build scores, material, construction, longevity and consistency are within 2 points of each other: they have not been assessed separately. The site and extension say so, and the extension shows them as one build-quality bar; re-scoring them separately is part of §5.
 - Brands drift: ownership changes, factories move and quality slides. Every record carries `updatedAt`, the date its scores were last assessed (from v1.1; before, it was the build date).
 - **Buy-at is a threshold, not a forecast.** It says when to stop deliberating, not what a brand will be discounted to.
 - **Where to look.** `stockists` flags (curated in `scripts/stockists.mjs`) record retailers a brand regularly turns up at, such as TK Maxx UK. They are editorial notes, not stock checks. The app turns each flag into a live retailer search, and offers open-market searches (Google Shopping, eBay UK, Vinted) for every brand.
@@ -197,3 +206,6 @@ The ratings' weakest point is evidence (the v1.1 audit's first finding). This is
 - **Assess the build dimensions separately.** Material asks what the garment is made of, construction how it is put together, longevity how long it lasts and whether it can be repaired, consistency how much quality varies between lines and seasons. Each needs its own evidence; if only one judgement is possible, score it once and leave the brand flagged.
 - **Review order:** `npm run data:queue` writes `docs/review-queue.csv`: every unsourced brand, ordered by how often the extension meets it (marketplace aliases, counterfeit or licensing notes, mid-market tiers), with the reason it is queued.
 - **Prices for tiers:** tiers are defined by a shirt-equivalent price band (§1.2), but only the 53 seed brands record one (`priceUSD`). Record the price that justifies a brand's tier as part of its review.
+
+- **Build evidence** lives in `scripts/build-evidence.json`: per brand, the four build scores judged on facts about the clothing (fibre and cloth, where and how it is made, repairability, independent tests), never on price, with the sources in `scripts/reviews.json`. A brand listed there replaces its editorial build scores. Its `noEvidence` list records brands researched without finding build facts, which stay neutral whatever their confidence.
+- **Price is evidence of tier and Value only.** A price recorded for a brand sets its tier (§1.2) and informs Value Integrity. It is never a reason to raise or lower material, construction, longevity or consistency.

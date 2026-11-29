@@ -38,6 +38,10 @@ const rows = brands
     if (b.notes?.licensed) (score += 2), why.push('licensed name');
     if (b.notes?.era) (score += 1), why.push('era note');
     if (b.stockists?.length) (score += 1), why.push('off-price stockist');
+    if (b.notes?.movedFrom) (score += 4), why.push(`moved from ${b.notes.movedFrom}: clothing build not yet assessed`);
+    if (b.notes?.clothingReview) (score += 3), why.push('best known for shoes or accessories: clothing build not yet assessed');
+    if (b.buildBasis === 'neutral') (score += 1), why.push('build shown at the neutral score (no evidence)');
+    else if (b.buildBasis === 'editorial') why.push('build is editorial: check it is not inferred from price');
     if (b.confidence <= 0.72) (score += 1), why.push(`confidence ${b.confidence}`);
     if (Math.max(...BUILD.map((d) => b.scores[d])) - Math.min(...BUILD.map((d) => b.scores[d])) <= 2) (score += 0.5), why.push('build dimensions undifferentiated');
     if (!b.priceUSD) why.push('no price recorded for its tier');
