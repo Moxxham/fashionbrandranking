@@ -31,14 +31,18 @@ const ago = (t) => {
 async function renderStatus() {
   const st = (await api.storage.local.get(STATUS_KEY))[STATUS_KEY];
   if (!st) {
-    $('status').textContent = 'No data yet.';
+    $('status').textContent = 'No data yet';
     return;
   }
   const built = st.generatedAt ? new Date(st.generatedAt).toLocaleDateString('en-GB') : 'unknown';
-  $('status').textContent = `${(st.count || 0).toLocaleString('en-GB')} brands · data from ${built} · ${st.source === 'remote' ? `synced ${ago(st.syncedAt)}` : st.checkedAt ? `bundled copy, newer than the site’s (checked ${ago(st.checkedAt)})` : 'bundled copy (not yet synced)'}`;
+  $('status').textContent = `${(st.count || 0).toLocaleString('en-GB')} brands · ${st.source === 'remote' ? `synced ${ago(st.syncedAt)}` : `data ${built}`}`;
+  $('status').title = `Data from ${built}${st.source === 'remote' ? `, synced ${ago(st.syncedAt)}` : ', bundled copy'}`;
   const err = st.lastError && (!st.syncedAt || st.lastAttempt > st.syncedAt);
   $('error').hidden = !err;
-  if (err) $('error').textContent = `Last sync failed: ${st.lastError}`;
+  if (err) {
+    $('error').textContent = `Sync failed: ${st.lastError}`;
+    $('error').closest('details').open = true;
+  }
 }
 
 /* ---------- on this page ---------- */
@@ -78,7 +82,8 @@ async function renderPage(page) {
     list.hidden = true;
     $('page-count').textContent = '';
     empty.hidden = false;
-    empty.textContent = 'Open a listings page on Vinted, SSENSE, Grailed, Farfetch, Yoox or eBay. If one is already open, reload it.';
+    empty.textContent = 'Open a listings page on a supported site.';
+    empty.title = 'Vinted, Yoox, SSENSE, Farfetch, Grailed or eBay. Reload the page if it was already open.';
     return;
   }
   const n = page.brands.length;
@@ -87,11 +92,11 @@ async function renderPage(page) {
     ? ''
     : page.shownListings === page.listings
       ? `${plural(n, 'brand')} · ${plural(page.listings, 'listing')}`
-      : `${shownBrands} of ${plural(n, 'brand')} · ${page.shownListings} of ${plural(page.listings, 'listing')} showing`;
+      : `${shownBrands}/${n} brands · ${page.shownListings}/${page.listings} listings`;
   if (!n) {
     list.hidden = true;
     empty.hidden = false;
-    empty.textContent = `No ranked brands found on this ${page.site} page yet. Scroll to load more listings.`;
+    empty.textContent = 'No rated brands here yet.';
     return;
   }
   empty.hidden = true;
@@ -129,11 +134,13 @@ async function renderPage(page) {
       name.textContent = b.name;
       const sub = document.createElement('div');
       sub.className = 'sub';
-      sub.textContent = `${b.bestDeal != null ? `Best ${dealKind} ${Math.round(b.bestDeal)} · ` : ''}${b.provisional ? 'Not ranked' : `Top ${top}%`} · ${TIER_SYMBOL[b.tier]} · ${b.shown === b.count ? plural(b.count, 'listing') : gone ? `${plural(b.count, 'listing')}, all hidden` : `${b.shown} of ${b.count} showing`}${b.provisional ? ' · provisional' : ''}`;
+      sub.textContent = `${TIER_SYMBOL[b.tier]} · ${b.shown === b.count ? b.count : `${b.shown}/${b.count}`} · ${b.provisional ? 'provisional' : `top ${top}%`}${b.bestDeal != null ? ` · best ${Math.round(b.bestDeal)}` : ''}`;
+      sub.title = `${b.shown === b.count ? plural(b.count, 'listing') : `${b.shown} of ${plural(b.count, 'listing')} showing`}${b.bestDeal != null ? ` · best ${dealKind} ${Math.round(b.bestDeal)}` : ''}`;
       mid.append(name, sub);
       const right = document.createElement('span');
       right.className = 'buy';
-      right.textContent = b.buys ? `✓ ${b.buys} buy${b.buys === 1 ? '' : 's'}` : '';
+      right.textContent = b.buys ? `✓ ${b.buys}` : '';
+      if (b.buys) right.title = `${plural(b.buys, 'listing')} at or past the buy-at threshold`;
       if (b.bestDiscount != null) right.title = `Best discount here: ${b.bestDiscount}% (buy at ${b.buyAt}%+)`;
       btn.append(vis, score, mid, right);
       btn.addEventListener('click', () => !gone && api.tabs.sendMessage(tabId, { type: 'mi-reveal', id: b.id }).catch(() => {}));
@@ -163,9 +170,7 @@ function renderFilter(page) {
   const min = sliderMin();
   $('filter-value').textContent = min > FILTER_OFF ? `${min}` : 'Off';
   const on = min > FILTER_OFF || (page.unratedFilter && $('filter-unrated').checked);
-  $('filter-note').textContent = on
-    ? `${plural(page.filteredOut, 'listing')} hidden. For this page only: reloading or closing the tab shows everything again.`
-    : 'For this page only: reloading or closing the tab shows everything again.';
+  $('filter-value').title = on ? `${plural(page.filteredOut, 'listing')} hidden until the page reloads` : '';
 }
 
 async function sendFilter() {
@@ -197,23 +202,18 @@ function takeAgg(a) {
   lastAgg = a ? { ...a, count: a.count ?? a.items?.length ?? 0, items: undefined } : null;
 }
 
-// Yoox has no listings API, so a Yoox scan always steps through the pages in its tab
-const RETAIL_HINT =
-  'Collects every listing from this Yoox page and the ones after it into one list: it scrolls each page so every listing loads, then clicks the next-page arrow. There you can filter by score, price and category, compare brands, rank listings by deal score (brand score adjusted for the discount against the RRP the listing shows), and save listings. Leave the tab open while it scans.';
-let vintedHint = '';
-
 function renderAgg() {
   const supported = !!pageState?.aggregate?.supported;
   const retail = pageState?.aggregate?.site === 'yoox';
   $('agg').hidden = !supported && !lastAgg;
   const running = aggLive(lastAgg);
   $('agg-controls').hidden = !supported || running;
+  // Yoox has no listings API, so a Yoox scan always clicks through the pages in its tab
   $('agg-buttons-row').hidden = retail;
-  vintedHint ||= $('agg-hint').textContent;
-  $('agg-hint').textContent = retail ? RETAIL_HINT : vintedHint;
   $('agg-stop').hidden = !running;
   $('agg-open').hidden = !lastAgg;
-  $('agg-count').textContent = lastAgg ? plural(lastAgg.count, 'listing') : '';
+  $('agg-count').textContent = '';
+  $('agg-actions').hidden = !running && !lastAgg;
   if (!lastAgg) {
     $('agg-status').textContent = '';
     return;
@@ -222,8 +222,9 @@ function renderAgg() {
     lastAgg.method === 'api' ? 'reading in the background' : lastAgg.method === 'pages' ? (lastAgg.retail ? 'clicking the next-page arrow' : 'clicking through the page buttons') : 'starting';
   const of = lastAgg.totalPages ? Math.min(lastAgg.maxPages, lastAgg.totalPages - lastAgg.startPage + 1) : lastAgg.maxPages;
   $('agg-status').textContent = running
-    ? `Scanning page ${Math.min(lastAgg.pagesDone + 1, of)} of ${of}, ${how}…`
-    : `Last scan: “${lastAgg.query}”, ${plural(lastAgg.pagesDone, 'page')}${lastAgg.status === 'stopped' ? ', stopped' : lastAgg.status === 'running' ? ', interrupted' : ''} · ${ago(lastAgg.updatedAt)}`;
+    ? `Page ${Math.min(lastAgg.pagesDone + 1, of)} of ${of} · ${plural(lastAgg.count, 'listing')}…`
+    : `“${lastAgg.query}” · ${plural(lastAgg.count, 'listing')}${lastAgg.status === 'stopped' ? ' · stopped' : lastAgg.status === 'running' ? ' · interrupted' : ''} · ${ago(lastAgg.updatedAt)}`;
+  $('agg-status').title = running ? `Scanning, ${how}. Leave the tab open.` : `${plural(lastAgg.pagesDone, 'page')} scanned`;
   $('agg-error').hidden = !lastAgg.error;
   $('agg-error').textContent = lastAgg.error || '';
 }
@@ -258,7 +259,7 @@ const unknownNames = async () =>
 
 async function renderUnknown() {
   const n = (await unknownNames()).length;
-  $('unknown-count').textContent = plural(n, 'brand');
+  $('unknown-count').textContent = n ? `· ${n}` : '';
   for (const id of ['unknown-copy', 'unknown-download', 'unknown-clear']) $(id).disabled = !n;
 }
 
@@ -270,9 +271,9 @@ function bindUnknown() {
   $('unknown-copy').addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText((await unknownNames()).join('\n'));
-      flash('unknown-copy', 'Copied', 'Copy list');
+      flash('unknown-copy', 'Copied', 'Copy');
     } catch {
-      flash('unknown-copy', 'Couldn’t copy', 'Copy list');
+      flash('unknown-copy', 'Failed', 'Copy');
     }
   });
   $('unknown-download').addEventListener('click', async () => {
@@ -287,7 +288,7 @@ function bindUnknown() {
   let armed = 0;
   $('unknown-clear').addEventListener('click', async () => {
     if (!armed) {
-      $('unknown-clear').textContent = 'Click again to clear';
+      $('unknown-clear').textContent = 'Sure?';
       armed = setTimeout(() => ((armed = 0), ($('unknown-clear').textContent = 'Clear')), 3000);
       return;
     }
@@ -364,7 +365,7 @@ async function init() {
     const v = $('endpoint').value.trim().replace(/\/+$/, '');
     if (!/^https:\/\/[^/\s]+/.test(v)) {
       $('error').hidden = false;
-      $('error').textContent = 'Enter the site address, starting https://';
+      $('error').textContent = 'Enter an address starting https://';
       return;
     }
     await patch({ endpoint: v });
@@ -376,7 +377,7 @@ async function init() {
     const v = $('data-url').value.trim() || DATA_URL;
     if (!/^https:\/\/[^/\s]+\/.+\.json$/.test(v)) {
       $('error').hidden = false;
-      $('error').textContent = 'Enter the address of a .json file, starting https://';
+      $('error').textContent = 'Enter a .json address starting https://';
       return;
     }
     $('data-url').value = v;

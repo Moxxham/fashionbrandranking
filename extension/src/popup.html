@@ -5,54 +5,66 @@
     <title>Menswear Index</title>
     <style>
       :root { color-scheme: light; }
-      body { margin: 0; width: 340px; font: 13px/1.45 Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif; color: #161514; background: #f4f2ed; }
-      header { display: flex; align-items: center; gap: 8px; padding: 12px 14px; border-bottom: 1px solid #dcd7cd; }
-      header strong { font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; }
-      section { padding: 12px 14px; border-bottom: 1px solid #dcd7cd; }
-      h2 { margin: 0 0 6px; font-size: 10.5px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: #5c5750; }
+      body { margin: 0; width: 320px; font: 13px/1.4 Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif; color: #161514; background: #f4f2ed; }
+      header { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid #dcd7cd; }
+      header strong { flex: 1; font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; }
+      section { padding: 10px 12px; border-bottom: 1px solid #dcd7cd; }
+      h2 { margin: 0; font-size: 10.5px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: #5c5750; }
       .head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
       .muted { color: #5c5750; font-size: 12px; }
-      .status { color: #3a3834; }
       .err { color: #722426; margin-top: 4px; font-size: 12px; }
-      label { display: flex; align-items: center; gap: 8px; padding: 3px 0; cursor: pointer; }
-      input[type='text'] { box-sizing: border-box; width: 100%; height: 30px; padding: 0 8px; border: 1px solid #dcd7cd; background: #fbfaf7; font: inherit; }
+      .row { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
+      .grow { flex: 1; }
+      label { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; font-size: 12px; }
+      input[type='text'] { box-sizing: border-box; width: 100%; height: 28px; padding: 0 8px; border: 1px solid #dcd7cd; background: #fbfaf7; font: inherit; font-size: 12px; }
       input[type='text']:focus { outline: none; border-color: #161514; }
-      .row { display: flex; gap: 6px; margin-top: 8px; }
-      button { height: 30px; padding: 0 12px; border: 1px solid #161514; background: #161514; color: #f4f2ed; font: inherit; cursor: pointer; }
+      input[type='range'] { flex: 1; margin: 0; accent-color: #161514; }
+      button { height: 28px; padding: 0 10px; border: 1px solid #161514; background: #161514; color: #f4f2ed; font: inherit; font-size: 12px; cursor: pointer; }
       button.ghost { background: transparent; color: #161514; }
-      button:disabled { opacity: 0.5; cursor: default; }
-      .sites { display: grid; grid-template-columns: 1fr 1fr; }
-      .hint { margin-top: 4px; font-size: 11.5px; color: #5c5750; }
-      /* on this page */
-      #page-list { list-style: none; margin: 8px 0 0; padding: 0; max-height: 300px; overflow-y: auto; border-top: 1px solid #dcd7cd; }
-      #page-list li button { all: unset; box-sizing: border-box; display: grid; grid-template-columns: 16px 44px 1fr auto; gap: 8px; align-items: center; width: 100%; padding: 6px 2px; border-bottom: 1px solid #e7e3da; cursor: pointer; }
+      button:disabled { opacity: 0.4; cursor: default; }
+      select { height: 28px; padding: 0 4px; border: 1px solid #dcd7cd; background: #fbfaf7; font: inherit; font-size: 12px; color: inherit; }
+      select:focus { outline: none; border-color: #161514; }
+      /* on/off switch */
+      .switch { position: relative; width: 30px; height: 16px; }
+      .switch input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+      .switch span { position: absolute; inset: 0; border-radius: 8px; background: #b3ada1; transition: background .15s; pointer-events: none; }
+      .switch span::after { content: ''; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: #fff; transition: transform .15s; }
+      .switch input:checked + span { background: #173c70; }
+      .switch input:checked + span::after { transform: translateX(14px); }
+      .switch input:focus-visible + span { outline: 2px solid #161514; outline-offset: 1px; }
+      /* brands on this page */
+      #page-list { list-style: none; margin: 6px 0 0; padding: 0; max-height: 260px; overflow-y: auto; border-top: 1px solid #dcd7cd; }
+      #page-list li button { all: unset; box-sizing: border-box; display: grid; grid-template-columns: 14px 34px 1fr auto; gap: 8px; align-items: center; width: 100%; padding: 5px 2px; border-bottom: 1px solid #e7e3da; cursor: pointer; }
       #page-list li button:hover, #page-list li button:focus-visible { background: #fbfaf7; }
       .score { display: inline-flex; justify-content: center; padding: 2px 0; font-weight: 600; font-variant-numeric: tabular-nums; font-size: 12px; }
       .name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-      .sub { font-size: 11px; color: #5c5750; }
+      .sub { font-size: 11px; color: #5c5750; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       .buy { font-size: 11px; font-weight: 600; color: #173c70; white-space: nowrap; }
-      .vis { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 50%; font-size: 10px; font-weight: 700; line-height: 1; }
+      .vis { display: inline-flex; align-items: center; justify-content: center; width: 14px; height: 14px; border-radius: 50%; font-size: 9px; font-weight: 700; line-height: 1; }
       .vis.on { background: #173c70; color: #fff; }
-      .vis.off { border: 1px solid #b3ada1; color: #8a8478; box-sizing: border-box; }
-      #page-list li.gone button { opacity: 0.5; cursor: default; }
+      .vis.off { border: 1px solid #b3ada1; box-sizing: border-box; }
+      #page-list li.gone button { opacity: 0.45; cursor: default; }
       #page-list li.gone button:hover { background: transparent; }
-      .filter { margin-top: 10px; padding: 8px 10px; background: #fbfaf7; border: 1px solid #dcd7cd; }
-      .filter .head { align-items: center; }
-      .filter input[type='range'] { width: 100%; margin: 6px 0 2px; accent-color: #161514; }
-      #filter-value { font-weight: 600; font-variant-numeric: tabular-nums; }
-      .filter label { font-size: 12px; padding: 2px 0 0; }
+      #filter-value { min-width: 26px; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; font-size: 12px; }
       .seg { display: inline-flex; border: 1px solid #dcd7cd; background: #fbfaf7; }
-      .seg button { all: unset; padding: 3px 8px; font-size: 12px; cursor: pointer; color: #3a3834; }
+      .seg button { all: unset; padding: 3px 7px; font-size: 11.5px; cursor: pointer; color: #3a3834; }
       .seg button[aria-pressed='true'] { background: #161514; color: #f4f2ed; }
       .seg button:focus-visible { outline: 2px solid #161514; }
-      select { height: 30px; padding: 0 6px; border: 1px solid #dcd7cd; background: #fbfaf7; font: inherit; color: inherit; }
-      select:focus { outline: none; border-color: #161514; }
+      /* settings */
+      details summary { cursor: pointer; list-style: none; }
+      details summary::-webkit-details-marker { display: none; }
+      details summary h2::after { content: ' +'; }
+      details[open] summary h2::after { content: ' −'; }
+      .sites { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 0; margin-top: 8px; }
+      .field { margin-top: 8px; }
+      .field .row { margin-top: 4px; }
     </style>
   </head>
   <body>
     <header>
-      <svg width="20" height="20" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="#161514" /><g fill="#f4f2ed"><rect x="14" y="16" width="9" height="32" /><rect x="27.5" y="25" width="9" height="23" /><rect x="41" y="34" width="9" height="14" /></g></svg>
+      <svg width="18" height="18" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="#161514" /><g fill="#f4f2ed"><rect x="14" y="16" width="9" height="32" /><rect x="27.5" y="25" width="9" height="23" /><rect x="41" y="34" width="9" height="14" /></g></svg>
       <strong>Menswear Index</strong>
+      <label class="switch" title="Show badges on all supported sites"><input type="checkbox" id="enabled" aria-label="Show badges" /><span></span></label>
     </header>
 
     <section>
@@ -60,91 +72,73 @@
         <h2>On this page</h2>
         <span class="muted" id="page-count"></span>
       </div>
-      <div class="muted" id="page-empty">Loading…</div>
+      <div class="muted" id="page-empty" style="margin-top: 6px">Loading…</div>
       <ol id="page-list" hidden></ol>
-      <div class="filter" id="filter" hidden>
-        <div class="head">
-          <span class="muted">Hide listings scoring below</span>
+      <div id="filter" hidden>
+        <div class="row" title="Hide listings scoring below this, on this page until it reloads">
+          <span class="muted">Min</span>
+          <input type="range" id="filter-min" min="40" max="85" step="1" value="40" aria-label="Hide listings scoring below" />
           <span id="filter-value">Off</span>
         </div>
-        <input type="range" id="filter-min" min="40" max="85" step="1" value="40" aria-label="Hide listings scoring below" />
-        <label id="filter-unrated-row" hidden><input type="checkbox" id="filter-unrated" /> Also hide brands not in the index</label>
-        <label><input type="checkbox" id="filter-sort" /> Sort this page by score, best first</label>
-        <div class="hint" id="filter-note">For this page only: reloading or closing the tab shows everything again.</div>
+        <div class="row">
+          <label id="filter-unrated-row" hidden title="Also hide brands not in the index"><input type="checkbox" id="filter-unrated" /> Hide unrated</label>
+          <label title="Move the best-scoring listings to the top (Vinted)"><input type="checkbox" id="filter-sort" /> Sort</label>
+          <span class="grow"></span>
+          <div class="seg" role="group" aria-label="Spotlight listings scoring" title="Outline listings scoring at or above" id="spotlight"></div>
+        </div>
       </div>
-      <div class="head" style="margin-top: 10px">
-        <span class="muted">Spotlight listings scoring</span>
-        <div class="seg" role="group" aria-label="Spotlight" id="spotlight"></div>
-      </div>
-      <div class="hint">The tile is the brand score. Brands rank by their best discount score (retail, from the RRP) or price score (Vinted, from price history) where a listing has one, otherwise by brand score. Spotlight outlines listings at or above the score, here and as more load. Sorting moves the best-scoring listings to the top of the grid (Vinted). A filled tick means the brand still has a listing showing; brands whose listings are all hidden (by the filter, or by the site's own filters) are greyed out. Click a brand to jump to its listings.</div>
     </section>
 
     <section id="agg" hidden>
       <div class="head">
-        <h2>Scan several pages</h2>
+        <h2>Scan pages</h2>
         <span class="muted" id="agg-count"></span>
       </div>
-      <div id="agg-controls">
-        <div class="row" style="align-items: center; margin-top: 2px">
-          <span>Scan</span>
-          <select id="agg-pages" aria-label="Pages to scan">
-            <option value="3">3</option>
-            <option value="5">5</option>
-            <option value="10" selected>10</option>
-            <option value="20">20</option>
-            <option value="50">50</option>
-          </select>
-          <span style="flex: 1">pages from here</span>
-          <button id="agg-start" type="button">Scan</button>
-        </div>
-        <label style="font-size: 12px" id="agg-buttons-row"><input type="checkbox" id="agg-buttons" /> Click through the page buttons in this tab</label>
+      <div id="agg-controls" class="row">
+        <select id="agg-pages" aria-label="Pages to scan" title="Pages to scan from here">
+          <option value="3">3 pages</option>
+          <option value="5">5 pages</option>
+          <option value="10" selected>10 pages</option>
+          <option value="20">20 pages</option>
+          <option value="50">50 pages</option>
+        </select>
+        <label id="agg-buttons-row" title="Click the page buttons in this tab instead of reading in the background"><input type="checkbox" id="agg-buttons" /> Click</label>
+        <span class="grow"></span>
+        <button id="agg-start" type="button">Scan</button>
       </div>
-      <div class="status" id="agg-status"></div>
-      <div class="err" id="agg-error" hidden></div>
-      <div class="row">
+      <div class="row" id="agg-actions">
+        <span class="muted grow" id="agg-status" style="min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap"></span>
         <button id="agg-stop" class="ghost" type="button" hidden>Stop</button>
-        <button id="agg-open" class="ghost" type="button" hidden>Open results</button>
+        <button id="agg-open" class="ghost" type="button" hidden>Results</button>
       </div>
-      <div class="hint" id="agg-hint">Collects every listing from this search, page after page, into one list. There you can filter by score, price, size and condition, compare brands, rank listings by deal score (brand score adjusted for the total price against that brand’s typical Vinted price), and save listings. By default it reads the pages in the background. Tick the box to have it click the page buttons in this tab instead; it does this anyway if the background read fails. Leave the tab open while it scans.</div>
+      <div class="err" id="agg-error" hidden></div>
     </section>
 
     <section>
-      <div class="head">
-        <h2>Brands not in the index</h2>
-        <span class="muted" id="unknown-count"></span>
-      </div>
-      <div class="row">
-        <button id="unknown-copy" type="button">Copy list</button>
-        <button id="unknown-download" class="ghost" type="button">Download</button>
+      <div class="row" style="margin-top: 0" title="Brand names seen on listings that aren't in the index yet">
+        <h2 class="grow">Unscored brands <span id="unknown-count" style="letter-spacing: 0; text-transform: none; font-weight: 400"></span></h2>
+        <button id="unknown-copy" class="ghost" type="button">Copy</button>
+        <button id="unknown-download" class="ghost" type="button">Save</button>
         <button id="unknown-clear" class="ghost" type="button">Clear</button>
       </div>
-      <div class="hint" id="unknown-note">Names the sites label as a listing’s brand that aren’t in the index yet, collected as you browse and scan, one per name. A name leaves the list once a data update scores it.</div>
     </section>
 
     <section>
-      <h2>Data</h2>
-      <div class="status" id="status">Loading…</div>
-      <div class="err" id="error" hidden></div>
-      <div class="row"><button id="sync" type="button">Sync now</button></div>
-    </section>
-
-    <section>
-      <h2>Show badges</h2>
-      <label><input type="checkbox" id="enabled" /> On all supported sites</label>
-      <div class="sites" id="sites"></div>
-      <label><input type="checkbox" id="provisional" /> Include provisional brands</label>
-      <div class="hint">Provisional brands have too little public information to assess; their scores are placeholders.</div>
-    </section>
-
-    <section>
-      <h2>Index site</h2>
-      <input type="text" id="endpoint" spellcheck="false" />
-      <div class="row"><button id="save" class="ghost" type="button">Save</button></div>
-      <div class="hint">Where clicking a badge opens the brand’s page.</div>
-      <h2 style="margin-top: 12px">Data file</h2>
-      <input type="text" id="data-url" spellcheck="false" />
-      <div class="row"><button id="save-data" class="ghost" type="button">Save</button></div>
-      <div class="hint">Where the scores sync from daily. Leave it empty and save to go back to the default, the file published in the project’s GitHub repo.</div>
+      <details>
+        <summary><div class="head"><h2>Settings</h2><span class="muted" id="status"></span></div></summary>
+        <div class="err" id="error" hidden></div>
+        <div class="sites" id="sites"></div>
+        <div class="row"><label title="Brands with too little public information to assess; their scores are placeholders"><input type="checkbox" id="provisional" /> Provisional brands</label></div>
+        <div class="field">
+          <span class="muted">Site address</span>
+          <div class="row"><input type="text" id="endpoint" spellcheck="false" title="Where clicking a badge opens the brand’s page" /><button id="save" class="ghost" type="button">Save</button></div>
+        </div>
+        <div class="field">
+          <span class="muted">Data file</span>
+          <div class="row"><input type="text" id="data-url" spellcheck="false" title="Where scores sync from daily. Empty = default" /><button id="save-data" class="ghost" type="button">Save</button></div>
+        </div>
+        <div class="row"><button id="sync" type="button">Sync now</button></div>
+      </details>
     </section>
 
     <script src="popup.js"></script>
