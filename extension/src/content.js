@@ -1101,7 +1101,7 @@
       aggIds.add(it.id);
       const b = it.brandName ? lookup(it.brandName, { allowCommon: true }) : null;
       if (it.brandName && !b) noteUnknown(it.brandName);
-      agg.items.push({ ...it, brandId: b?.id ?? null, page, order: agg.items.length });
+      agg.items.push({ ...it, brandId: b?.id ?? null, page, order: agg.items.length, seenAt: Date.now() });
       added++;
     }
     if (added) recordListings(agg.items.slice(-added));
@@ -1163,6 +1163,8 @@
       currency: it.price?.currency_code || it.currency || '',
       photo: thumb || it.photo?.url || '',
       favourites: Number.isFinite(it.favourite_count) ? it.favourite_count : null,
+      // when the listing was put up: Vinted gives the upload time of its main photo (seconds); kept only if plausible
+      posted: (() => { const t = Number(it.photo?.high_resolution?.timestamp) * 1000; return t > Date.UTC(2008, 0, 1) && t < Date.now() + 864e5 ? t : null; })(),
       views: Number.isFinite(it.view_count) ? it.view_count : null,
     };
   }

@@ -81,6 +81,8 @@
       .vs.bad { color: var(--red); }
       .vs.none { color: var(--muted); font-weight: 400; }
       .vs.cheap { color: #7a4f00; }
+      .when { margin-top: 3px; font-size: 11px; color: var(--muted); }
+      .when.fresh { color: #1d6b3a; font-weight: 600; }
       .actions { display: flex; gap: 4px; padding: 4px 9px 8px; margin-top: auto; }
       .actions button { all: unset; cursor: pointer; font-size: 11.5px; color: var(--muted); padding: 2px 4px; }
       .actions button:hover, .actions button:focus-visible { color: var(--ink); background: var(--line2); }
@@ -155,6 +157,10 @@
 
         <h2>Size</h2>
         <div class="chips" id="sizes"></div>
+
+        <h2 id="age-head">Listed within</h2>
+        <div class="chips" id="ages"></div>
+        <div class="hint" id="age-hint"></div>
 
         <h2>Condition</h2>
         <div class="chips" id="conditions"></div>
