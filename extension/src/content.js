@@ -139,6 +139,22 @@
     { id: 'vinted', name: 'Vinted', host: /(^|\.)vinted\.[a-z.]+$/, label: '[data-testid$="--description-title"]', card: null, title: null, item: '[data-testid="grid-item"]', deal: 'history' },
     { id: 'ssense', name: 'SSENSE', host: /(^|\.)ssense\.com$/, label: '', card: 'a[href*="/product/"]', title: null, fullPrice: true, deal: 'rrp' },
     { id: 'grailed', name: 'Grailed', host: /(^|\.)grailed\.com$/, label: '[class*="designer" i]', card: 'a[href*="/listings/"]', title: null, deal: null },
+    // Momox Fashion (checked on the live site, November 2026): a Shopify shop of second-hand clothes, one domain with
+    // country paths (/de-at, /de-eu, /fr-fr). Each listing is a <product-card data-item-brand="…"
+    // data-item-category-2="titlecat_clothing|titlecat_accessoires|…">, the brand shown in
+    // <p class="product-title"><strong data-title>. Its struck-through price is Momox's own earlier price for a used
+    // piece, not an RRP, so no discount score: resale, like Grailed.
+    {
+      id: 'momox',
+      name: 'Momox Fashion',
+      host: /(^|\.)momoxfashion\.com$/,
+      label: 'product-card [data-title]',
+      card: 'product-card',
+      title: null,
+      deal: null,
+      brandAttr: 'data-item-brand',
+      scope: { attr: 'data-item-category-2', clothing: 'titlecat_clothing' },
+    },
     // Farfetch also sells pre-owned pieces in the same grids: those get no RRP deal score (see preOwned)
     { id: 'farfetch', name: 'Farfetch', host: /(^|\.)farfetch\.com$/, label: '[data-component="ProductCardBrandName"],[data-component="ProductBrand"]', card: 'a[href*="/shopping/"]', title: null, deal: 'rrp' },
     // Yoox (checked on the live site, November 2026): <article data-variant="16406867HF"><a href="/it/16406867HF/item">
@@ -631,8 +647,9 @@
   function containerOf(el) {
     let card = el;
     for (let n = el, d = 0; n && n !== document.body && d < 6; n = n.parentElement, d++) {
-      const hrefs = new Set([...n.querySelectorAll('a[href]')].map((a) => a.getAttribute('href').split(/[?#]/)[0]));
-      if (n.matches('a[href]')) hrefs.add(n.getAttribute('href').split(/[?#]/)[0]);
+      // links to somewhere else only: "#" buttons (wishlist hearts) don't count as a second product
+      const hrefs = new Set([...n.querySelectorAll('a[href]')].map((a) => a.getAttribute('href').split(/[?#]/)[0]).filter(Boolean));
+      if (n.matches('a[href]') && n.getAttribute('href').split(/[?#]/)[0]) hrefs.add(n.getAttribute('href').split(/[?#]/)[0]);
       // stop before an ancestor that holds a second product (distinct link, or a second card element)
       if (hrefs.size > 1 || (site.card && n.querySelectorAll(site.card).length > 1)) break;
       card = n;
@@ -663,7 +680,16 @@
   // the listing's own words: its visible text plus the titles and alt text sites put on links and images
   const itemText = (box) =>
     [spacedText(box), ...[box, ...box.querySelectorAll('[title], img[alt], [aria-label]')].slice(0, 12).map((n) => `${n.getAttribute?.('title') || ''} ${n.getAttribute?.('alt') || ''} ${n.getAttribute?.('aria-label') || ''}`)].join(' ');
-  const outOfScope = (box, brandNames = []) => !!(MARKET && box && MARKET.nonClothing(itemText(box), pageHint(), brandNames));
+  const outOfScope = (box, brandNames = []) => {
+    // a site that tags each listing's category (Momox Fashion) is taken at its word
+    if (site.scope && box) {
+      const sel = `[${site.scope.attr}]`;
+      const tagged = box.matches?.(sel) ? box : box.closest?.(sel) || box.querySelector?.(sel);
+      const v = tagged?.getAttribute(site.scope.attr);
+      if (v) return v !== site.scope.clothing;
+    }
+    return !!(MARKET && box && MARKET.nonClothing(itemText(box), pageHint(), brandNames));
+  };
 
   const preOwned = (card) => /\bpre-?owned\b|\bpre-?loved\b|\bsecond[- ]hand\b/i.test(spacedText(card));
 
@@ -1619,6 +1645,15 @@
     return null;
   }
 
+  /** The brand a site states in a data attribute on the card (Momox Fashion: data-item-brand). */
+  function brandFromDataAttr(card) {
+    const name = site.brandAttr && card.getAttribute(site.brandAttr)?.trim();
+    if (!name) return null;
+    const b = lookup(name, { allowCommon: true });
+    if (!b && !outOfScope(card, [name])) noteUnknown(name);
+    return b;
+  }
+
   function brandFromTitleAttr(card) {
     const t = [card, ...card.querySelectorAll('[title]')].map((e) => e.getAttribute?.('title') || '').find((v) => /Brand:\s*[^,]+/i.test(v));
     const m = t && t.match(/Brand:\s*([^,]+)/i);
@@ -1657,12 +1692,13 @@
       if (card.hasAttribute(DONE)) continue;
       card.setAttribute(DONE, '1');
       if (hasBadge(containerOf(card))) continue;
-      const hinted = brandFromStructuredData(card) || brandFromTitleAttr(card);
+      const hinted = brandFromDataAttr(card) || brandFromStructuredData(card) || brandFromTitleAttr(card);
       const leaves = [...card.querySelectorAll('span, p, div, h2, h3, h4, strong')].filter((el) => isLeaf(el) && el.textContent.trim().length >= 2 && el.textContent.trim().length <= 40);
       let anchor = null;
       let brand = hinted;
       if (hinted) anchor = leaves.find((el) => lookup(el.textContent, { allowCommon: true })?.id === hinted.id);
-      if (!brand) {
+      // a card that names its brand (data attribute) isn't searched for other brand-like words
+      if (!brand && !(site.brandAttr && card.hasAttribute(site.brandAttr))) {
         for (const el of leaves) {
           const b = lookup(el.textContent, { allowCommon: false });
           if (b) {
@@ -1679,7 +1715,7 @@
           anchor = t;
         }
       }
-      if (brand) inject(anchor || leaves[0] || card, brand);
+      if (brand) inject(anchor || (site.label && card.querySelector(site.label)) || leaves[0] || card, brand);
     }
   }
 

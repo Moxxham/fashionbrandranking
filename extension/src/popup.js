@@ -10,6 +10,7 @@ const SITES = [
   ['farfetch', 'Farfetch'],
   ['yoox', 'Yoox'],
   ['ebay', 'eBay'],
+  ['momox', 'Momox Fashion'],
 ];
 const $ = (id) => document.getElementById(id);
 

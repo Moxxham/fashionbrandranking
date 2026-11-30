@@ -31,6 +31,7 @@ const MATCHES = [
   '*://*.farfetch.com/*',
   '*://*.ssense.com/*',
   '*://*.grailed.com/*',
+  '*://*.momoxfashion.com/*',
   ...VINTED.map((t) => `*://*.vinted.${t}/*`),
   ...EBAY.map((t) => `*://*.ebay.${t}/*`),
 ];
@@ -88,7 +89,7 @@ function manifest(target) {
     manifest_version: 3,
     name: 'Menswear Index',
     version,
-    description: 'Shows Menswear Index scores, tiers and buy-at verdicts next to brand names on Yoox, Farfetch, SSENSE, Grailed, Vinted and eBay.',
+    description: 'Shows Menswear Index scores, tiers and buy-at verdicts next to brand names on Yoox, Farfetch, SSENSE, Grailed, Vinted, eBay and Momox Fashion.',
     icons,
     action: { default_title: 'Menswear Index', default_popup: 'popup.html', default_icon: icons },
     permissions: ['storage', 'unlimitedStorage', 'alarms'],

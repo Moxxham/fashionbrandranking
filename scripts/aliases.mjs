@@ -6,7 +6,7 @@
  * matching ("Stussy", "Levis", "Comme des Garcons" need no entry), so only
  * genuinely different names belong here. `--strict` fails on an unknown name.
  */
-export const ALIASES = {
+const BASE = {
   'Polo Ralph Lauren': ['Ralph Lauren', 'Polo by Ralph Lauren', 'Polo'],
   'Ralph Lauren RRL': ['RRL', 'Double RL'],
   'Ralph Lauren Purple Label': ['Purple Label'],
@@ -134,3 +134,73 @@ export const ALIASES = {
   'Fear of God Essentials': ['Essentials', 'FOG Essentials', 'Essentials Fear of God'],
   'Lauren Ralph Lauren': ['Lauren', 'Lauren by Ralph Lauren', 'LRL'],
 };
+
+/**
+ * Momox Fashion's brand labels (its men's brand directory, November 2026) that name an indexed brand differently:
+ * other spellings, sub-lines ("edc by Esprit", "adidas Golf") and collaborations, each under the company that
+ * makes the garment ("Kenzo x H&M" is H&M clothing). Different companies with similar names are left out:
+ * George Cox, Gerry Weber, Lauren Vidal, Polo Sylt, Buffalo London, Jako-O.
+ */
+const MOMOX = {
+  Armedangels: ['Armed Angels'],
+  AllSaints: ['All Saints'],
+  'Marc O’Polo': ['Marc O Polo'],
+  'Meltin’Pot': ['Meltin Pot'],
+  'O’Neill': ['O Neill'],
+  'N°21': ['N21'],
+  'Mads Nørgaard': ['Mads Nrgaard'],
+  'Free Soul': ['FREESOUL'],
+  'Cedarwood State': ['Cedar Wood State'],
+  'Hugo Boss': ['BOSS by Hugo Boss', 'Boss Green'],
+  Esprit: ['edc by Esprit'],
+  'Dolce & Gabbana': ['D&G by Dolce&Gabbana'],
+  DKNY: ['DKNY by Donna Karan New York'],
+  Guess: ['G by GUESS'],
+  Brax: ['EUREX by BRAX'],
+  'Karl Lagerfeld': ['Karl by Karl Lagerfeld'],
+  'Marc Jacobs': ['Marc by Marc Jacobs'],
+  Weekday: ['MTWTFSS by Weekday'],
+  's.Oliver': ['QS by s.Oliver', 's.Oliver BLACK LABEL', 's.Oliver Selection'],
+  'Alexander Wang': ['T by Alexander Wang'],
+  'Levi\'s': ['Signature by Levi Strauss & Co.'],
+  'Polo Ralph Lauren': ['Denim & Supply by Ralph Lauren', 'Ralph Lauren Polo Bear'],
+  Dockers: ['Dockers by Gerli'],
+  Velour: ['VELOUR by Nostalgi'],
+  Adidas: ['adidas Golf', 'adidas NEO', 'adidas terrex', 'Adidas Five Ten', 'adidas PORSCHE DESIGN', 'adidas by Stella McCartney', 'Stellasport by adidas', 'Adidas x Jeremy Scott', 'Adidas x Marimekko', 'Adidas x Pharrell Williams', 'ADIDAS X WALES BONNER', 'Adidas Originals x Raf Simons'],
+  Nike: ['Nike Golf', 'Nike Pro', 'NIKE RUNNING', 'NIKE BASKETBALL', 'NIKE FOOTBALL', 'Nike x Jacquemus', 'AMBUSH x NIKE'],
+  Jordan: ['Nike Air Jordan', 'Jordan Sportswear'],
+  Converse: ['Converse x DRKSHDW', 'Converse x Missoni', 'Converse x Woolrich', 'Stussy x Converse'],
+  Puma: ['Puma x Ferrari'],
+  Reebok: ['Reebok Classic'],
+  Lacoste: ['Lacoste Sport', 'LACOSTE L!VE'],
+  'Tommy Hilfiger': ['Hilfiger Collection', 'Tommy Hilfiger Tailored'],
+  'Tom Tailor': ['TOM TAILOR Denim'],
+  'Jack & Jones': ['Jack&Jones Core', 'Jack&Jones Originals'],
+  'H&M': ['H&M Studio', 'H&M x Moschino', 'Kenzo x H&M', 'Marni for H&M'],
+  Uniqlo: ['Marni x Uniqlo', 'Jil Sander & Uniqlo', 'JW Anderson & Uniqlo'],
+  Mango: ['MANGO MAN'],
+  Lonsdale: ['LONSDALE LONDON'],
+  Palace: ['Palace Skateboards'],
+  Noah: ['NOAH NYC'],
+  Frame: ['FRAME DENIM'],
+  Eterna: ['ETERNA 1863'],
+  Eleventy: ['Eleventy Milano'],
+  'Michael Kors': ['Michael Kors Mens'],
+  Bogner: ['Bogner Fire+Ice', 'Bogner Jeans'],
+  Bergans: ['Bergans of Norway'],
+  Devold: ['Devold of Norway'],
+  Columbia: ['Columbia Sportswear Company'],
+  Castelli: ['Castelli Cycling'],
+  Bench: ['Bench Workwear'],
+  'American Eagle': ['American Eagle Outfitters'],
+  ASOS: ['asos Curve'],
+  Abrand: ['Abrand Jeans'],
+  'Emporio Armani': ['Armani Jeans'],
+  'Comme des Garçons': ['Comme des Garcons Play'],
+  Descente: ['Descente Allterrain'],
+  Études: ['etudes studio'],
+  Versace: ['VERSACE JEANS', 'Versace Classic V2'],
+};
+
+export const ALIASES = { ...BASE };
+for (const [name, list] of Object.entries(MOMOX)) ALIASES[name] = [...new Set([...(ALIASES[name] ?? []), ...list])];
