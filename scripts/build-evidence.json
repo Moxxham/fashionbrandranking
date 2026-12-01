@@ -1382,6 +1382,146 @@
    "findings": "Down jackets filled 90/10 down, 800 fill power; models listed as made in Vietnam. Retailer listings only.",
    "assessedAt": "2026-12-01",
    "pass": "quick"
+  },
+  "Pendleton": {
+   "material": 74,
+   "construction": 64,
+   "longevity": 66,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Shirts in Umatilla wool from its own US mills (garments imported), Ultrasuede elbow patches on the Trail Shirt; a Trailspace owner reports years of hikes and rides in one.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Missoni": {
+   "material": 66,
+   "construction": 68,
+   "longevity": 60,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Knitwear woven, cut and sewn in Italy at its Sumirago workshop, technical knits; some Missoni Sport pieces wool-acrylic. Retailer listings only.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Pyrenex": {
+   "material": 72,
+   "construction": 70,
+   "longevity": 60,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Down jackets made in its own factories in Saint-Sever, France, about 90/10 down from south-west French farms; Bonne Gueule noted fine finishing on the Spoutnic; one buyer complains a jacket was not waterproof.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Eton": {
+   "material": 74,
+   "construction": 66,
+   "longevity": 66,
+   "consistency": 58,
+   "evidence": "partial",
+   "findings": "Signature Twill woven from two-ply extra-long-staple cotton; shirts sewn by contractors in Europe (Romania, Lithuania, North Macedonia); Gentleman's Gazette reviewed the range; owners report shirts keeping their quality 5-6 years, though some recent buyers find fabric below expectations.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Musto": {
+   "material": 74,
+   "construction": 68,
+   "longevity": 68,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Yachting Monthly found the MPX Gore-Tex Pro offshore jacket (28,000 mm) tough and durable, the BR1 well made; Yachting World credits the BR2 with durability; cuff sealing criticised on several jackets.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Barena Venezia": {
+   "material": 68,
+   "construction": 66,
+   "longevity": 60,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Made in Italy, partly in its own Venetian workshop; virgin wool hopsack, cotton-linen corduroy; soft tailoring. Retailer copy only.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Mountain Hardwear": {
+   "material": 70,
+   "construction": 68,
+   "longevity": 64,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Ghost Whisperer down: GearJunkie carried one about 12 years and rated durability 7/10, noting a delicate ultralight shell; OutdoorGearLab praises its construction quality.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Gloverall": {
+   "material": 68,
+   "construction": 68,
+   "longevity": 70,
+   "consistency": 58,
+   "evidence": "partial",
+   "findings": "Duffle coats made in England since 1951 in Italian wool blends (80-85% wool with polyamide) or English Melton; an owner's first coat lasted 35 years and the replacement is as well made; one 2025 buyer says quality has declined.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Fear of God": {
+   "material": 66,
+   "construction": 64,
+   "longevity": 60,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Mainline and Eternal collection made in Italy; knitwear in wool-linen-cotton, jackets in virgin wool blends. Retailer listings only.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Balmain": {
+   "material": 62,
+   "construction": 62,
+   "longevity": 60,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Tees in 100% cotton jersey, made in Portugal. Retailer listings only.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Alan Paine": {
+   "material": 62,
+   "construction": 58,
+   "longevity": 60,
+   "consistency": 56,
+   "evidence": "partial",
+   "findings": "Knitwear makers since 1907; some buyers say jumpers last years, but long-time customers report holes at seams, poor finishing and a decline in recent years, and one notes it is no longer made in England.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Marmot": {
+   "material": 60,
+   "construction": 62,
+   "longevity": 58,
+   "consistency": 58,
+   "evidence": "partial",
+   "findings": "PreCip rain jacket: OutdoorGearLab 6/10 for durability, recycled ripstop face; owners report the inner coating flaking and linings deteriorating, others six years of use; limited lifetime warranty.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Peak Performance": {
+   "material": 68,
+   "construction": 64,
+   "longevity": 62,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Ski shells in Gore-Tex C-knit and 3-layer fabrics; reviews focus on features (Teton 8.5/10), one owner calls a shell robust.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Paul & Shark": {
+   "material": 72,
+   "construction": 68,
+   "longevity": 60,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Made in Italy, with its own family mill; wool-silk knits and Loro Piana Storm System jackets; a resale seller praises workmanship and trims.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
   }
  },
  "noEvidence": {
@@ -1611,6 +1751,18 @@
    "checkedAt": "2026-12-01",
    "evidence": "weak",
    "finding": "Nylon overshirts; small-sample retailer ratings (4.7/5). No review of make or wear.",
+   "pass": "quick"
+  },
+  "Richard James": {
+   "checkedAt": "2026-12-01",
+   "evidence": "none",
+   "finding": "No review of its ready-to-wear construction found; only that it has had a bespoke operation since opening.",
+   "pass": "quick"
+  },
+  "Kilgour": {
+   "checkedAt": "2026-12-01",
+   "evidence": "none",
+   "finding": "No independent review of its ready-to-wear found; brand claims and resale listings only.",
    "pass": "quick"
   }
  },
