@@ -161,8 +161,21 @@
   "sources": []
  },
  "Abercrombie & Fitch": {
-  "reviewedAt": "2026-10-04",
-  "sources": []
+  "reviewedAt": "2026-12-01",
+  "sources": [
+   {
+    "url": "https://www.consumeraffairs.com/retail/abercrombie-fitch.html",
+    "accessed": "2026-12-01"
+   },
+   {
+    "url": "https://ca.style.yahoo.com/11-best-abercrombie-fitch-pieces-141526046.html",
+    "accessed": "2026-12-01"
+   },
+   {
+    "url": "https://thingtesting.com/brands/abercrombie-and-fitch/reviews",
+    "accessed": "2026-12-01"
+   }
+  ]
  },
  "Abraham Moon": {
   "reviewedAt": "2026-11-20",
@@ -552,8 +565,21 @@
   "sources": []
  },
  "Ami Paris": {
-  "reviewedAt": "2026-10-04",
-  "sources": []
+  "reviewedAt": "2026-12-01",
+  "sources": [
+   {
+    "url": "https://breuninger.com/it/en/b/ami/sweater/1001692255/p",
+    "accessed": "2026-12-01"
+   },
+   {
+    "url": "https://fashionclinic.com/products/ami-paris-grey-extrafine-merino-wool-crewneck-sweater-hks866kn00390504",
+    "accessed": "2026-12-01"
+   },
+   {
+    "url": "https://www.harrods.com/en-mn/p/ami-paris-wool-cotton-ami-de-coeur-sweater-000000000007894525",
+    "accessed": "2026-12-01"
+   }
+  ]
  },
  "Amine Bendriouich": {
   "reviewedAt": "2026-11-20",
@@ -2200,8 +2226,21 @@
   "sources": []
  },
  "Calvin Klein": {
-  "reviewedAt": "2026-10-04",
-  "sources": []
+  "reviewedAt": "2026-12-01",
+  "sources": [
+   {
+    "url": "https://www.zappos.com/product/review/7949099/page/3",
+    "accessed": "2026-12-01"
+   },
+   {
+    "url": "https://www.zappos.com/product/review/8649530/page/5",
+    "accessed": "2026-12-01"
+   },
+   {
+    "url": "https://www.macys.com/shop/product/?ID=17766539",
+    "accessed": "2026-12-01"
+   }
+  ]
  },
  "Calvin Luo": {
   "reviewedAt": "2026-11-20",
@@ -2764,8 +2803,25 @@
   "sources": []
  },
  "Columbia": {
-  "reviewedAt": "2026-10-04",
-  "sources": []
+  "reviewedAt": "2026-12-01",
+  "sources": [
+   {
+    "url": "https://gearjunkie.com/product/columbia-womens-titanium-platinum-peak-ii-3l-shell",
+    "accessed": "2026-12-01"
+   },
+   {
+    "url": "https://www.outdoorgearlab.com/reviews/clothing-womens/winter-jacket-womens/columbia-mighty-lite",
+    "accessed": "2026-12-01"
+   },
+   {
+    "url": "https://outdoorgearlab.com/reviews/clothing-mens/ski-jacket/columbia-last-tracks",
+    "accessed": "2026-12-01"
+   },
+   {
+    "url": "https://www.switchbacktravel.com/reviews/columbia-watertight-II",
+    "accessed": "2026-12-01"
+   }
+  ]
  },
  "Combatant Gentlemen": {
   "reviewedAt": "2026-10-10",
@@ -3847,7 +3903,7 @@
   "sources": []
  },
  "Emporio Armani": {
-  "reviewedAt": "2026-10-04",
+  "reviewedAt": "2026-12-01",
   "sources": []
  },
  "Encrypted": {
@@ -3979,8 +4035,17 @@
   "sources": []
  },
  "Eterna": {
-  "reviewedAt": "2026-10-04",
-  "sources": []
+  "reviewedAt": "2026-12-01",
+  "sources": [
+   {
+    "url": "https://www.test.de/Herrenhemden-im-Test-Gute-Businesshemden-schlechte-Arbeitsbedingungen-1435684-5509951/detail/2019227000!1/",
+    "accessed": "2026-12-01"
+   },
+   {
+    "url": "https://www.test.de/Herrenhemden-im-Test-Gute-Businesshemden-schlechte-Arbeitsbedingungen-1435684-0/",
+    "accessed": "2026-12-01"
+   }
+  ]
  },
  "Eternal": {
   "reviewedAt": "2026-10-10",
@@ -6594,8 +6659,17 @@
   "sources": []
  },
  "Kenzo": {
-  "reviewedAt": "2026-10-04",
-  "sources": []
+  "reviewedAt": "2026-12-01",
+  "sources": [
+   {
+    "url": "https://www.selfridges.com/GB/en/product/kenzo-tiger-regular-fit-cotton-jersey-sweatshirt_R00436211/",
+    "accessed": "2026-12-01"
+   },
+   {
+    "url": "https://www.endclothing.com/es/kenzo-tiger-logo-crew-sweat-5sw0054md-98.html",
+    "accessed": "2026-12-01"
+   }
+  ]
  },
  "Kerry Woollen Mills": {
   "reviewedAt": "2026-10-10",
@@ -7107,8 +7181,21 @@
   "sources": []
  },
  "Lee": {
-  "reviewedAt": "2026-10-04",
-  "sources": []
+  "reviewedAt": "2026-12-01",
+  "sources": [
+   {
+    "url": "https://www.zappos.com/product/review/9653904/page/13",
+    "accessed": "2026-12-01"
+   },
+   {
+    "url": "https://shopsavvy.com/reviews-tldr/lee-mens-relaxed-fit-jeans",
+    "accessed": "2026-12-01"
+   },
+   {
+    "url": "https://nz.trustpilot.com/review/lee.com",
+    "accessed": "2026-12-01"
+   }
+  ]
  },
  "Lee Cooper": {
   "reviewedAt": "2026-10-04",
@@ -7637,8 +7724,17 @@
   "sources": []
  },
  "Maison Kitsuné": {
-  "reviewedAt": "2026-10-04",
-  "sources": []
+  "reviewedAt": "2026-12-01",
+  "sources": [
+   {
+    "url": "https://hbx.com/men/brands/maison-kitsune/fox-head-faded-comfort-sweatshirt-black-faded",
+    "accessed": "2026-12-01"
+   },
+   {
+    "url": "https://careofcarl.com/en/maison-kitsune-tonal-fox-head-t-shirt-seine-blue",
+    "accessed": "2026-12-01"
+   }
+  ]
  },
  "Maison Labiche": {
   "reviewedAt": "2026-10-10",
@@ -7742,8 +7838,17 @@
   "sources": []
  },
  "Marc O’Polo": {
-  "reviewedAt": "2026-10-04",
-  "sources": []
+  "reviewedAt": "2026-12-01",
+  "sources": [
+   {
+    "url": "https://www.otto.de/kundenbewertungen/C1716076987/",
+    "accessed": "2026-12-01"
+   },
+   {
+    "url": "https://www.erfahrungen.com/mit/marc-o-polo/",
+    "accessed": "2026-12-01"
+   }
+  ]
  },
  "Marcelo Burlon County of Milan": {
   "reviewedAt": "2026-10-04",
@@ -8616,8 +8721,17 @@
   "sources": []
  },
  "Noah": {
-  "reviewedAt": "2026-10-04",
-  "sources": []
+  "reviewedAt": "2026-12-01",
+  "sources": [
+   {
+    "url": "https://www.insidehook.com/style/noahs-pocket-tees-are-now-made-in-the-u-s-of-a/amp",
+    "accessed": "2026-12-01"
+   },
+   {
+    "url": "https://expertbeacon.com/noah-clothing-review/",
+    "accessed": "2026-12-01"
+   }
+  ]
  },
  "Nobis": {
   "reviewedAt": "2026-10-04",
@@ -9847,8 +9961,17 @@
   "sources": []
  },
  "Quiksilver": {
-  "reviewedAt": "2026-10-04",
-  "sources": []
+  "reviewedAt": "2026-12-01",
+  "sources": [
+   {
+    "url": "https://www.outsideonline.com/outdoor-gear/clothing-apparel/best-boardshorts/?scope=anon",
+    "accessed": "2026-12-01"
+   },
+   {
+    "url": "https://www.quiksilver.com/products/surfsilk-tijuana-19-qsm15bs023-sgsa",
+    "accessed": "2026-12-01"
+   }
+  ]
  },
  "Quince": {
   "reviewedAt": "2026-10-10",
@@ -10916,8 +11039,17 @@
   "sources": []
  },
  "Selected Homme": {
-  "reviewedAt": "2026-10-04",
-  "sources": []
+  "reviewedAt": "2026-12-01",
+  "sources": [
+   {
+    "url": "https://www.galaxus.ch/en/s8/product/selected-homme-woven-blazer-52-suit-23103759",
+    "accessed": "2026-12-01"
+   },
+   {
+    "url": "https://www.galaxus.ch/en/s8/product/selected-homme-plaid-blazer-50-suit-22987966",
+    "accessed": "2026-12-01"
+   }
+  ]
  },
  "Self Edge": {
   "reviewedAt": "2026-10-10",
@@ -11661,8 +11793,21 @@
   "sources": []
  },
  "Superdry": {
-  "reviewedAt": "2026-10-04",
-  "sources": []
+  "reviewedAt": "2026-12-01",
+  "sources": [
+   {
+    "url": "https://www.superdry.com/us/mens/new-in/details/145997/la-zip-hoodie-blue",
+    "accessed": "2026-12-01"
+   },
+   {
+    "url": "https://www.reviews.io/company-reviews/store/superdry/questions-and-answers",
+    "accessed": "2026-12-01"
+   },
+   {
+    "url": "https://ca.trustpilot.com/review/www.superdry.com/us?page=5",
+    "accessed": "2026-12-01"
+   }
+  ]
  },
  "Supply & Demand": {
   "reviewedAt": "2026-11-20",
@@ -11742,8 +11887,17 @@
   "sources": []
  },
  "T.M. Lewin": {
-  "reviewedAt": "2026-10-04",
-  "sources": []
+  "reviewedAt": "2026-12-01",
+  "sources": [
+   {
+    "url": "https://www.reviews.io/company-reviews/store/www-tmlewin-co-uk",
+    "accessed": "2026-12-01"
+   },
+   {
+    "url": "https://ca.trustpilot.com/review/www.tmlewin.co.uk",
+    "accessed": "2026-12-01"
+   }
+  ]
  },
  "T&C Surf Designs": {
   "reviewedAt": "2026-11-20",
@@ -12873,8 +13027,21 @@
   "sources": []
  },
  "Vivienne Westwood": {
-  "reviewedAt": "2026-10-04",
-  "sources": []
+  "reviewedAt": "2026-12-01",
+  "sources": [
+   {
+    "url": "https://www.flannels.com/vivienne-westwood-mens-krall-two-button-cotton-long-sleeve-shirt-553381",
+    "accessed": "2026-12-01"
+   },
+   {
+    "url": "https://www.coggles.com/p/clothing/vivienne-westwood-men-s-classic-short-sleeve-shirt-white/13643949/",
+    "accessed": "2026-12-01"
+   },
+   {
+    "url": "https://www.flannels.com/vivienne-westwood-mens-cotton-cashmere-blend-knitted-short-sleeve-polo-478913",
+    "accessed": "2026-12-01"
+   }
+  ]
  },
  "Viyella": {
   "reviewedAt": "2026-11-20",

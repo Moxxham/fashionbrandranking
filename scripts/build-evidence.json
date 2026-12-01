@@ -1162,6 +1162,156 @@
    "findings": "Polos mostly 55/45 cotton-polyester, lighter than Ralph Lauren's; about a fifth of reviewers dislike the fabric, one found a seam hole after the first wash; others say they don't shrink.",
    "assessedAt": "2026-12-01",
    "pass": "quick"
+  },
+  "Calvin Klein": {
+   "material": 58,
+   "construction": 60,
+   "longevity": 60,
+   "consistency": 56,
+   "evidence": "partial",
+   "findings": "Tee buyers report some batches very thin or sheer and one shrinking unwearably; others say they keep their shape after repeated washing and drying. Quality varies by line and batch.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Abercrombie & Fitch": {
+   "material": 60,
+   "construction": 60,
+   "longevity": 58,
+   "consistency": 56,
+   "evidence": "partial",
+   "findings": "Denim praised for consistent fit and not stretching out with wear; recurring complaints of pilling knits and uneven quality across categories.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Columbia": {
+   "material": 64,
+   "construction": 64,
+   "longevity": 66,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Omni-Tech shells: GearJunkie 8.5/10 for durability and construction (Titanium Platinum Peak II 3L), OutdoorGearLab 7/10 (Mighty Lite) and a Last Tracks membrane working after several years; Switchback finds wet-weather performance below premium shells.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Lee": {
+   "material": 60,
+   "construction": 58,
+   "longevity": 58,
+   "consistency": 56,
+   "evidence": "partial",
+   "findings": "Heavier denim and stitching praised by long-time buyers; recent reports of tearing and weak construction in Relaxed Fit jeans and newer pairs thinner than before.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Ami Paris": {
+   "material": 70,
+   "construction": 64,
+   "longevity": 60,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Knitwear in merino, virgin wool, wool-silk and alpaca blends, made in Italy or Portugal. Retailer listings only.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Superdry": {
+   "material": 58,
+   "construction": 56,
+   "longevity": 58,
+   "consistency": 55,
+   "evidence": "partial",
+   "findings": "Long-time buyers report jacket pockets no longer double-stitched and coming apart, zips jamming and breaking, hoodies shedding fluff; others report shirts in good condition after four years.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Quiksilver": {
+   "material": 60,
+   "construction": 62,
+   "longevity": 60,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Outside credits a boardshort's double-bonded rear seam and welded seams; SurfSilk recycled stretch fabrics. Few owner reviews.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Noah": {
+   "material": 60,
+   "construction": 62,
+   "longevity": 60,
+   "consistency": 58,
+   "evidence": "partial",
+   "findings": "Pocket tees now made in the USA, other pieces in chosen mills and factories (brand); reviews note sizing inconsistencies.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Eterna": {
+   "material": 58,
+   "construction": 60,
+   "longevity": 58,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Stiftung Warentest: business shirt 'befriedigend' (3.1); no damage after 21 washes, holes at the collar points and bubbling at the cuffs after 30; absorbed moisture poorly; non-iron finish still needs ironing.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "T.M. Lewin": {
+   "material": 60,
+   "construction": 58,
+   "longevity": 54,
+   "consistency": 56,
+   "evidence": "partial",
+   "findings": "Since the relaunch, reviews.io buyers (1.8/5) report changed suppliers and shirts ripping at the elbow within two months; brand-site reviews praise fabric and stitching.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Marc O’Polo": {
+   "material": 60,
+   "construction": 58,
+   "longevity": 58,
+   "consistency": 58,
+   "evidence": "partial",
+   "findings": "Buyers mostly praise fabric and comfort, but one reports half his polos developing holes or open seams soon after purchase and another a floppy basic tee.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Selected Homme": {
+   "material": 56,
+   "construction": 60,
+   "longevity": 60,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Blazers in blends of about 52% (recycled) polyester with 26-31% wool, viscose and elastane; the brand cites its own lab tests.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Kenzo": {
+   "material": 62,
+   "construction": 62,
+   "longevity": 60,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Tiger sweatshirts in 100% cotton loopback jersey, made in Portugal. Retailer listings only.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Maison Kitsuné": {
+   "material": 62,
+   "construction": 60,
+   "longevity": 60,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Tees in 180 g organic cotton jersey, sweatshirts in organic cotton fleece, some garment-dyed. Retailer listings only.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Vivienne Westwood": {
+   "material": 64,
+   "construction": 62,
+   "longevity": 60,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Shirts in organic cotton poplin, the Krall made in Italy; knitted polos in cotton or cotton-cashmere. Retailer listings only.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
   }
  },
  "noEvidence": {
@@ -1331,6 +1481,12 @@
    "checkedAt": "2026-12-01",
    "evidence": "weak",
    "finding": "A retailer warns a 100% cotton knit may shrink; otherwise brand claims and SEO pages. No independent review.",
+   "pass": "quick"
+  },
+  "Emporio Armani": {
+   "checkedAt": "2026-12-01",
+   "evidence": "none",
+   "finding": "Only the brand's own store pages; no origin, fabric detail or review found.",
    "pass": "quick"
   }
  },
