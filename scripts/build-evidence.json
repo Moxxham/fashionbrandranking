@@ -712,6 +712,156 @@
    "findings": "Polos in tech jersey and pique (92/8 polyester-spandex); Golf Monthly reviewers call the quality excellent across the range; a 2016 tester found one pique stiff.",
    "assessedAt": "2026-12-01",
    "pass": "quick"
+  },
+  "Arc'teryx": {
+   "material": 86,
+   "construction": 84,
+   "longevity": 78,
+   "consistency": 70,
+   "evidence": "partial",
+   "findings": "Beta AR in Gore-Tex Pro with 80D/40D face fabrics, rated exemplary for durability by OutdoorGearLab, Beta LT 9/10 for durability; about 5% made in its own Vancouver factory, the rest in Asia under its specs; owners report shells lasting 10-20 years, but several report Gore-Tex delamination and seam tape opening after about six years.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Stone Island": {
+   "material": 74,
+   "construction": 66,
+   "longevity": 60,
+   "consistency": 62,
+   "evidence": "partial",
+   "findings": "Garment-dyed technical and natural cloths; quality checks at its own lab in Ravarino, Italy; overshirts (cotton, virgin wool) listed as made in Romania. Permanent Style: the dyeing makes a linen jacket distinctive rather than better. No independent wear reports.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Saint Laurent": {
+   "material": 70,
+   "construction": 64,
+   "longevity": 60,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Leather jackets in 100% lamb or calf leather, made in Italy, cotton-blend linings; tees in cotton or 50/50 cotton-modal made in Italy; jeans 100% cotton. Retailer specs only.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Moncler": {
+   "material": 76,
+   "construction": 68,
+   "longevity": 60,
+   "consistency": 64,
+   "evidence": "partial",
+   "findings": "Down of at least 90% goose down cluster, fill power 710 or more (brand); jackets made in Romania, limited lines in Italy; Gentleman's Gazette found neat, straight seams and no loose threads but average trims.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Canada Goose": {
+   "material": 74,
+   "construction": 70,
+   "longevity": 72,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Down parkas made in Canada; OutdoorGearLab saw no durability issues in three months of testing, owners report parkas holding up for years; lifetime warranty against defects; some buyers and a PureWow writer report repairs and slipping quality control, testers flag sloppy details.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Palace": {
+   "material": 64,
+   "construction": 60,
+   "longevity": 62,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Hoodies in 100% cotton loopback jersey, some heavyweight; a reviewer's tee (made in Vietnam) has not pilled, torn or stretched over time.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Gosha Rubchinskiy": {
+   "material": 58,
+   "construction": 62,
+   "longevity": 60,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Made in France, Italy and Spain; knits in 50/50 wool-acrylic or polyester-cotton, denim 100% cotton; a reader of a 2015 review calls the materials cheap and synthetic.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Levi's": {
+   "material": 60,
+   "construction": 60,
+   "longevity": 60,
+   "consistency": 55,
+   "evidence": "partial",
+   "findings": "Standard 501 in serviceable projectile-loom denim (Gear Patrol), made in Egypt, Mexico and elsewhere; long-time buyers report thinner denim, inconsistent sizing and slipping quality control; selvedge and Made in Japan lines praised.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Helly Hansen": {
+   "material": 70,
+   "construction": 68,
+   "longevity": 70,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Helly Tech shells: OutdoorGearLab 9/10 for durability (Long Belfast), Outdoor Life top marks (Verglas Infinity), Switchback calls the Odin 9 Worlds tough; the Seven J rain jacket only 6/10.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Paul Smith": {
+   "material": 68,
+   "construction": 64,
+   "longevity": 58,
+   "consistency": 58,
+   "evidence": "partial",
+   "findings": "Shirts made in Portugal in poplin and Oxford; mainline suits fused to half-canvas; Trustpilot buyers report buttonhole fabric coming apart after a few wears and lower quality at higher prices.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Lauren Ralph Lauren": {
+   "material": 60,
+   "construction": 56,
+   "longevity": 60,
+   "consistency": 56,
+   "evidence": "partial",
+   "findings": "Blazer buyers split: some praise fabric, others report weak internal structure, cloth that won't hold its shape, hard creases, and sizing that runs both small and big.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Rassvet": {
+   "material": 58,
+   "construction": 58,
+   "longevity": 60,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Tees in midweight cotton; an independent reviewer called one tee subpar quality, in the merch category.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Held": {
+   "material": 70,
+   "construction": 68,
+   "longevity": 62,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Laminated textile jackets certified AA under EN 17092 for abrasion, seam and tear strength; Carese II in 500D Cordura with Pittards leather panels; MotoCAP rated the Imola Flash only 2/10 for abrasion.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Lonsdale": {
+   "material": 56,
+   "construction": 60,
+   "longevity": 60,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Hoodies in polyester-cotton fleece (65/35 or 60/40); a couple of old buyer reviews call them good quality.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Kiprun": {
+   "material": 62,
+   "construction": 60,
+   "longevity": 60,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "220 Triathlon found the Kiprun 900 Rain jacket (polyamide/PU) highly waterproof and breathable. Other apparel known only from Decathlon's own pages.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
   }
  },
  "noEvidence": {
@@ -773,6 +923,54 @@
    "checkedAt": "2026-12-01",
    "evidence": "weak",
    "finding": "Tees in 100% lightweight cotton or 96/4 cotton-elastane, some under Cotton made in Africa; a few retailer reviews say good quality. Nothing on construction or wear.",
+   "pass": "quick"
+  },
+  "Karl Lagerfeld": {
+   "checkedAt": "2026-12-01",
+   "evidence": "weak",
+   "finding": "Only incentivised retailer reviews of shirts (soft, no loose threads, runs large). Nothing on fabric, origin or wear.",
+   "pass": "quick"
+  },
+  "361 Degrees": {
+   "checkedAt": "2026-12-01",
+   "evidence": "none",
+   "finding": "Reviews found cover only its running shoes; nothing on the clothing.",
+   "pass": "quick"
+  },
+  "Erke": {
+   "checkedAt": "2026-12-01",
+   "evidence": "none",
+   "finding": "No review of the clothing found.",
+   "pass": "quick"
+  },
+  "Olympikus": {
+   "checkedAt": "2026-12-01",
+   "evidence": "none",
+   "finding": "No review of the clothing found.",
+   "pass": "quick"
+  },
+  "Topper": {
+   "checkedAt": "2026-12-01",
+   "evidence": "none",
+   "finding": "No review of the clothing found.",
+   "pass": "quick"
+  },
+  "Qiaodan": {
+   "checkedAt": "2026-12-01",
+   "evidence": "weak",
+   "finding": "Only a seller listing: running top in 100% polyester with flat, even stitching. No independent review.",
+   "pass": "quick"
+  },
+  "Velour": {
+   "checkedAt": "2026-12-01",
+   "evidence": "none",
+   "finding": "Searches find a Spanish label of the same name, not the Gothenburg brand; nothing on the Swedish brand's clothing.",
+   "pass": "quick"
+  },
+  "Hellstar": {
+   "checkedAt": "2026-12-01",
+   "evidence": "weak",
+   "finding": "Custom-milled fleece hoodies; the reviews found are SEO filler or brand-adjacent copy, with no independent testing.",
    "pass": "quick"
   }
  },
