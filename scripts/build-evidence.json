@@ -1022,6 +1022,146 @@
    "findings": "Wax jackets with PrimaLoft insulation, technical down quilts, Irish tweed; Countryfile calls the Broadford comfortable and hardwearing; one-year warranty.",
    "assessedAt": "2026-12-01",
    "pass": "quick"
+  },
+  "Schott NYC": {
+   "material": 78,
+   "construction": 76,
+   "longevity": 66,
+   "consistency": 62,
+   "evidence": "partial",
+   "findings": "Perfectos cut and sewn in the USA since 1928 from heavyweight 3-3.5 oz steerhide (US-sourced, tanned in Mexico) or Horween horsehide, drum-dyed with aniline; Gentleman's Gazette notes it names only Horween among suppliers; owners praise the leather, one reports a zip problem.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Barbour": {
+   "material": 68,
+   "construction": 68,
+   "longevity": 62,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Bedale and Beaufort still made in England in 6 oz Sylkoil waxed cotton, newer cuts such as the Ashby made in Moldova; reviewers note high-quality construction; can be re-waxed.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Fred Perry": {
+   "material": 66,
+   "construction": 68,
+   "longevity": 60,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "M12 shirt made in Leicester by UK Piqué and ESP in heavier, coarser 100% cotton piqué, collar and cuffs knitted on old machines and draw-threaded by hand (brand). Other lines' origin not found.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Norse Projects": {
+   "material": 70,
+   "construction": 64,
+   "longevity": 60,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Knitwear made in Italy in merino lambswool, shirting in organic cotton made in Portugal, Pertex Quantum and Polartec High Loft technical pieces, RDS down; some pieces made in China or North Macedonia. Brand and retailer pages only.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Pringle of Scotland": {
+   "material": 72,
+   "construction": 64,
+   "longevity": 60,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Cashmere knitwear, some knitted in Scotland (labelled per product), milled finish. Brand pages only.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Belstaff": {
+   "material": 66,
+   "construction": 64,
+   "longevity": 62,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Trialmaster in hand-waxed cotton that can be re-waxed; Gentleman's Gazette notes standard YKK zips; webBikeWorld found the waxed cloth traps moisture.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Ted Baker": {
+   "material": 62,
+   "construction": 62,
+   "longevity": 60,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Endurance suits half-canvassed (StyleForum); Nathan Tailors and forum users place it as a mid-tier fashion suit, decent but not exceptional construction; shirts in 100% cotton.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Hugo Boss": {
+   "material": 68,
+   "construction": 62,
+   "longevity": 60,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Mainline suits fused or half-canvas (one Italian-made suit in Reda wool listed as fused); only a limited full-canvas edition, made in Germany. No independent wear reports.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Tommy Hilfiger": {
+   "material": 60,
+   "construction": 60,
+   "longevity": 60,
+   "consistency": 56,
+   "evidence": "partial",
+   "findings": "Polo buyers split: many praise strong fabric that holds up through washing; others report a collar lining bleeding after a cold wash, cheap-feeling cloth and sizes running small.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Hackett": {
+   "material": 68,
+   "construction": 64,
+   "longevity": 60,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Suiting cloths woven in England and Italy, garments made in several countries; top blazers have hand pick-stitched lapels (brand); buyers say sizes run small.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Gallery Dept.": {
+   "material": 62,
+   "construction": 64,
+   "longevity": 60,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Flare jeans made in Los Angeles in 100% cotton non-stretch denim, reworked and hand-painted in its own studio. No independent wear reports.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Happy Socks": {
+   "material": 58,
+   "construction": 58,
+   "longevity": 54,
+   "consistency": 56,
+   "evidence": "partial",
+   "findings": "Cotton with polyamide/polyester; Trustpilot and Thingtesting reviewers report newer pairs thinner, fraying, pilling and holing after a few wears.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Crew Clothing": {
+   "material": 62,
+   "construction": 60,
+   "longevity": 60,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Merino and organic cotton knits; Golf Monthly rated the Bunker Tech half-zip excellent; retailer reviews mostly praise quality, a few say it could be better.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "US Polo Assn": {
+   "material": 56,
+   "construction": 58,
+   "longevity": 60,
+   "consistency": 57,
+   "evidence": "partial",
+   "findings": "Polos mostly 55/45 cotton-polyester, lighter than Ralph Lauren's; about a fifth of reviewers dislike the fabric, one found a seam hole after the first wash; others say they don't shrink.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
   }
  },
  "noEvidence": {
@@ -1179,6 +1319,18 @@
    "checkedAt": "2026-12-01",
    "evidence": "weak",
    "finding": "Snow jackets with TPU membranes and recycled Repreve fabric, reinforced pant hems: brand and retailer claims only.",
+   "pass": "quick"
+  },
+  "Ciele Athletics": {
+   "checkedAt": "2026-12-01",
+   "evidence": "none",
+   "finding": "Reviews found cover only its caps; nothing on the running clothing.",
+   "pass": "quick"
+  },
+  "Scotch & Soda": {
+   "checkedAt": "2026-12-01",
+   "evidence": "weak",
+   "finding": "A retailer warns a 100% cotton knit may shrink; otherwise brand claims and SEO pages. No independent review.",
    "pass": "quick"
   }
  },
