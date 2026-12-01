@@ -862,6 +862,166 @@
    "findings": "220 Triathlon found the Kiprun 900 Rain jacket (polyamide/PU) highly waterproof and breathable. Other apparel known only from Decathlon's own pages.",
    "assessedAt": "2026-12-01",
    "pass": "quick"
+  },
+  "Kenneth Cole": {
+   "material": 60,
+   "construction": 60,
+   "longevity": 62,
+   "consistency": 56,
+   "evidence": "partial",
+   "findings": "Dress shirts in cotton-poly or 96/4 cotton-elastane; most buyers say they keep their form after washing, but some report near-transparent cloth, loose threads at collar and cuffs, and sizing that runs inconsistent.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "TU": {
+   "material": 60,
+   "construction": 60,
+   "longevity": 57,
+   "consistency": 56,
+   "evidence": "partial",
+   "findings": "Buyers report a garment shrinking despite a cold wash and line drying, a tee rated 1/5 for quality, and sizing off; others say menswear basics are well made and wash well.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Boohoo Man": {
+   "material": 54,
+   "construction": 56,
+   "longevity": 52,
+   "consistency": 54,
+   "evidence": "partial",
+   "findings": "Recurring Trustpilot reports of poor cloth, pilling after a single wear and sweatpants looking worn after a couple of washes; a minority say good for the money.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Tchibo": {
+   "material": 60,
+   "construction": 56,
+   "longevity": 62,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Stiftung Warentest: a men's outdoor jacket resisted abrasion and sunlight but let water through ('schlechte Qualität'); a merino shirt rated befriedigend overall.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Corgi Socks": {
+   "material": 66,
+   "construction": 66,
+   "longevity": 56,
+   "consistency": 58,
+   "evidence": "partial",
+   "findings": "Knitted in Wales by a family firm, reinforced heels and toes; wool socks praised, but several recent buyers report pairs ripping after one wear and cotton styles wearing fast.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Pantherella": {
+   "material": 68,
+   "construction": 64,
+   "longevity": 64,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Merino (61/39 with nylon) and Egyptian cotton lisle, reinforced heels and toes, long made in Leicester (buyers say some production has moved to Italy); many reviewers say pairs last years, some cashmere pairs hole quickly.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Bresciani": {
+   "material": 68,
+   "construction": 68,
+   "longevity": 58,
+   "consistency": 58,
+   "evidence": "partial",
+   "findings": "Made in its own factory in Spirano, Italy (Permanent Style visit), reinforced toes and heels; a 2011 review found pairs stopped staying up after five months, and retailers report loose threads on heavier models and early wear on tight cottons.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Le Chameau": {
+   "material": 66,
+   "construction": 64,
+   "longevity": 62,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Country jacket in 100% cotton with Halley Stevenson dry wax and moleskin collar; LCM5 field jacket waterproof with PrimaLoft and reinforced pockets; Gunmart calls the clothing hard-wearing.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Berluti": {
+   "material": 76,
+   "construction": 70,
+   "longevity": 60,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Knit jackets made in Italy in RWS wool, cashmere-virgin wool double face and cashmere-silk, some knitted from two threads for a contrasting inside; brand care and repair service. Brand and retailer pages only.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "AllSaints": {
+   "material": 62,
+   "construction": 64,
+   "longevity": 58,
+   "consistency": 58,
+   "evidence": "partial",
+   "findings": "Leather jackets mostly in lamb or sheepskin; the Cora moved from cowhide to sheepskin at the same price; reviewers find hardware and stitching solid; jackets run very small.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Aigle": {
+   "material": 66,
+   "construction": 64,
+   "longevity": 60,
+   "consistency": 62,
+   "evidence": "partial",
+   "findings": "MTD and Gore-Tex membranes with taped seams (one parka rated 28,000 mm); the brand says it tests every piece under artificial rain; Bonne Gueule notes its reputation for outerwear.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "G-Star Raw": {
+   "material": 60,
+   "construction": 60,
+   "longevity": 62,
+   "consistency": 58,
+   "evidence": "partial",
+   "findings": "Owners on Trustpilot and retailers generally praise durability and detailing; some report quality and sizing not matching the chart. No independent test.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Napapijri": {
+   "material": 60,
+   "construction": 60,
+   "longevity": 64,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Rainforest jacket in 100% polyamide with polyester padding; an owner says it is still their main jacket after eight years, though the waist cord loosened after four.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Mads Nørgaard": {
+   "material": 62,
+   "construction": 60,
+   "longevity": 60,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Organic and BCI cotton, linen, wool; made by suppliers in about 12 countries (China, Denmark, Portugal, Turkey, Greece); buyers say the cloth holds up after washing.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Ferragamo": {
+   "material": 66,
+   "construction": 64,
+   "longevity": 60,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Shirts made in Italy in cotton or 65/35 cotton-silk; knitted polos in viscose or wool, made in Italy. Retailer listings only.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Dubarry": {
+   "material": 64,
+   "construction": 62,
+   "longevity": 63,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Wax jackets with PrimaLoft insulation, technical down quilts, Irish tweed; Countryfile calls the Broadford comfortable and hardwearing; one-year warranty.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
   }
  },
  "noEvidence": {
@@ -971,6 +1131,54 @@
    "checkedAt": "2026-12-01",
    "evidence": "weak",
    "finding": "Custom-milled fleece hoodies; the reviews found are SEO filler or brand-adjacent copy, with no independent testing.",
+   "pass": "quick"
+  },
+  "J by Jasper Conran": {
+   "checkedAt": "2026-12-01",
+   "evidence": "none",
+   "finding": "No review of the Debenhams line found.",
+   "pass": "quick"
+  },
+  "Meltin’Pot": {
+   "checkedAt": "2026-12-01",
+   "evidence": "none",
+   "finding": "No review of the jeans found.",
+   "pass": "quick"
+  },
+  "Patrick": {
+   "checkedAt": "2026-12-01",
+   "evidence": "none",
+   "finding": "Only retailer listings (cotton/polyamide cagoules, a quilted puffer); no review of the clothing.",
+   "pass": "quick"
+  },
+  "Rocha.John Rocha": {
+   "checkedAt": "2026-12-01",
+   "evidence": "none",
+   "finding": "Only launch coverage of the Debenhams line; no review of the clothing.",
+   "pass": "quick"
+  },
+  "Lyle & Scott": {
+   "checkedAt": "2026-12-01",
+   "evidence": "weak",
+   "finding": "Knitted polos in 55/45 acrylic-cotton or cotton-merino; Golf Monthly and National Club Golfer praise comfort and fit. Nothing on construction or wear.",
+   "pass": "quick"
+  },
+  "Cedarwood State": {
+   "checkedAt": "2026-12-01",
+   "evidence": "weak",
+   "finding": "Nothing on the label itself; Primark, which sells it, says most of its clothing is wash-tested towards 45 washes.",
+   "pass": "quick"
+  },
+  "Diesel": {
+   "checkedAt": "2026-12-01",
+   "evidence": "weak",
+   "finding": "Affiliate guides praise the denim; one listing calls a Buster style thin. No origin or independent test found.",
+   "pass": "quick"
+  },
+  "O’Neill": {
+   "checkedAt": "2026-12-01",
+   "evidence": "weak",
+   "finding": "Snow jackets with TPU membranes and recycled Repreve fabric, reinforced pant hems: brand and retailer claims only.",
    "pass": "quick"
   }
  },
