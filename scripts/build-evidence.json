@@ -2052,6 +2052,76 @@
    "findings": "Telegraph and Footy Headlines report clubs' and fans' complaints of ripping kits, logos falling off and manufacturing defects (2022-24), with Newcastle and others leaving; lifestyle buyers on Trustpilot are more positive.",
    "assessedAt": "2026-12-01",
    "pass": "quick"
+  },
+  "Les Deux": {
+   "material": 60,
+   "construction": 62,
+   "longevity": 62,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Trustpilot buyers often praise durability and consistent fit across repeat orders; Fashion Beans notes tonal buttons, curved hems and box-pleat backs. No independent wear test.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Palm Angels": {
+   "material": 62,
+   "construction": 62,
+   "longevity": 60,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Hoodies and tees in 100% cotton jersey or fleece, made in Italy (some tees in Portugal). Retailer listings only.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "White Stuff": {
+   "material": 62,
+   "construction": 60,
+   "longevity": 64,
+   "consistency": 57,
+   "evidence": "partial",
+   "findings": "Buyers report shirts washing well and tees and sweatshirts still worn after 20 years; sizing complaints are common and one finds a brushed-cotton shirt barely thicker than cheaper ones.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Joules": {
+   "material": 62,
+   "construction": 60,
+   "longevity": 64,
+   "consistency": 57,
+   "evidence": "partial",
+   "findings": "Owners report polos and jumpers still going strong after about 15 years; one long-time polo buyer hit a quality-control problem; some tailoring in wool-polyester blends.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Billabong": {
+   "material": 60,
+   "construction": 60,
+   "longevity": 62,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Pack Hacker found the Crossfire X submersible shorts lasted well for the price; boardshorts in recycled polyester with DWR. Few owner reviews.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Nautica": {
+   "material": 60,
+   "construction": 58,
+   "longevity": 60,
+   "consistency": 55,
+   "evidence": "partial",
+   "findings": "Cotton polos said to hold up after washing, but buyers report heavy shrinkage, crooked stitching, colour differing between shirts in one order and inconsistent sizing.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Armani Exchange": {
+   "material": 62,
+   "construction": 60,
+   "longevity": 60,
+   "consistency": 58,
+   "evidence": "partial",
+   "findings": "Pima cotton tees said to keep shape and colour through washes; a buyer's jeans zip broke within 15 days.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
   }
  },
  "noEvidence": {
@@ -2311,6 +2381,12 @@
    "checkedAt": "2026-12-01",
    "evidence": "weak",
    "finding": "Polyester borg fleeces; a 1990s US-made fleece rated well by a resale seller. No current review.",
+   "pass": "quick"
+  },
+  "True Religion": {
+   "checkedAt": "2026-12-01",
+   "evidence": "weak",
+   "finding": "Now made in Mexico, China and elsewhere; a 2015 class action concerned 'Made in USA' labels on items with foreign parts. Nothing on build or wear.",
    "pass": "quick"
   }
  },
