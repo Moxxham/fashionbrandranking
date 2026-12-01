@@ -1522,6 +1522,166 @@
    "findings": "Made in Italy, with its own family mill; wool-silk knits and Loro Piana Storm System jackets; a resale seller praises workmanship and trims.",
    "assessedAt": "2026-12-01",
    "pass": "quick"
+  },
+  "Woolrich": {
+   "material": 72,
+   "construction": 66,
+   "longevity": 62,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Arctic Parka in 60/40 cotton-nylon Ramar shell with 750-fill 90/10 down; an owner after two winters calls it robust and worth it (Bonne Gueule), early owners find it well constructed, one says the zip could be smoother.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Folk": {
+   "material": 64,
+   "construction": 64,
+   "longevity": 60,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Much of the range made in Portugal (some in China), cloth from mills in England, Ireland, Portugal, India and Japan. Brand and retailer pages only.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Mackage": {
+   "material": 66,
+   "construction": 62,
+   "longevity": 58,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Down coats with Japanese nylon and polyester shells, made in Eastern Europe and China, lifetime warranty (Camino Adventures); owners praise warmth but report shell fabric wearing and staining.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Falke": {
+   "material": 66,
+   "construction": 66,
+   "longevity": 62,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Wool-synthetic blends: Advnture found the SK2 more durable than higher-wool rivals with solid construction, The Great Outdoors calls the TK2 durable wash after wash; buyers report high wear on TK1 and thinner TK5.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Edwin": {
+   "material": 72,
+   "construction": 66,
+   "longevity": 60,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Made in Japan line in Kaihara and Kuroki denims (12.5 oz left-hand twill, 14 oz selvedge); other lines made elsewhere. Retailer copy and one Heddels wear report.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Berghaus": {
+   "material": 66,
+   "construction": 64,
+   "longevity": 62,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Countryfile found the MTN Guide Hyper Alpha relatively durable but doubted the very thin Hyper 140; UKC's Paclite test held up to prolonged rain; free repair service.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Colmar": {
+   "material": 64,
+   "construction": 60,
+   "longevity": 60,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Ski jackets rated 15,000-20,000 mm waterproof with recycled synthetic padding. Retailer specs only.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Derek Rose": {
+   "material": 66,
+   "construction": 62,
+   "longevity": 60,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Pyjamas in 100% cotton or modal-elastane jersey, some made in the Czech Republic; buyers describe high-quality garments.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Rains": {
+   "material": 58,
+   "construction": 60,
+   "longevity": 56,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "PU-coated polyester (4,000-5,000 mm); reports of coating peeling or cracking over time and shoulder seams leaking in prolonged rain.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Nobis": {
+   "material": 66,
+   "construction": 62,
+   "longevity": 60,
+   "consistency": 57,
+   "evidence": "partial",
+   "findings": "Parkas made in China; owners call them well made and warm, some find the shell stiff; a Trustpilot buyer was let down on unboxing and another describes messy, uneven trim.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Aquascutum": {
+   "material": 62,
+   "construction": 60,
+   "longevity": 60,
+   "consistency": 56,
+   "evidence": "partial",
+   "findings": "Its Corby factory closed in 2012; most of the range is now made under licence by varying makers; owners prize older made-in-England cotton coats and a long-time buyer says quality isn't what it was.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "NN07": {
+   "material": 60,
+   "construction": 58,
+   "longevity": 54,
+   "consistency": 56,
+   "evidence": "partial",
+   "findings": "Made in Portugal or China (Bonne Gueule); Trustpilot buyers report chinos tearing in under five wears and hoodies worse than high-street ones, others call quality excellent.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Champion": {
+   "material": 64,
+   "construction": 64,
+   "longevity": 66,
+   "consistency": 56,
+   "evidence": "partial",
+   "findings": "Reverse Weave in heavyweight fleece; owners report pieces over ten years old still good and never shrinking; recent buyers report lighter fabric, poorly made bands and a cheap zip.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Alpha Industries": {
+   "material": 62,
+   "construction": 64,
+   "longevity": 62,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "MA-1 buyers praise workmanship and robust zips; most made in Asia, a few models in the USA; one owner puts current jackets at 90% of the old US-made ones.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Orlebar Brown": {
+   "material": 64,
+   "construction": 68,
+   "longevity": 68,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "OB Classic swim shorts guaranteed for five years with repair or replacement, built from 60+ components in recycled fabric; owners report pairs lasting years without fading.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Theory": {
+   "material": 66,
+   "construction": 58,
+   "longevity": 60,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Suits in Italian virgin wool with elastane, made in China; mostly fused or mixed construction rather than canvas (Nathan Tailors, a competitor); buyers praise fit.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
   }
  },
  "noEvidence": {
