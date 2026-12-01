@@ -1312,6 +1312,76 @@
    "findings": "Shirts in organic cotton poplin, the Krall made in Italy; knitted polos in cotton or cotton-cashmere. Retailer listings only.",
    "assessedAt": "2026-12-01",
    "pass": "quick"
+  },
+  "Joshua Ellis": {
+   "material": 80,
+   "construction": 72,
+   "longevity": 62,
+   "consistency": 66,
+   "evidence": "partial",
+   "findings": "Yorkshire cashmere mill: every inch of cloth inspected and faults mended by hand, teasel-brushed and steam-finished (Robb Report); weaves for Burberry, Ralph Lauren and Chanel; buyers praise strength and softness.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Armedangels": {
+   "material": 62,
+   "construction": 58,
+   "longevity": 58,
+   "consistency": 57,
+   "evidence": "partial",
+   "findings": "GOTS organic cotton jersey (150-210 g/m²); tees praised, but buyers report wool-cotton knits pilling within a week, stains and a torn buttonhole on a new shirt.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Original Penguin": {
+   "material": 62,
+   "construction": 62,
+   "longevity": 58,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Polos in 100% cotton piqué or Tencel blends; National Club Golfer 4/5, 'very high quality'; Zappos buyers warn the Earl shrinks in the dryer.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "French Connection": {
+   "material": 60,
+   "construction": 60,
+   "longevity": 62,
+   "consistency": 58,
+   "evidence": "partial",
+   "findings": "Reviews.io buyers say garments wash well and keep shape and colour; a long-time customer calls the sizing a minefield.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Guess": {
+   "material": 58,
+   "construction": 60,
+   "longevity": 60,
+   "consistency": 58,
+   "evidence": "partial",
+   "findings": "Jeans mostly well reviewed, with a few complaints of stitching and sizing; a tee buyer notes it is not heavy cotton.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Michael Kors": {
+   "material": 62,
+   "construction": 58,
+   "longevity": 60,
+   "consistency": 57,
+   "evidence": "partial",
+   "findings": "Leather jackets praised for soft leather but zips called cheap; a buyer found a wool coat lacking structure, another a hole in a puffer.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Duvetica": {
+   "material": 72,
+   "construction": 60,
+   "longevity": 60,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Down jackets filled 90/10 down, 800 fill power; models listed as made in Vietnam. Retailer listings only.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
   }
  },
  "noEvidence": {
@@ -1487,6 +1557,60 @@
    "checkedAt": "2026-12-01",
    "evidence": "none",
    "finding": "Only the brand's own store pages; no origin, fabric detail or review found.",
+   "pass": "quick"
+  },
+  "John Lewis": {
+   "checkedAt": "2026-12-01",
+   "evidence": "weak",
+   "finding": "Only the retailer's own copy (basics 'built to last', BCI cotton in ANYDAY) and a single 5-star listing review.",
+   "pass": "quick"
+  },
+  "OshKosh B’gosh": {
+   "checkedAt": "2026-12-01",
+   "evidence": "weak",
+   "finding": "Reviews found cover children's overalls only (thick denim, double stitching, metal hardware; one colour bleed). Nothing on adult clothing.",
+   "pass": "quick"
+  },
+  "Douglas Hayward": {
+   "checkedAt": "2026-12-01",
+   "evidence": "none",
+   "finding": "No review of the house found.",
+   "pass": "quick"
+  },
+  "Bernard Weatherill": {
+   "checkedAt": "2026-12-01",
+   "evidence": "none",
+   "finding": "No review found; the house now appears to sit within Kilgour.",
+   "pass": "quick"
+  },
+  "Joop!": {
+   "checkedAt": "2026-12-01",
+   "evidence": "weak",
+   "finding": "Jackets from pure Super 110s wool to blends with 35% acrylic, made by Strellson. No review of make or wear.",
+   "pass": "quick"
+  },
+  "Camel Active": {
+   "checkedAt": "2026-12-01",
+   "evidence": "weak",
+   "finding": "Retailer buyers praise fit and finish of recycled-polyester jackets; the brand says it tests material samples. No independent test.",
+   "pass": "quick"
+  },
+  "Weekend Offender": {
+   "checkedAt": "2026-12-01",
+   "evidence": "weak",
+   "finding": "Nylon jackets with DWR coating (retailer blog). No review of make or wear.",
+   "pass": "quick"
+  },
+  "Paul Costelloe": {
+   "checkedAt": "2026-12-01",
+   "evidence": "none",
+   "finding": "No review of the clothing found.",
+   "pass": "quick"
+  },
+  "Marshall Artist": {
+   "checkedAt": "2026-12-01",
+   "evidence": "weak",
+   "finding": "Nylon overshirts; small-sample retailer ratings (4.7/5). No review of make or wear.",
    "pass": "quick"
   }
  },
