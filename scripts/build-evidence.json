@@ -1682,6 +1682,156 @@
    "findings": "Suits in Italian virgin wool with elastane, made in China; mostly fused or mixed construction rather than canvas (Nathan Tailors, a competitor); buyers praise fit.",
    "assessedAt": "2026-12-01",
    "pass": "quick"
+  },
+  "DAKS": {
+   "material": 64,
+   "construction": 62,
+   "longevity": 60,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "UK factory at Larkhall closed in 2000; a Made in UK range of tailoring and outerwear since 2022 and 30-gauge knitwear made in England with John Smedley; Asian stores also sell Japanese licensed products.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Montane": {
+   "material": 66,
+   "construction": 66,
+   "longevity": 62,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Advnture found the Alpine Resolve's 80-denier shoulder, hip and elbow panels abrasion resistant; reviewers call the Solution very durable in feel; OutdoorsMagic says the Fleet isn't built for long-term durability.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Dsquared2": {
+   "material": 60,
+   "construction": 62,
+   "longevity": 60,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Jeans in 98-99% cotton stretch denim, made in Italy or Albania by model. Retailer listings only.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Dickies": {
+   "material": 60,
+   "construction": 64,
+   "longevity": 74,
+   "consistency": 62,
+   "evidence": "partial",
+   "findings": "874 work pants in 8.5 oz poly-cotton twill; across about 25,000 ratings owners describe years of hard daily use, one wearing them for 30 years, with wear eventually showing at the seat.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Gant": {
+   "material": 60,
+   "construction": 58,
+   "longevity": 60,
+   "consistency": 56,
+   "evidence": "partial",
+   "findings": "Oxford shirts in cotton (some organic); retailer buyers split, with reports of flimsy cloth, collars lacking body and washed-out colour alongside praise for fit.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Parajumpers": {
+   "material": 68,
+   "construction": 62,
+   "longevity": 60,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Down jackets filled 90/10 duck down with nylon ripstop shells; made in China, Indonesia or Italy depending on model. Retailer listings and retailer guides only.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "7 For All Mankind": {
+   "material": 62,
+   "construction": 62,
+   "longevity": 58,
+   "consistency": 58,
+   "evidence": "partial",
+   "findings": "Buyers of men's slim straight jeans praise materials and stitching but report inconsistent sizing; others report holes after under six months where older pairs lasted years.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Wrangler": {
+   "material": 62,
+   "construction": 62,
+   "longevity": 68,
+   "consistency": 56,
+   "evidence": "partial",
+   "findings": "Cowboy Cut in thick denim (GearJunkie: work jeans that will last); owners wear pairs for years until holed; some recent buyers report slipping quality control and inconsistent sizing.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Olymp": {
+   "material": 58,
+   "construction": 60,
+   "longevity": 56,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Stiftung Warentest: Luxor business shirt collar tips worn after 21 washes and holed after 30, not opaque, quick to iron; Stern and F.A.Z. 2026 named it the best non-iron shirt, keeping shape after ten washes.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Reiss": {
+   "material": 60,
+   "construction": 62,
+   "longevity": 62,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Blazers in wool blends with polyester, nylon or acrylic; Permanent Style (2009) found the cloth good and the handiwork standing up well over time.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Jack Wolfskin": {
+   "material": 62,
+   "construction": 58,
+   "longevity": 62,
+   "consistency": 54,
+   "evidence": "partial",
+   "findings": "Stiftung Warentest 2020: JWP Shell 'ausreichend' (3.9) with good durability but the shirt beneath soaked, Jack Wolfskin saying seam tape came loose after about three washes in some batches; Weiltal 2L weak in rain tests; Outdoor-Magazin rated the Go Hike very good.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Paige": {
+   "material": 60,
+   "construction": 60,
+   "longevity": 62,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Transcend stretch denim said not to bag out; a blogger reports no wear despite heavy use. Few men's reviews.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Rip Curl": {
+   "material": 64,
+   "construction": 62,
+   "longevity": 62,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Boardshorts with stretch Cordura in the waistband and seat (3-2-One, S-Series); Empire Ave expects them to outlast typical tech trunks; three-month warranty.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Fay": {
+   "material": 64,
+   "construction": 62,
+   "longevity": 60,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Jackets made in Italy, double-front styles in virgin wool with down or in polyamide. Retailer listings only.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Henri Lloyd": {
+   "material": 66,
+   "construction": 64,
+   "longevity": 60,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Yachting World rated the Dynamic waterproof brilliant for everyday sailing and the Elite Therm very warm; the Elite Offshore uses DRI PRO fabric. Brand-site buyers praise build.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
   }
  },
  "noEvidence": {
@@ -1923,6 +2073,12 @@
    "checkedAt": "2026-12-01",
    "evidence": "none",
    "finding": "No independent review of its ready-to-wear found; brand claims and resale listings only.",
+   "pass": "quick"
+  },
+  "Replay": {
+   "checkedAt": "2026-12-01",
+   "evidence": "weak",
+   "finding": "Hyperflex jeans in cotton-elastane or cotton-polyester-elastane; retailer claims of shape retention only.",
    "pass": "quick"
   }
  },
