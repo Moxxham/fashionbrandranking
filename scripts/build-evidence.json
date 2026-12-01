@@ -1832,6 +1832,146 @@
    "findings": "Yachting World rated the Dynamic waterproof brilliant for everyday sailing and the Elite Therm very warm; the Elite Offshore uses DRI PRO fabric. Brand-site buyers praise build.",
    "assessedAt": "2026-12-01",
    "pass": "quick"
+  },
+  "Thomas Pink": {
+   "material": 64,
+   "construction": 60,
+   "longevity": 56,
+   "consistency": 58,
+   "evidence": "partial",
+   "findings": "Shirts partly in Thomas Mason cloth; forum owners say quality fell after production left Ireland, report collar points fading and shirts wearing poorly; Gentleman's Gazette graded older shirts B-/C+.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Spyder": {
+   "material": 66,
+   "construction": 64,
+   "longevity": 62,
+   "consistency": 57,
+   "evidence": "partial",
+   "findings": "Gore-Tex ski shells; an owner finds zips and fabric high quality, OutdoorGearLab rates the Leader above budget jackets though its synthetic fill won't outlast down; one buyer's hood rivet came off on day one.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Percival": {
+   "material": 60,
+   "construction": 60,
+   "longevity": 60,
+   "consistency": 55,
+   "evidence": "partial",
+   "findings": "Originally UK-made; shirts now made in Vietnam, knitwear in Portugal, some outerwear in London; Trustpilot buyers report inconsistent quality and fit and poor zips.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Seidensticker": {
+   "material": 58,
+   "construction": 58,
+   "longevity": 50,
+   "consistency": 58,
+   "evidence": "partial",
+   "findings": "Stiftung Warentest: Chambray business shirt 'befriedigend' (3.3) but durability only 'ausreichend' (3.6), collar points holed after 21 washes, poor sweat absorption; an earlier test failed its collars for durability.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Eddie Bauer": {
+   "material": 64,
+   "construction": 60,
+   "longevity": 62,
+   "consistency": 56,
+   "evidence": "partial",
+   "findings": "OutdoorGearLab found a Sun Valley down shell more durable than expected (7/10), Blister called the EverTherm face fabric hard-wearing (both 2018); recent buyers report a shoulder seam failing and down escaping, and quality below earlier jackets.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Peuterey": {
+   "material": 68,
+   "construction": 62,
+   "longevity": 58,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Down jackets filled 90-100% down (RDS), some made in Italy; one owner reports the fill clumping after two winters.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Save the Duck": {
+   "material": 58,
+   "construction": 60,
+   "longevity": 60,
+   "consistency": 58,
+   "evidence": "partial",
+   "findings": "Recycled polyester shells with synthetic fill; a Backcountry reviewer finds the build surprisingly nice, a Trustpilot buyer reports a construction defect.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Didriksons": {
+   "material": 64,
+   "construction": 64,
+   "longevity": 60,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "All waterproof garments taped or welded, rated 5,000-15,000 mm to EN ISO 811 (brand); reviewers find them waterproof in ordinary rain, hoods and cuffs weaker in wind.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Moose Knuckles": {
+   "material": 66,
+   "construction": 64,
+   "longevity": 56,
+   "consistency": 56,
+   "evidence": "partial",
+   "findings": "Parkas made in its own Winnipeg factories; one owner's armpit stitching opened in the second winter and the warranty claim was refused, another calls quality shoddy; others find them well made.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Holubar": {
+   "material": 66,
+   "construction": 60,
+   "longevity": 60,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Jackets in Italian Limonta shells and linings and Tessile laminated cotton, duck down fill. Retailer listings only.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "North Sails": {
+   "material": 66,
+   "construction": 62,
+   "longevity": 60,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Knits in 100% merino (12-gauge), made in Italy; polos in organic Pima cotton. Brand pages only.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Pepe Jeans": {
+   "material": 60,
+   "construction": 62,
+   "longevity": 62,
+   "consistency": 58,
+   "evidence": "partial",
+   "findings": "Trustpilot buyers say jeans last a long time; one reports red dye coming off; the brand cites bartacks at stress points; sizing reports conflict.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Refrigiwear": {
+   "material": 62,
+   "construction": 58,
+   "longevity": 56,
+   "consistency": 56,
+   "evidence": "partial",
+   "findings": "Workwear in ripstop coated nylon with abrasion patches; buyers praise warmth but report zips breaking within a week or a month.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "COS": {
+   "material": 60,
+   "construction": 60,
+   "longevity": 56,
+   "consistency": 55,
+   "evidence": "partial",
+   "findings": "Thingtesting reviewers (about 3.5/5) report inconsistent quality between seasons, thin coats and fragile men's tees, alongside praise for thick opaque tees.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
   }
  },
  "noEvidence": {
@@ -2079,6 +2219,18 @@
    "checkedAt": "2026-12-01",
    "evidence": "weak",
    "finding": "Hyperflex jeans in cotton-elastane or cotton-polyester-elastane; retailer claims of shape retention only.",
+   "pass": "quick"
+  },
+  "Ben Sherman": {
+   "checkedAt": "2026-12-01",
+   "evidence": "weak",
+   "finding": "Reviews mention shirts washing well and fitting; The Adult Man found quality short of the price. Nothing on fabric or make.",
+   "pass": "quick"
+  },
+  "Penfield": {
+   "checkedAt": "2026-12-01",
+   "evidence": "weak",
+   "finding": "Polyester borg fleeces; a 1990s US-made fleece rated well by a resale seller. No current review.",
    "pass": "quick"
   }
  },
