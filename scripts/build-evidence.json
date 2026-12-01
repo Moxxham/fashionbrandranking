@@ -1972,6 +1972,86 @@
    "findings": "Thingtesting reviewers (about 3.5/5) report inconsistent quality between seasons, thin coats and fragile men's tees, alongside praise for thick opaque tees.",
    "assessedAt": "2026-12-01",
    "pass": "quick"
+  },
+  "Under Armour": {
+   "material": 58,
+   "construction": 58,
+   "longevity": 56,
+   "consistency": 55,
+   "evidence": "partial",
+   "findings": "Fleece hoodies: buyers report pilling and picking on first wear, shedding after one wash and a small cuff hole after one wash; a reviewer's Rival Fleece showed no pilling after a month of weekly washes.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Craghoppers": {
+   "material": 62,
+   "construction": 66,
+   "longevity": 66,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Which? scored its walking trousers 80%; OutdoorsMagic found the Kiwi Pro II's reinforced knee, seat and calf panels durable on rocky ground; The Great Outdoors notes heel tape on the Expedition; lifetime guarantee on the Ascent overtrousers.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Fat Face": {
+   "material": 62,
+   "construction": 60,
+   "longevity": 60,
+   "consistency": 57,
+   "evidence": "partial",
+   "findings": "Buyers praise well-made, heavyweight polos; reviews.io (3.5/5) buyers report colour bleeding in early washes and quality declining.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Jaeger": {
+   "material": 66,
+   "construction": 60,
+   "longevity": 60,
+   "consistency": 55,
+   "evidence": "partial",
+   "findings": "M&S-sold Jaeger in pure wool, Italian wool and merino-silk; buyers praise cloth but report a knit arriving holed, a blazer not fully lined, sizing varying within one order, and a buyer since the 1970s says standards have slipped.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Saxx": {
+   "material": 62,
+   "construction": 60,
+   "longevity": 56,
+   "consistency": 56,
+   "evidence": "partial",
+   "findings": "Andrew Skurka wore Kinetic boxer briefs for years and Cleverhiker rated the merino-nylon Quest durable, but retailer summaries report DropTemp mesh holing within months and Vibe seams failing in 6-12 months.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Stance": {
+   "material": 58,
+   "construction": 58,
+   "longevity": 54,
+   "consistency": 55,
+   "evidence": "partial",
+   "findings": "Buyers report heel holes, whole multipacks holed within 2.5 months, and faster wear than pre-2020 pairs; some styles last years; Infiknit line carries a lifetime guarantee.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Jockey": {
+   "material": 60,
+   "construction": 58,
+   "longevity": 58,
+   "consistency": 56,
+   "evidence": "partial",
+   "findings": "Long-time buyers report consistent quality over decades, but others report boxers shrinking after one wash, Staycool+ stretching out, waistbands declining and seams tearing on the Pouch Midway.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Castore": {
+   "material": 58,
+   "construction": 54,
+   "longevity": 54,
+   "consistency": 52,
+   "evidence": "partial",
+   "findings": "Telegraph and Footy Headlines report clubs' and fans' complaints of ripping kits, logos falling off and manufacturing defects (2022-24), with Newcastle and others leaving; lifestyle buyers on Trustpilot are more positive.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
   }
  },
  "noEvidence": {
