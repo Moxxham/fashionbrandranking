@@ -1,5 +1,5 @@
 {
- "about": "Build scores (material, construction, longevity, consistency) assessed from recorded evidence, which replace the editorial build scores. Each is judged on facts about the clothing: what it is made of, where and how it is made, repairability, independent tests. Never on price. Sources are in scripts/reviews.json. First entries from the 28 November 2026 research pilot (docs/research-pilot). Entries marked pass \"quick\" come from a quicker pass (one search per brand, 29 November 2026, working down docs/review-queue.csv): a dimension moves off the neutral 60 only on a fact about it (fibre content for material; origin or construction detail for construction; durability reports for longevity; quality-control reports for consistency), and stays at 60 otherwise.",
+ "about": "Build scores (material, construction, longevity, consistency) assessed from recorded evidence, which replace the editorial build scores. Each is judged on facts about the clothing: what it is made of, where and how it is made, repairability, independent tests. Never on price. Sources are in scripts/reviews.json. First entries from the 28 November 2026 research pilot (docs/research-pilot). Entries marked pass \"quick\" come from a quicker pass (one or two searches per brand, from 29 November 2026, working down docs/review-queue.csv): a dimension moves off the neutral 60 only on a fact about it (fibre content for material; origin or construction detail for construction; durability reports for longevity; quality-control reports for consistency), and stays at 60 otherwise.",
  "brands": {
   "Geoffrey B. Small": {
    "material": 92,
@@ -512,6 +512,206 @@
    "findings": "Basketball shorts in polyester performance interlock, said thicker than usual; owners describe older shorts as very durable; tees soft, prints don't peel.",
    "assessedAt": "2026-11-29",
    "pass": "quick"
+  },
+  "Buffalo David Bitton": {
+   "material": 58,
+   "construction": 60,
+   "longevity": 56,
+   "consistency": 56,
+   "evidence": "partial",
+   "findings": "Stretch denim jeans; buyers say comfortable but not a traditional denim feel, one says they don't last long, another that online pairs feel thin and cheap where in-store pairs are well made.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Ecko Unltd.": {
+   "material": 58,
+   "construction": 60,
+   "longevity": 60,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Hoodies in cotton-poly blends (80/20 Kingston, 50/50 Rubber Script); retailer ratings around 4.3-4.4. No independent assessment.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Tog 24": {
+   "material": 62,
+   "construction": 64,
+   "longevity": 58,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Waterproofs rated 5,000-10,000 mm with taped seams; Countryfile 5/5 for the Denton 3-in-1, one reviewer praising zips and toggles; Active Traveller scored a parka 7/10 for quality and broke it; a puffer's fill clumped after the first wash.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Sik Silk": {
+   "material": 56,
+   "construction": 60,
+   "longevity": 60,
+   "consistency": 58,
+   "evidence": "partial",
+   "findings": "Tracksuits in polyester/elastane or cotton-poly; Trustpilot reviewers split between well made and poor for the price; one tracksuit arrived marked.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Salomon": {
+   "material": 66,
+   "construction": 66,
+   "longevity": 62,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "GearJunkie scored the Moon Patrol Gore-Tex jacket 8.9 for durability and construction; OutdoorGearLab called the Agile jacket solidly made; Backpacker warns the tissue-thin Fast Wing needs care.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "On": {
+   "material": 64,
+   "construction": 64,
+   "longevity": 64,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Performance-T in 100% polyester with tear-resistant body and laser-cut back vents (OutdoorGearLab); GearJunkie scored the running shorts (87/13 polyamide-elastane) 8/10 for durability.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Spoke": {
+   "material": 62,
+   "construction": 62,
+   "longevity": 60,
+   "consistency": 57,
+   "evidence": "partial",
+   "findings": "Bulletproof chinos in 8 oz two-way stretch, 97% cotton (Cycling Plus); made in Portugal by contract makers; customer reviews praise the cloth but several report a drop in quality and finish.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Yamatomichi": {
+   "material": 66,
+   "construction": 62,
+   "longevity": 60,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Shells in Pertex Shield Air; UL Shirt in Shadow Rip polyester; Wind Zip Hoody built from three fabrics (windproof front, breathable back and sides). Brand and retailer pages only.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Porsche Design": {
+   "material": 62,
+   "construction": 60,
+   "longevity": 60,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Woven tech jackets in recycled polyester with mesh lining; a wool-mix jacket in merino with recycled poly-elastane. No country of manufacture or reviews found.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Topo Designs": {
+   "material": 64,
+   "construction": 64,
+   "longevity": 64,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Dirt jackets in organic cotton with stretch, heavy cotton and overbuilt stitching (brand); limited lifetime warranty; owners say they feel built to last, some note wrinkling.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Axel Arigato": {
+   "material": 64,
+   "construction": 62,
+   "longevity": 60,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Tees in organic cotton (one 85/15 cotton-hemp), hoodies in heavyweight or fleece-lined organic cotton; the Atelier tee is made in Portugal. Retailer specs and a few buyer comments.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Coach": {
+   "material": 66,
+   "construction": 60,
+   "longevity": 58,
+   "consistency": 57,
+   "evidence": "partial",
+   "findings": "Leather jackets praised for leather and detail by most buyers; a suede jacket needed repair at a leather shop (2.7 stars, 3 reviews); several buyers report inconsistent sizing. Brand-site reviews only.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Stormy Kromer": {
+   "material": 72,
+   "construction": 66,
+   "longevity": 66,
+   "consistency": 58,
+   "evidence": "partial",
+   "findings": "Mackinaw in 26 oz 100% virgin wool (Double Mackinaw: American Woolen Company), cut and sewn in the USA; owners report it holds up to hard woods use with strong, even stitching; several say the size chart was wrong.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Ebbets Field Flannels": {
+   "material": 66,
+   "construction": 66,
+   "longevity": 60,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Jerseys in wool flannel (some 50/50 wool-poly, a few polyester), made in the USA; buyers describe uniform stitching and high-quality detailing.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Mihara Yasuhiro": {
+   "material": 62,
+   "construction": 64,
+   "longevity": 60,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Jackets made in Japan in cotton or rayon-cotton (52/48), garment-faded finishes. Retailer listings only.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Seasalt Cornwall": {
+   "material": 62,
+   "construction": 58,
+   "longevity": 57,
+   "consistency": 56,
+   "evidence": "partial",
+   "findings": "Organic cotton and natural yarns; a minority of reviewers report poorly made necklines, loose buttons and holes soon after wearing (the company agreed one tee was below standard); a men's organic cotton top shrank to unwearable after two cool washes.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "FootJoy": {
+   "material": 60,
+   "construction": 64,
+   "longevity": 58,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Polos in polyester-spandex ProDry pique (96/4) with double-stitched seams and lock-stitched hem; National Club Golfer says it washes well; one owner reports the collar pills easily.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Apolis": {
+   "material": 70,
+   "construction": 68,
+   "longevity": 66,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Chore coat in 13.5 oz wool woven for Apolis in Italy; CPO jacket constructed in Portugal; a reviewer found shirt stitching denser than J.Crew's; an owner documented a chore coat over three years and eight washes.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "Tilley": {
+   "material": 60,
+   "construction": 62,
+   "longevity": 66,
+   "consistency": 60,
+   "evidence": "partial",
+   "findings": "Travel trousers with nine pockets; owners report no wear after six months of daily use (2015), shirts sink-wash and dry in hours; trousers shrink a little in a dryer.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
+  },
+  "G/Fore": {
+   "material": 62,
+   "construction": 62,
+   "longevity": 60,
+   "consistency": 62,
+   "evidence": "partial",
+   "findings": "Polos in tech jersey and pique (92/8 polyester-spandex); Golf Monthly reviewers call the quality excellent across the range; a 2016 tester found one pique stiff.",
+   "assessedAt": "2026-12-01",
+   "pass": "quick"
   }
  },
  "noEvidence": {
@@ -549,6 +749,30 @@
    "checkedAt": "2026-11-29",
    "evidence": "weak",
    "finding": "Training tops and goalkeeper kits in 100% polyester (jacquard, ventilation holes); buyer reviews say good for the money, sizing inconsistent. Nothing on how well they are made.",
+   "pass": "quick"
+  },
+  "Xtep": {
+   "checkedAt": "2026-12-01",
+   "evidence": "none",
+   "finding": "No independent review of Xtep clothing found; only a supplier listing calling a windbreaker durable and a generic buying guide on the brand's blog.",
+   "pass": "quick"
+  },
+  "Zavetti Canada": {
+   "checkedAt": "2026-12-01",
+   "evidence": "weak",
+   "finding": "Padded jackets in 100% polyester with synthetic fill; retailer ratings 4.5-5 on small samples and one blog comparison with Canada Goose. Nothing on construction or wear.",
+   "pass": "quick"
+  },
+  "Telfar": {
+   "checkedAt": "2026-12-01",
+   "evidence": "weak",
+   "finding": "Only a 2021 Farfetch style guide: boxy unisex tees described as soft, knitwear in cashmere and wool. No measurements or wear reports.",
+   "pass": "quick"
+  },
+  "HUGO": {
+   "checkedAt": "2026-12-01",
+   "evidence": "weak",
+   "finding": "Tees in 100% lightweight cotton or 96/4 cotton-elastane, some under Cotton made in Africa; a few retailer reviews say good quality. Nothing on construction or wear.",
    "pass": "quick"
   }
  },
