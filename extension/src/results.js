@@ -1,13 +1,14 @@
 /* Menswear Index — scan results (extension page).
  *
- * Shows the listings the content script collected across several Vinted or Yoox result pages
+ * Shows the listings the content script collected across several Vinted, Yoox or Momox Fashion result pages
  * (storage key mi-scan-<id>), live while the scan runs. Three views:
  *   Listings  every listing, filtered and sorted, each with its brand score and deal score
  *   Brands    one row per brand: score, listings here, price spread, best deal
  *   Saved     listings starred here, kept across scans
  * On Vinted the deal score (market.js) weighs the brand score against the listing's total price compared with
  * that brand's typical price on Vinted, from the extension's own price history. On Yoox (listings marked
- * `retail`) it weighs the brand score against the discount off the RRP, as the badges do (content.js).
+ * `retail`) it weighs the brand score against the discount off the RRP, as the badges do (content.js). Momox
+ * Fashion is resale with no RRP (listings marked `resale`): brand score only, no deal score, as on its badges.
  * Hidden brands, saved listings and the price filter are kept in storage (mi-muted, mi-saved, mi-results-prefs).
  */
 const api = globalThis.browser ?? globalThis.chrome;
@@ -49,8 +50,10 @@ const DEAL_MAX_GAIN = 15;
 const rrpGain = (brand, discount) => (DEAL_WEIGHT * (discount - brand.buyAt)) / DEAL_RATE;
 const rrpDeal = (brand, discount) =>
   discount == null || discount <= 0 ? null : Math.round(Math.max(0, Math.min(100, brand.composite + Math.min(DEAL_MAX_GAIN, rrpGain(brand, discount)))) * 10) / 10;
-/** Whether this tab shows a retailer's scan (Yoox), priced against the RRP rather than Vinted's price history. */
+/** Whether this tab shows a scan priced as the site shows it (Yoox, Momox) rather than against Vinted's price history. */
 const retailScan = () => !!agg?.retail;
+/** Whether it is a resale site with no RRP (Momox Fashion): its listings get the brand score only, no deal score. */
+const resaleScan = () => !!agg?.resale;
 const MODES = [
   ['listings', 'Listings'],
   ['brands', 'Brands'],
@@ -146,7 +149,8 @@ function enrich(list, hint = '') {
       // a retailer: the price shown is what you pay, and the deal score comes from the discount off the RRP
       it.totalPrice = it.price > 0 ? it.price : null;
       it.market = null;
-      it.deal = it.brand ? rrpDeal(it.brand, it.discount) : null;
+      // resale (Momox): the struck-through price is the site's own earlier price, so there is no discount to score
+      it.deal = it.brand && !it.resale ? rrpDeal(it.brand, it.discount) : null;
       if (!byKey.has(it.key)) byKey.set(it.key, []);
       byKey.get(it.key).push(it);
       continue;
@@ -271,7 +275,7 @@ const dealWord = (retail = retailScan()) => (retail ? 'Discount score' : 'Price 
 function renderRun() {
   const box = $('run');
   if (!agg) {
-    box.replaceChildren(h('div', { class: 'q' }, 'No scan yet'), h('div', { class: 's' }, 'Open a Vinted search or a Yoox listings page, open the Menswear Index popup, and choose Scan.'));
+    box.replaceChildren(h('div', { class: 'q' }, 'No scan yet'), h('div', { class: 's' }, 'Open a Vinted search, or a Yoox or Momox Fashion listings page, open the Menswear Index popup, and choose Scan.'));
     $('stop').hidden = true;
     return;
   }
@@ -352,6 +356,9 @@ function renderFilters() {
   $('min-value').textContent = f.min > 0 ? `${f.min}+` : 'Off';
   $('min-deal-value').textContent = f.minDeal > 0 ? `${f.minDeal}+` : 'Off';
   $('min-deal-label').textContent = `Minimum ${dealWord().toLowerCase()}`;
+  // a resale scan has no deal score to filter by
+  $('min-deal').hidden = resaleScan();
+  $('min-deal-label').parentElement.hidden = resaleScan();
   // a retailer's prices are what you pay, with no buyer protection or Vinted price history
   $('postage-wrap').hidden = retailScan();
   $('price-hint').textContent = retailScan()
@@ -402,8 +409,12 @@ function renderFilters() {
 
 function renderSort() {
   const kind = mode === 'brands' ? 'brands' : 'items';
-  // a retailer's listings have an RRP discount, and no favourites count
-  const list = kind === 'items' && retailScan() ? [...SORTS.items.filter(([v]) => v !== 'favourites'), ['discount', 'Discount off RRP, high to low']] : SORTS[kind];
+  // a retailer's listings have an RRP discount, and no favourites count; a resale scan has neither, nor a deal score
+  const list = resaleScan()
+    ? SORTS[kind].filter(([v]) => v !== 'favourites' && v !== 'deal')
+    : kind === 'items' && retailScan()
+      ? [...SORTS.items.filter(([v]) => v !== 'favourites'), ['discount', 'Discount off RRP, high to low']]
+      : SORTS[kind];
   const opts = list.map(([v, label]) => [v, mode === 'saved' && v === 'order' ? 'Recently saved' : label.replace('Deal score', dealWord()).replace('deal score', dealWord().toLowerCase())]);
   if (!opts.some(([v]) => v === sort[kind])) sort[kind] = opts[0][0];
   const sel = $('sort');
@@ -437,7 +448,9 @@ function card(it) {
   const catName = (MARKET.CATEGORY_LABEL[it.cat] ?? it.cat).toLowerCase();
   let vs = null;
   let dealTitle;
-  if (it.retail) {
+  if (it.resale) {
+    if (b) vs = h('div', { class: 'vs none', title: `${agg?.site || 'This site'} sells second-hand, and its struck-through price is its own earlier price, not an RRP` }, 'Resale: brand score only');
+  } else if (it.retail) {
     if (b && it.discount != null) {
       const ok = it.discount >= b.buyAt;
       vs = h(
@@ -499,7 +512,7 @@ function card(it) {
           'div',
           { class: 'top' },
           h('span', { class: 'tile' }, h('small', {}, 'Brand'), scoreTile(it.score, b ? `Brand score · rank #${b.rank.toLocaleString('en-GB')}` : '')),
-          b ? h('span', { class: 'tile' }, h('small', {}, it.retail ? 'Discount' : 'Price'), it.deal != null ? dealTile(it.deal, it.score, dealTitle) : h('span', { class: 'score none', title: dealTitle }, '—')) : null,
+          b && !it.resale ? h('span', { class: 'tile' }, h('small', {}, it.retail ? 'Discount' : 'Price'), it.deal != null ? dealTile(it.deal, it.score, dealTitle) : h('span', { class: 'score none', title: dealTitle }, '—')) : null,
           h('span', { class: 'price', title: priceTitle }, money(it.totalPrice ?? it.price, it.currency), h('small', {}, priceNote)),
         ),
         h('div', { class: 'bname' }, it.label, b ? h('span', { class: 'tier' }, ` ${TIER_SYMBOL[b.tier]}`) : null),
@@ -558,7 +571,7 @@ function renderBrands(rows) {
     h(
       'table',
       {},
-      h('thead', {}, h('tr', {}, h('th', {}, 'Score'), h('th', {}, 'Brand'), h('th', { class: 'hide-sm' }, 'Tier'), h('th', { class: 'num' }, 'Listings'), h('th', { class: 'num' }, 'From'), h('th', { class: 'num' }, 'Median'), h('th', { class: 'num' }, retailScan() ? 'Best discount' : 'Best price'))),
+      h('thead', {}, h('tr', {}, h('th', {}, 'Score'), h('th', {}, 'Brand'), h('th', { class: 'hide-sm' }, 'Tier'), h('th', { class: 'num' }, 'Listings'), h('th', { class: 'num' }, 'From'), h('th', { class: 'num' }, 'Median'), h('th', { class: 'num' }, resaleScan() ? '' : retailScan() ? 'Best discount' : 'Best price'))),
       h(
         'tbody',
         {},
@@ -631,7 +644,9 @@ function render() {
       : '',
   );
   const explain = {
-    listings: retailScan()
+    listings: resaleScan()
+      ? `${agg.site} sells second-hand at the price shown. Its struck-through price is its own earlier price for the piece, not an RRP, so listings are ranked by brand score and price, with no deal score.`
+      : retailScan()
       ? `Discount score = brand score adjusted for the discount off the RRP the listing shows, measured against the brand’s buy-at threshold (the discount worth waiting for). At exactly the threshold the discount score equals the brand score; the price moves it half as far as the raw discount would, and a discount adds at most ${DEAL_MAX_GAIN}, as RRPs are often inflated. Listings without an RRP, or at full price, get no discount score. ✓ marks a listing at or past its brand’s buy-at threshold. The discount score is outlined, green above the brand score and red below, so it isn’t mistaken for a brand rating.`
       : 'Price score = brand score adjusted for price: the total you’d pay (item + buyer protection + postage) against that brand’s typical total for the same kind of item on the same Vinted country site (each keeps its own price history). Prices are only compared within a category: a brand’s T-shirts with its T-shirts, its denim jackets with its jackets, its boots with its boots. At the typical price the price score equals the brand score; half price adds about 12. Condition adds or takes a little. Listings whose title doesn’t say what they are get no price score. A listing far below typical (over 40% for a widely faked brand, over 70% for any) is marked ⚠ unusually cheap instead of being scored up: check it is genuine.',
     brands: 'Each brand in the scan, with its listings that match the filters. Click a brand to see its listings.',

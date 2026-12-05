@@ -6,8 +6,8 @@
  * index score adjusted for the discount against the brand's buy-at threshold. Badges render in shadow DOM so site CSS can't reach them;
  * a MutationObserver picks up cards added by infinite scroll. From the popup, listings scoring
  * below a chosen level can be hidden until the page reloads, and the grid sorted by score.
- * On Vinted and Yoox, the aggregate mode collects every listing across several result pages for the
- * results tab (results.html).
+ * On Vinted, Yoox and Momox Fashion, the aggregate mode collects every listing across several result pages
+ * for the results tab (results.html).
  */
 (() => {
   'use strict';
@@ -154,6 +154,15 @@
       deal: null,
       brandAttr: 'data-item-brand',
       scope: { attr: 'data-item-category-2', clothing: 'titlecat_clothing' },
+      // "Scan several pages": the grid is drawn in the browser (fetched pages hold no listings), so the scan reads
+      // each card's data-item-* attributes and clicks the page bar's next control, a <div data-page="N"> that turns
+      // the page in place (?page=N). Recommendation sliders on the page also hold product cards: only the grid counts.
+      scan: {
+        cards: 'collection-grid product-card',
+        next: 'collection-pagination .collection-next-page',
+        pages: 'collection-pagination [data-page]',
+        current: 'collection-pagination [data-selected="true"]',
+      },
     },
     // Farfetch also sells pre-owned pieces in the same grids: those get no RRP deal score (see preOwned)
     { id: 'farfetch', name: 'Farfetch', host: /(^|\.)farfetch\.com$/, label: '[data-component="ProductCardBrandName"],[data-component="ProductBrand"]', card: 'a[href*="/shopping/"]', title: null, deal: 'rrp' },
@@ -976,6 +985,7 @@
   // load (the run is remembered in sessionStorage, which is per tab and survives reloads).
   // On Yoox there is no API to read, so it always steps through the pages in this tab: it scrolls each page
   // to the bottom so every lazily loaded listing appears, reads the grid, then clicks the next-page arrow.
+  // On Momox Fashion (site.scan) it reads the data each grid card carries and clicks the page bar's next control.
   const AGG_KEY = 'mi-agg';
   const RUN_KEY = 'mi-agg-run';
   const AGG_MAX_PAGES = 50;
@@ -988,6 +998,11 @@
   let aggActive = false;
 
   const RETAIL_SCAN = site.id === 'yoox'; // a retailer scanned by stepping through its pages, with RRP deal scores
+  const CARD_SCAN = !!site.scan; // a resale site whose grid cards carry their own data (Momox Fashion): no deal score
+  const WALK_ONLY = RETAIL_SCAN || CARD_SCAN; // no listings API: always step through the pages in this tab
+
+  /** Momox: the product cards in the listings grid, not the recommendation sliders around it. */
+  const gridCards = () => [...document.querySelectorAll(site.scan.cards)];
 
   /** A listing's id from its link: /items/123 on Vinted; on Yoox the product code in /uk/16154235XU/item (or cod10=). */
   function itemIdOf(href) {
@@ -1006,7 +1021,11 @@
     return seen;
   }
   const gridIds = () =>
-    RETAIL_SCAN
+    CARD_SCAN
+      ? gridCards()
+          .map((c) => c.getAttribute('data-item-uuid'))
+          .filter(Boolean)
+      : RETAIL_SCAN
       ? [...retailLinks().keys()]
       : site.item
         ? [...new Set([...document.querySelectorAll(`${site.item} a[href*="/items/"]`)].map((a) => itemIdOf(a.getAttribute('href'))).filter(Boolean))]
@@ -1029,6 +1048,7 @@
   function currentPage() {
     const fromUrl = parseInt(new URL(location.href).searchParams.get('page'), 10);
     if (fromUrl > 0) return fromUrl;
+    if (CARD_SCAN) return parseInt(document.querySelector(site.scan.current)?.getAttribute('data-page'), 10) || 1;
     for (const p of pagers()) {
       const of = p.textContent.match(PAGE_OF);
       if (of) return parseInt(of[1], 10);
@@ -1040,6 +1060,10 @@
   }
   /** The last page: from "page 1 of 334", else the highest number in the page bar ("1 2 3 … 42" -> 42), or null. */
   function pagerMax() {
+    if (CARD_SCAN) {
+      const pages = [...document.querySelectorAll(site.scan.pages)].map((el) => parseInt(el.getAttribute('data-page'), 10)).filter((n) => n > 0);
+      return pages.length ? Math.max(...pages) : null;
+    }
     const ns = pagers().flatMap((p) => {
       const of = p.textContent.match(PAGE_OF);
       return of ? [parseInt(of[2], 10)] : pagerControls(p).filter(isNumber).map((el) => parseInt(el.textContent, 10));
@@ -1050,13 +1074,20 @@
   const aggSupported = () =>
     site.id === 'vinted'
       ? /^\/(catalog|brand)(\/|$)/.test(location.pathname) || gridIds().length > 0
-      : RETAIL_SCAN && !/\/item(\/|$)/.test(location.pathname) && gridIds().length >= 4;
+      : CARD_SCAN
+        ? !/\/products\//.test(location.pathname) && gridIds().length >= 4
+        : RETAIL_SCAN && !/\/item(\/|$)/.test(location.pathname) && gridIds().length >= 4;
   const queryLabel = () => {
     const q = new URL(location.href).searchParams;
     return (
       q.get('search_text') ||
       q.get('textsearch') ||
-      document.title.replace(/\s*[|–-]\s*(Vinted|YOOX).*$/i, '').replace(/:\s*shop online.*$/i, '').trim() ||
+      (CARD_SCAN && q.get('q')) ||
+      document.title
+        .replace(/\s*[|–-]\s*(Vinted|YOOX|momox fashion).*$/i, '')
+        .replace(/:\s*shop online.*$/i, '')
+        .replace(/^Second Hand\s+|\s+online kaufen$/gi, '')
+        .trim() ||
       location.pathname
     );
   };
@@ -1076,6 +1107,7 @@
       supported: aggSupported(),
       running: aggActive,
       site: site.id,
+      walkOnly: WALK_ONLY, // the popup hides "use the page buttons": there is nothing else to use
       id: agg?.id ?? null,
       method: agg?.method ?? null,
       pagesDone: agg?.pagesDone ?? 0,
@@ -1358,6 +1390,67 @@
     };
   }
 
+  /* --- Momox Fashion listings --- */
+
+  // what the card's category tags say it is ("maincat_outerwear", "subcat_jacket" -> "outerwear jacket"),
+  // for titles in German that the category matcher can't read
+  const cardKind = (card) =>
+    ['data-item-category-3', 'data-item-category-4']
+      .map((k) => cardAttr(card, k).replace(/^[a-z]+cat_/, '').replace(/_(male|female)$/, '').replace(/_/g, ' '))
+      .join(' ')
+      .trim();
+
+  // On a first page load the cards further down start as templates ("data-item-price={{ product.price }}", showing
+  // 0,00 €) and are filled in as they scroll into view; pages reached through the page bar arrive filled.
+  const unfilled = (v) => /\{\{|\{%/.test(v || '');
+  const cardAttr = (card, k) => {
+    const v = card.getAttribute(k) || '';
+    return unfilled(v) ? '' : v;
+  };
+  const unfilledCards = () => gridCards().filter((c) => unfilled(c.getAttribute('data-item-price')) || unfilled(c.getAttribute('data-item-condition')));
+
+  /** Momox: scrolls the grid into view if any card is still a template, and waits briefly for them to fill in. */
+  async function fillCards() {
+    if (!unfilledCards().length) return;
+    await loadWholeGrid();
+    await waitUntil(() => !aggActive || !unfilledCards().length, 4000);
+  }
+
+  /** One Momox listing as data, from the data-item-* attributes on its card; null for shoes and accessories. */
+  function harvestCard(card) {
+    const id = cardAttr(card, 'data-item-uuid');
+    if (!id) return null;
+    const scope = site.scope && cardAttr(card, site.scope.attr);
+    if (scope && scope !== site.scope.clothing) return null; // scans hold clothing only
+    const brandName = cardAttr(card, site.brandAttr);
+    const name = cardAttr(card, 'data-item-name');
+    // "Wellensteyn Herren Jacke": the brand is shown on its own, so the title is what follows it
+    const title = brandName && name.toLowerCase().startsWith(brandName.toLowerCase()) ? name.slice(brandName.length).trim() : name;
+    const link = card.querySelector('a[href*="/products/"]');
+    const img = card.querySelector('img');
+    const src = img?.currentSrc || img?.getAttribute('src') || img?.getAttribute('data-src') || '';
+    const price = parseFloat(cardAttr(card, 'data-item-price'));
+    return {
+      id,
+      retail: true, // the price shown is what you pay
+      resale: true, // and its struck-through price is Momox's own earlier price, not an RRP: no deal score
+      url: link ? new URL(link.getAttribute('href'), location.href).href : location.href,
+      title: title || name,
+      brandName,
+      hint: cardKind(card),
+      size: cardAttr(card, 'data-item-size'),
+      condition: cardAttr(card, 'data-item-condition'),
+      price: price > 0 ? price : NaN, // an unfilled card shows 0,00 €
+      rrp: null,
+      discount: null,
+      total: NaN,
+      currency: cardAttr(card, 'data-item-currency') || currencyOf(card.textContent),
+      photo: /^data:/.test(src) ? '' : src ? new URL(src, location.href).href : '',
+      favourites: null,
+      views: null,
+    };
+  }
+
   /** Scrolls down the page step by step, so a grid that loads listings (and their photos) as they come into view shows them all. */
   async function loadWholeGrid() {
     window.scrollTo(0, 0);
@@ -1374,7 +1467,11 @@
 
   /** Every listing in the grid on screen. */
   const harvestDom = () =>
-    RETAIL_SCAN ? [...retailLinks()].map(([id, a]) => harvestRetail(a, id)) : [...document.querySelectorAll(site.item)].map(harvestCell).filter(Boolean);
+    CARD_SCAN
+      ? gridCards().map(harvestCard).filter(Boolean)
+      : RETAIL_SCAN
+        ? [...retailLinks()].map(([id, a]) => harvestRetail(a, id))
+        : [...document.querySelectorAll(site.item)].map(harvestCell).filter(Boolean);
 
   async function waitUntil(test, ms) {
     for (const end = Date.now() + ms; Date.now() < end; await sleep(200)) if (test()) return true;
@@ -1443,6 +1540,16 @@
 
   /** The control that goes to the next page: a link to page N+1, a "next" button, or failing those, the address itself. */
   function findNext() {
+    if (CARD_SCAN) {
+      // Momox: the next control is a <div data-page="N">, hidden on the last page; the address with ?page=N is the fallback
+      const el = document.querySelector(site.scan.next);
+      if (!el || el.classList.contains('hidden') || el.getClientRects().length === 0) return null;
+      const n = parseInt(el.getAttribute('data-page'), 10);
+      if (!(n > currentPage())) return null;
+      const u = new URL(location.href);
+      u.searchParams.set('page', String(n));
+      return { el, href: u.href };
+    }
     if (RETAIL_SCAN) {
       const arrow = nextArrow();
       if (arrow) {
@@ -1491,8 +1598,10 @@
       while (aggActive) {
         let ids = await waitForGrid(prev);
         if (!aggActive) return;
-        if (RETAIL_SCAN) {
-          await loadWholeGrid(); // listings further down load as they scroll into view
+        if (WALK_ONLY) {
+          // Yoox: listings further down load as they scroll into view; Momox: cards further down fill in as they do
+          if (RETAIL_SCAN) await loadWholeGrid();
+          else await fillCards();
           if (!aggActive) return;
           ids = gridIds();
           const last = pagerMax();
@@ -1531,14 +1640,15 @@
 
   async function aggStart(msg) {
     if (aggActive) return aggStatus();
-    if (!aggSupported()) return { ...aggStatus(), error: RETAIL_SCAN ? `Open a ${site.name} listings page first.` : 'Open a Vinted search or catalogue page first.' };
+    if (!aggSupported()) return { ...aggStatus(), error: WALK_ONLY ? `Open a ${site.name} listings page first.` : 'Open a Vinted search or catalogue page first.' };
     aggActive = true;
     agg = {
       v: 1,
       id: Date.now(),
       site: site.name,
       siteId: site.id,
-      retail: RETAIL_SCAN,
+      retail: WALK_ONLY, // priced as shown on the site, not against Vinted's price history
+      resale: CARD_SCAN, // and with no RRP to measure a discount from
       origin: location.origin,
       startUrl: location.href,
       query: queryLabel(),
@@ -1557,7 +1667,7 @@
     };
     aggIds = new Set();
     await saveAgg();
-    const first = msg.method === 'pages' || RETAIL_SCAN ? null : await apiFirstPage();
+    const first = msg.method === 'pages' || WALK_ONLY ? null : await apiFirstPage();
     if (first) runApi(first);
     else {
       agg.method = 'pages';

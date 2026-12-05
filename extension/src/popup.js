@@ -84,7 +84,7 @@ async function renderPage(page) {
     $('page-count').textContent = '';
     empty.hidden = false;
     empty.textContent = 'Open a listings page on a supported site.';
-    empty.title = 'Vinted, Yoox, SSENSE, Farfetch, Grailed or eBay. Reload the page if it was already open.';
+    empty.title = 'Vinted, Yoox, SSENSE, Farfetch, Grailed, eBay or Momox Fashion. Reload the page if it was already open.';
     return;
   }
   const n = page.brands.length;
@@ -190,7 +190,7 @@ async function sendFilter() {
   }
 }
 
-/* ---------- scan several pages (Vinted, Yoox) ---------- */
+/* ---------- scan several pages (Vinted, Yoox, Momox Fashion) ---------- */
 const AGG_KEY = 'mi-agg';
 let pageState = null;
 let lastAgg = null; // a summary of the latest scan, without its listings
@@ -205,12 +205,12 @@ function takeAgg(a) {
 
 function renderAgg() {
   const supported = !!pageState?.aggregate?.supported;
-  const retail = pageState?.aggregate?.site === 'yoox';
+  const walkOnly = !!pageState?.aggregate?.walkOnly;
   $('agg').hidden = !supported && !lastAgg;
   const running = aggLive(lastAgg);
   $('agg-controls').hidden = !supported || running;
-  // Yoox has no listings API, so a Yoox scan always clicks through the pages in its tab
-  $('agg-buttons-row').hidden = retail;
+  // Yoox and Momox have no listings API, so their scans always click through the pages in their tab
+  $('agg-buttons-row').hidden = walkOnly;
   $('agg-stop').hidden = !running;
   $('agg-open').hidden = !lastAgg;
   $('agg-count').textContent = '';
