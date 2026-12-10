@@ -71,7 +71,7 @@ Each brand on the ranking shows its logo where one exists, and a generated monog
 
 ## Browser extension
 
-A Manifest V3 extension for Chrome and Firefox shows each brand's score, tier and a breakdown next to its name on Yoox, Farfetch, SSENSE, Grailed, Vinted, eBay and Momox Fashion. It adds a discount score and buy-at verdict where the page shows a struck-through RRP. It syncs daily from the copy of `extension.json` in the public GitHub repository, which the generator writes beside `brands.json`. Build it with `npm run extension:build`; see [`extension/README.md`](extension/README.md).
+A Manifest V3 extension for Chrome and Firefox shows each brand's score, tier and a breakdown next to its name on Yoox, Farfetch, SSENSE, Grailed, Vinted, eBay, Momox Fashion, END. and TK Maxx. It adds a discount score and buy-at verdict where the page shows a struck-through RRP. It syncs daily from the copy of `extension.json` in the public GitHub repository, which the generator writes beside `brands.json`. Build it with `npm run extension:build`; see [`extension/README.md`](extension/README.md).
 
 ## Performance notes
 

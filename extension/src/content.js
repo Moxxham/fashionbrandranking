@@ -180,6 +180,41 @@
       prices: { now: '[data-ta="current-price"]', rrp: '[data-ta="retail-price"]' },
       itemType: '.item-data strong ~ span:not(.mi-badge-host)', // the badge sits right after the brand
     },
+    // END. (checked on the live site, December 2026): a Shopify shop since 2026; the German store is /en-eu/ in euros
+    // (the old /de/ paths are gone). Each listing is <li class="ais-Hits-item"><article class="prd-Card"> with no brand
+    // element: the brand starts the title, <h3 class="prd-Card_Title">Stone Island Nylon Metal EcoNyl Down Vest</h3>.
+    // On sale: <s class="prd-Price_RegularPrice"> (the RRP) and <span class="prd-Price_SalePrice">; at full price only
+    // <span class="prd-Price">€390</span>, so a lone price is the RRP.
+    {
+      id: 'end',
+      name: 'END.',
+      host: /(^|\.)endclothing\.com$/,
+      label: '',
+      card: 'li.ais-Hits-item',
+      title: '.prd-Card_Title',
+      item: 'li.ais-Hits-item',
+      fullPrice: true,
+      deal: 'rrp',
+      prices: { now: '.prd-Price_SalePrice', rrp: '.prd-Price_RegularPrice' },
+    },
+    // TK Maxx (checked on the live German site, December 2026; tkmaxx.de redirects to tkmaxx.com/de/de/): each listing
+    // is <li class="c-product-grid__item"><a class="c-product-card"> with the brand in
+    // <div class="c-product-card__text--brand"><strong> WILLIAM HUNT </strong>, the price in
+    // .c-product-card__price-val and the RRP as <span class="c-product-card__rrp"> UVP <span>1.170,00 €</span></span>.
+    // When TK Maxx has cut its own price, the price is .c-product-card__sale-price, with its earlier price struck
+    // through (.c-product-card__was-price): that is TK Maxx's own price, not an RRP, so the discount is still
+    // measured against the UVP. An off-price store: a listing without a UVP is not "full price", so no fullPrice.
+    {
+      id: 'tkmaxx',
+      name: 'TK Maxx',
+      host: /(^|\.)tkmaxx\.(com|de)$/,
+      label: '.c-product-card__text--brand strong',
+      card: 'a.c-product-card',
+      title: null,
+      item: 'li.c-product-grid__item',
+      deal: 'rrp',
+      prices: { now: '.c-product-card__price-val, .c-product-card__sale-price', rrp: '.c-product-card__rrp' },
+    },
     {
       id: 'ebay',
       name: 'eBay',
@@ -400,7 +435,11 @@
     // a site that tags its prices (Yoox): read exactly those, whatever language the labels are in
     const tagged = site.prices && node.querySelector?.(site.prices.now);
     if (tagged) {
-      const priceLeaf = (el) => (el && [el, ...el.querySelectorAll('*')].reverse().find((e) => isLeaf(e) && looksLikePrice(cleanPrice(e.textContent)))) || null;
+      // the innermost element holding just a price, else the tagged element itself when its text reads as one after
+      // its label is taken off (END.: <s class="prd-Price_RegularPrice"><span hidden>Regular price</span>€55</s>)
+      const priceLeaf = (el) =>
+        (el && [el, ...el.querySelectorAll('*')].reverse().find((e) => isLeaf(e) && looksLikePrice(cleanPrice(e.textContent)))) ||
+        (el && looksLikePrice(cleanPrice(el.textContent.replace(/\s+/g, ' '))) ? el : null);
       return [
         [priceLeaf(tagged), false],
         [priceLeaf(node.querySelector(site.prices.rrp)), true],

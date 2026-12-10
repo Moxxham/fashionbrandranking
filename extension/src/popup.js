@@ -11,6 +11,8 @@ const SITES = [
   ['yoox', 'Yoox'],
   ['ebay', 'eBay'],
   ['momox', 'Momox Fashion'],
+  ['end', 'END.'],
+  ['tkmaxx', 'TK Maxx'],
 ];
 const $ = (id) => document.getElementById(id);
 
@@ -84,7 +86,7 @@ async function renderPage(page) {
     $('page-count').textContent = '';
     empty.hidden = false;
     empty.textContent = 'Open a listings page on a supported site.';
-    empty.title = 'Vinted, Yoox, SSENSE, Farfetch, Grailed, eBay or Momox Fashion. Reload the page if it was already open.';
+    empty.title = 'Vinted, Yoox, SSENSE, Farfetch, Grailed, eBay, Momox Fashion, END. or TK Maxx. Reload the page if it was already open.';
     return;
   }
   const n = page.brands.length;

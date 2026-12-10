@@ -24,7 +24,7 @@ const BASE = {
   'Giorgio Armani': ['Armani Collezioni'],
   'Hugo Boss': ['BOSS', 'Boss Orange', 'Boss Black', 'BOSS Hugo Boss'],
   HUGO: ['Hugo by Hugo Boss', 'HUGO Hugo Boss', 'Hugo Red'],
-  'Calvin Klein': ['CK', 'Calvin Klein Jeans', 'Calvin Klein Underwear'],
+  'Calvin Klein': ['CK', 'Calvin Klein Jeans', 'Calvin Klein Underwear', 'Calvin Klein Golf'], // Golf: TK Maxx's label for the line
   'Tommy Hilfiger': ['Hilfiger', 'Hilfiger Denim'],
   'Alexander McQueen': ['McQ', 'McQ Alexander McQueen'],
   'Dolce & Gabbana': ['D&G', 'Dolce and Gabbana'],
