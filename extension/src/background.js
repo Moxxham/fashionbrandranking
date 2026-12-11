@@ -120,14 +120,23 @@ const { fold } = globalThis.MIMarket;
 let unknownQueue = Promise.resolve();
 const queueUnknown = (fn) => (unknownQueue = unknownQueue.then(fn).catch((e) => console.warn('unknown brands', e)));
 
-/** Folded names and aliases of every scored brand in the stored data (not provisional placeholders). */
+/**
+ * Folded names the list leaves out: every scored brand's name and aliases (not provisional placeholders) and the
+ * data's `skip` list, names checked and found not to be a men's clothing brand (scripts/not-brands.mjs).
+ */
 async function knownNames() {
   const data = (await api.storage.local.get(DATA_KEY))[DATA_KEY];
-  const known = new Set();
+  const known = new Set(data?.skip ?? []);
   // provisional brands (row[9]) carry placeholder scores, so they stay on the list until really scored (audit F9)
   for (const row of data?.brands ?? []) if (!row[9]) for (const k of [row[1], ...(row[2] || [])]) known.add(fold(k));
   return known;
 }
+
+// A seller's item description typed in the brand field, not a brand: "Herren Jacke", "Doudoune homme",
+// "Mens puffer jacket size M". Matched on the folded name; garment words in the marketplaces' languages.
+const DESCRIPTION =
+  /\b(jackets?|jacke[nt]?|[a-z]+jacke[nt]?|giacc(a|he|one)|giubbin[oi]|giubbott[oi]|piumin[oi]|cappott[oi]|doudounes?|manteaux?|vestes?|blousons?|chaquetas?|abrigos?|mantel|[a-z]+mantel|coats?|puffer|parkas?|hoodies?|pullovers?|sudaderas?|camisetas?|camicie|[a-z]*hemd|winterjas|herren|hombre|mens|men s|size|taille)\b/;
+const isDescription = (k) => DESCRIPTION.test(k);
 
 const addUnknown = (names) =>
   queueUnknown(async () => {
@@ -136,7 +145,7 @@ const addUnknown = (names) =>
     let changed = false;
     for (const name of names) {
       const k = fold(name);
-      if (!k || known.has(k) || list[k] || Object.keys(list).length >= UNKNOWN_MAX) continue;
+      if (!k || known.has(k) || list[k] || isDescription(k) || Object.keys(list).length >= UNKNOWN_MAX) continue;
       list[k] = String(name).replace(/\s+/g, ' ').trim().slice(0, 60);
       changed = true;
     }
@@ -148,7 +157,7 @@ const pruneUnknown = () =>
     const list = (await api.storage.local.get(UNKNOWN_KEY))[UNKNOWN_KEY];
     if (!list) return;
     const known = await knownNames();
-    const kept = Object.fromEntries(Object.entries(list).filter(([k]) => !known.has(k)));
+    const kept = Object.fromEntries(Object.entries(list).filter(([k]) => !known.has(k) && !isDescription(k)));
     if (Object.keys(kept).length !== Object.keys(list).length) await api.storage.local.set({ [UNKNOWN_KEY]: kept });
   });
 

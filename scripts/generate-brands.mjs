@@ -46,6 +46,7 @@ import { WEBSITES } from './websites.mjs';
 import { ALIASES } from './aliases.mjs';
 import { LICENSED, ERA, COUNTERFEIT } from './brand-notes.mjs';
 import { MOVED, REVIEW_ON_CLOTHING } from './scope.mjs';
+import { NOT_BRANDS } from './not-brands.mjs';
 const ON_CLOTHING = new Set(REVIEW_ON_CLOTHING);
 
 /* ================================================================== */
@@ -69,6 +70,16 @@ const BUY_AT = { base: 60, quality: 0.9, value: 0.4, min: 10, max: 70, step: 1 }
 const buyAtOf = (b) =>
   Math.min(BUY_AT.max, Math.max(BUY_AT.min, Math.round((BUY_AT.base - BUY_AT.quality * (b.composite - PRIOR) - BUY_AT.value * (b.scores.value - PRIOR)) / BUY_AT.step) * BUY_AT.step));
 const isProvisional = (b) => b.confidence <= MIN_CONFIDENCE;
+/** A name folded the way the extension compares names (extension/src/market.js fold). */
+const foldName = (s) =>
+  String(s || '')
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .replace(/['’`.]/g, '')
+    .replace(/&/g, ' and ')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
 /** The four build dimensions, scored within 2 points of each other: not yet assessed separately (audit F2). */
 const BUILD = ['material', 'construction', 'longevity', 'consistency'];
 const undifferentiated = (s) => Math.max(...BUILD.map((d) => s[d])) - Math.min(...BUILD.map((d) => s[d])) <= 2;
@@ -640,6 +651,8 @@ function main() {
         if (b.notes?.clothingReview) meta.cr = 1;
         return [b.id, b.name, aliasOf.get(b.id) ?? [], b.composite, b.rank, b.tier, buyAtOf(b), DIMENSIONS.map((d) => b.scores[d]), b.category, isProvisional(b) ? 1 : 0, meta];
       }),
+      // folded names the extension doesn't collect for its unscored-brands list (scripts/not-brands.mjs)
+      skip: [...new Set(Object.values(NOT_BRANDS).flat().map(foldName))].filter(Boolean).sort(),
     };
     const extPath = resolve(dirname(outPath), 'extension.json');
     writeFileSync(extPath, JSON.stringify(ext) + '\n');

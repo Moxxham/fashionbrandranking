@@ -48,7 +48,7 @@ node scripts/generate-brands.mjs --input my-brands.ndjson --strict
 node scripts/generate-brands.mjs --format ndjson --out dist-data/brands.ndjson
 ```
 
-**Every record is a real brand.** There is no synthetic or placeholder generation. Both the generator and the app reject any record marked `provenance: "generated"`. The catalogue currently holds **3,015 clothing brands** (2,878 ranked, 137 provisional); footwear and accessories were taken out of scope in methodology v1.2, and the app is tested at that size. It grows by adding rows to `scripts/roster.mjs` or to a themed batch file in `scripts/roster-more/`, or by ingesting files. Run `node scripts/check-roster.mjs` before generating: it flags exact and likely duplicates ("Acne" against "Acne Studios", or a known alias) and bad fields, such as a country code the generator doesn't know.
+**Every record is a real brand.** There is no synthetic or placeholder generation. Both the generator and the app reject any record marked `provenance: "generated"`. The catalogue currently holds **3,378 clothing brands** (3,241 ranked, 137 provisional); footwear and accessories were taken out of scope in methodology v1.2, and the app is tested at that size. It grows by adding rows to `scripts/roster.mjs` or to a themed batch file in `scripts/roster-more/`, or by ingesting files. Run `node scripts/check-roster.mjs` before generating: it flags exact and likely duplicates ("Acne" against "Acne Studios", or a known alias) and bad fields, such as a country code the generator doesn't know.
 
 The pipeline combines three record sources, attaches stockist flags, and validates and scores records in batches (`--batch`, default 100):
 
