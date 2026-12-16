@@ -214,6 +214,10 @@
       item: 'li.c-product-grid__item',
       deal: 'rrp',
       prices: { now: '.c-product-card__price-val, .c-product-card__sale-price', rrp: '.c-product-card__rrp' },
+      // "Scan several pages": TK Maxx has no page bar. Its "Mehr anzeigen" button (<div class="c-load-more">
+      // <button class="load-more-btn">) adds the next 72 listings to the same grid, under a count ("Du hast 72 von
+      // 445 Produkten gesehen"), so the scan clicks it and reads each new batch of cards.
+      more: { button: '.c-load-more .load-more-btn', count: '.c-load-more .result-count-text', link: 'a.c-product-card', id: /\/p\/(\d+)/, name: '.c-product-card__text--label', photo: 'img.c-product-card__thumbnail' },
     },
     {
       id: 'ebay',
@@ -1038,7 +1042,8 @@
 
   const RETAIL_SCAN = site.id === 'yoox'; // a retailer scanned by stepping through its pages, with RRP deal scores
   const CARD_SCAN = !!site.scan; // a resale site whose grid cards carry their own data (Momox Fashion): no deal score
-  const WALK_ONLY = RETAIL_SCAN || CARD_SCAN; // no listings API: always step through the pages in this tab
+  const MORE_SCAN = !!site.more; // a retailer whose grid grows with a "show more" button (TK Maxx), with RRP deal scores
+  const WALK_ONLY = RETAIL_SCAN || CARD_SCAN || MORE_SCAN; // no listings API: always work in this tab
 
   /** Momox: the product cards in the listings grid, not the recommendation sliders around it. */
   const gridCards = () => [...document.querySelectorAll(site.scan.cards)];
@@ -1059,8 +1064,19 @@
     }
     return seen;
   }
+  /** TK Maxx: each listing's product code (from its link, /p/29264643) and the link. */
+  const moreLinks = () => {
+    const seen = new Map();
+    for (const a of document.querySelectorAll(site.more.link)) {
+      const id = (a.getAttribute('href') || '').match(site.more.id)?.[1];
+      if (id && !seen.has(id)) seen.set(id, a);
+    }
+    return seen;
+  };
   const gridIds = () =>
-    CARD_SCAN
+    MORE_SCAN
+      ? [...moreLinks().keys()]
+      : CARD_SCAN
       ? gridCards()
           .map((c) => c.getAttribute('data-item-uuid'))
           .filter(Boolean)
@@ -1113,7 +1129,9 @@
   const aggSupported = () =>
     site.id === 'vinted'
       ? /^\/(catalog|brand)(\/|$)/.test(location.pathname) || gridIds().length > 0
-      : CARD_SCAN
+      : MORE_SCAN
+        ? gridIds().length >= 4
+        : CARD_SCAN
         ? !/\/products\//.test(location.pathname) && gridIds().length >= 4
         : RETAIL_SCAN && !/\/item(\/|$)/.test(location.pathname) && gridIds().length >= 4;
   const queryLabel = () => {
@@ -1123,7 +1141,8 @@
       q.get('textsearch') ||
       (CARD_SCAN && q.get('q')) ||
       document.title
-        .replace(/\s*[|–-]\s*(Vinted|YOOX|momox fashion).*$/i, '')
+        .replace(/\s*[|–-]\s*(Vinted|YOOX|momox fashion|TK ?Maxx).*$/i, '')
+        .replace(/^TK ?Maxx(\.com)?\s*[:|–-]\s*/i, '')
         .replace(/:\s*shop online.*$/i, '')
         .replace(/^Second Hand\s+|\s+online kaufen$/gi, '')
         .trim() ||
@@ -1148,6 +1167,8 @@
       site: site.id,
       walkOnly: WALK_ONLY && !FAST_SCAN, // the popup hides "use the page buttons" where there is nothing else to use
       note: sweepNote, // a brand sweep's progress before its scan starts (Vinted brand lookups)
+      sweep: SWEEP, // the popup shows the brand-sweep menu
+      more: MORE_SCAN, // "pages" are clicks on a "show more" button
       id: agg?.id ?? null,
       method: agg?.method ?? null,
       pagesDone: agg?.pagesDone ?? 0,
@@ -1687,6 +1708,7 @@
   const FEED_RE = /^https:\/\/[^/]*cnstrc\.com\/(browse|search)\//;
   const FEED_PER = 200;
   const FAST_SCAN = site.id === 'momox' || RETAIL_SCAN;
+  const SWEEP = site.id === 'vinted' || FAST_SCAN; // sites with a brand sweep
   const feedSeen = [];
   if (site.id === 'momox') {
     try {
@@ -1910,6 +1932,82 @@
     }
   }
 
+  /* --- "show more" grids (TK Maxx): click the button, read the cards it adds --- */
+
+  /** One TK Maxx listing as data: brand, name, price and UVP (its RRP), photo. */
+  function harvestMore(a, id) {
+    const text = (sel) => a.querySelector(sel)?.textContent.replace(/\s+/g, ' ').trim() || '';
+    const amount = (sel) => {
+      const el = a.querySelector(sel);
+      return el ? parseAmount(cleanPrice((el.querySelector('span') || el).textContent)) : NaN; // "UVP <span>1.200,00 €</span>"
+    };
+    const price = amount(site.prices.now);
+    const uvp = amount(site.prices.rrp);
+    const rrp = uvp > price ? uvp : null;
+    const img = a.querySelector(site.more.photo);
+    const src = img?.currentSrc || img?.getAttribute('src') || '';
+    return {
+      id,
+      retail: true,
+      url: new URL(a.getAttribute('href'), location.href).href,
+      title: text(site.more.name),
+      brandName: text(site.label),
+      hint: '',
+      size: '',
+      condition: '',
+      price,
+      rrp,
+      discount: rrp ? Math.round((1 - price / rrp) * 100) : null,
+      total: NaN,
+      currency: currencyOf(text(site.prices.now)),
+      photo: /^data:/.test(src) ? '' : src ? new URL(src, location.href).href : '',
+      favourites: null,
+      views: null,
+    };
+  }
+  const moreButton = () => {
+    const b = document.querySelector(site.more.button);
+    return b && !b.disabled && b.getClientRects().length ? b : null;
+  };
+
+  // Each click is one "page" (TK Maxx adds 72 listings a click), so the page count works as on the other sites.
+  async function runMore() {
+    agg.method = 'more';
+    let batch = 0;
+    try {
+      while (aggActive) {
+        const links = moreLinks();
+        if (!batch) batch = links.size; // the site's batch size, from the first grid
+        // "Du hast 72 von 445 Produkten gesehen" / "You've seen 72 of 445 products": the total
+        const of = document.querySelector(site.more.count)?.textContent.match(/(\d[\d.,]*)\s*(?:von|of|sur|di|de)\s*(\d[\d.,]*)/i);
+        if (of) {
+          agg.totalEntries = parseInt(of[2].replace(/[.,]/g, ''), 10) || null;
+          agg.totalPages = agg.totalEntries && batch ? Math.ceil(agg.totalEntries / batch) : null;
+        }
+        const fresh = [...links].filter(([id]) => !aggIds.has(id));
+        ingest(
+          fresh.map(([id, a]) => harvestMore(a, id)),
+          agg.pagesDone + 1,
+        );
+        if (fresh.length) agg.pagesDone++;
+        await saveAgg();
+        if (!aggActive || agg.pagesDone >= agg.maxPages || agg.items.length >= AGG_MAX_ITEMS) break;
+        const button = moreButton();
+        if (!button) break; // every listing is showing
+        await sleep(700 + Math.random() * 600);
+        if (!aggActive) break;
+        const before = links.size;
+        button.scrollIntoView({ block: 'center' });
+        button.click();
+        if (!(await waitUntil(() => !aggActive || moreLinks().size > before, 12000))) throw new Error('“Mehr anzeigen” added no listings');
+        await sleep(400); // let the batch finish drawing
+      }
+      if (aggActive) await aggFinish('done');
+    } catch (e) {
+      if (aggActive) await aggFinish('done', `Stopped early: ${e.message || e}.`);
+    }
+  }
+
   /* --- brand sweep: only the brands scoring at or above a level --- */
   // Rather than read every listing and keep the good brands, a brand sweep asks the site for those brands only, using
   // the site's own brand filter: Momox's feed filter, Yoox's designer filter (d=175,221), Vinted's brand_ids[]. On
@@ -2010,6 +2108,7 @@
     const brandMin = Number(msg.brandMin) || 0;
     if (brandMin && site.id === 'vinted' && !msg.swept) return vintedSweep(msg);
     const fast = msg.method !== 'pages' && FAST_SCAN;
+    if (brandMin && !SWEEP) return { ...aggStatus(), error: `A brand sweep isn’t available on ${site.name} yet: choose All brands.` };
     if (brandMin && site.id !== 'vinted' && !fast) return { ...aggStatus(), error: 'A brand sweep reads the site’s data in the background: untick Click.' };
     aggActive = true;
     agg = {
@@ -2060,6 +2159,10 @@
         await aggFinish('done', `Couldn’t read ${site.name}’s listings data, which a brand sweep needs. A scan without it still works.`);
         return aggStatus();
       }
+    }
+    if (MORE_SCAN) {
+      runMore();
+      return aggStatus();
     }
     const first = msg.method === 'pages' || WALK_ONLY ? null : await apiFirstPage();
     if (first) runApi(first);

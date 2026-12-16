@@ -192,7 +192,7 @@ async function sendFilter() {
   }
 }
 
-/* ---------- scan several pages (Vinted, Yoox, Momox Fashion) ---------- */
+/* ---------- scan several pages (Vinted, Yoox, Momox Fashion, TK Maxx) ---------- */
 const AGG_KEY = 'mi-agg';
 let pageState = null;
 let lastAgg = null; // a summary of the latest scan, without its listings
@@ -211,8 +211,12 @@ function renderAgg() {
   $('agg').hidden = !supported && !lastAgg;
   const running = aggLive(lastAgg);
   $('agg-controls').hidden = !supported || running;
-  // sites with nothing to read in the background (none at the moment) can only click through the pages in their tab
+  // sites with nothing to read in the background (TK Maxx) can only work in their tab
   $('agg-buttons-row').hidden = walkOnly;
+  $('agg-brands').hidden = !pageState?.aggregate?.sweep; // a brand sweep needs the site's brand filter
+  if ($('agg-brands').hidden) $('agg-brands').value = '0';
+  // TK Maxx: each "page" is one click on "Mehr anzeigen" (72 more listings)
+  for (const o of $('agg-pages').options) o.textContent = pageState?.aggregate?.more ? `${o.value} × more` : `${o.value} pages`;
   $('agg-stop').hidden = !running;
   $('agg-open').hidden = !lastAgg;
   $('agg-count').textContent = '';
@@ -224,7 +228,9 @@ function renderAgg() {
   const how =
     lastAgg.method === 'api' || lastAgg.method === 'feed' || lastAgg.method === 'fetch'
       ? 'reading in the background'
-      : lastAgg.method === 'pages'
+      : lastAgg.method === 'more'
+        ? 'clicking “show more” for the next listings'
+        : lastAgg.method === 'pages'
         ? lastAgg.retail
           ? 'clicking the next-page arrow'
           : 'clicking through the page buttons'

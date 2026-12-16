@@ -50,7 +50,7 @@ const DEAL_MAX_GAIN = 15;
 const rrpGain = (brand, discount) => (DEAL_WEIGHT * (discount - brand.buyAt)) / DEAL_RATE;
 const rrpDeal = (brand, discount) =>
   discount == null || discount <= 0 ? null : Math.round(Math.max(0, Math.min(100, brand.composite + Math.min(DEAL_MAX_GAIN, rrpGain(brand, discount)))) * 10) / 10;
-/** Whether this tab shows a scan priced as the site shows it (Yoox, Momox) rather than against Vinted's price history. */
+/** Whether this tab shows a scan priced as the site shows it (Yoox, Momox, TK Maxx) rather than against Vinted's price history. */
 const retailScan = () => !!agg?.retail;
 /** Whether it is a resale site with no RRP (Momox Fashion): its listings get the brand score only, no deal score. */
 const resaleScan = () => !!agg?.resale;
@@ -275,7 +275,7 @@ const dealWord = (retail = retailScan()) => (retail ? 'Discount score' : 'Price 
 function renderRun() {
   const box = $('run');
   if (!agg) {
-    box.replaceChildren(h('div', { class: 'q' }, 'No scan yet'), h('div', { class: 's' }, 'Open a Vinted search, or a Yoox or Momox Fashion listings page, open the Menswear Index popup, and choose Scan.'));
+    box.replaceChildren(h('div', { class: 'q' }, 'No scan yet'), h('div', { class: 's' }, 'Open a Vinted search, or a Yoox, Momox Fashion or TK Maxx listings page, open the Menswear Index popup, and choose Scan.'));
     $('stop').hidden = true;
     return;
   }
