@@ -283,6 +283,14 @@ api.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
     addDiscounts(msg.site, msg.items.slice(0, 500)).then(() => sendResponse(true));
     return true;
   }
+  if (msg?.type === 'mi-open-results' && msg.id != null) {
+    // a Vinted brand sweep starts its scan after reloading the tab, when the popup that would open the results has closed
+    api.tabs.create({ url: api.runtime.getURL(`results.html?scan=${encodeURIComponent(msg.id)}`), active: false, ...(Number.isInteger(msg.tabId) ? { openerTabId: msg.tabId } : {}) }).then(
+      () => sendResponse(true),
+      () => sendResponse(false),
+    );
+    return true;
+  }
   if (msg?.type === 'mi-unknown-add' && Array.isArray(msg.names)) {
     addUnknown(msg.names.slice(0, 500)).then(() => sendResponse(true));
     return true;

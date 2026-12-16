@@ -211,7 +211,7 @@ function renderAgg() {
   $('agg').hidden = !supported && !lastAgg;
   const running = aggLive(lastAgg);
   $('agg-controls').hidden = !supported || running;
-  // Yoox and Momox have no listings API, so their scans always click through the pages in their tab
+  // sites with nothing to read in the background (none at the moment) can only click through the pages in their tab
   $('agg-buttons-row').hidden = walkOnly;
   $('agg-stop').hidden = !running;
   $('agg-open').hidden = !lastAgg;
@@ -222,12 +222,21 @@ function renderAgg() {
     return;
   }
   const how =
-    lastAgg.method === 'api' ? 'reading in the background' : lastAgg.method === 'pages' ? (lastAgg.retail ? 'clicking the next-page arrow' : 'clicking through the page buttons') : 'starting';
+    lastAgg.method === 'api' || lastAgg.method === 'feed' || lastAgg.method === 'fetch'
+      ? 'reading in the background'
+      : lastAgg.method === 'pages'
+        ? lastAgg.retail
+          ? 'clicking the next-page arrow'
+          : 'clicking through the page buttons'
+        : 'starting';
+  const sweep = lastAgg.sweep ? ` · ${plural(lastAgg.sweep.brands, 'brand')} scoring ${lastAgg.sweep.min}+, ${plural(lastAgg.sweep.listings, 'listing')} listed: ${lastAgg.sweep.top.join(', ')}${lastAgg.sweep.brands > lastAgg.sweep.top.length ? '…' : ''}` : '';
   const of = lastAgg.totalPages ? Math.min(lastAgg.maxPages, lastAgg.totalPages - lastAgg.startPage + 1) : lastAgg.maxPages;
   $('agg-status').textContent = running
-    ? `Page ${Math.min(lastAgg.pagesDone + 1, of)} of ${of} · ${plural(lastAgg.count, 'listing')}…`
+    ? lastAgg.sweep
+      ? `Brand sweep · ${lastAgg.count.toLocaleString('en-GB')} of about ${Math.min(lastAgg.sweep.listings, 6000).toLocaleString('en-GB')} listings…`
+      : `Page ${Math.min(lastAgg.pagesDone + 1, of)} of ${of} · ${plural(lastAgg.count, 'listing')}…`
     : `“${lastAgg.query}” · ${plural(lastAgg.count, 'listing')}${lastAgg.status === 'stopped' ? ' · stopped' : lastAgg.status === 'running' ? ' · interrupted' : ''} · ${ago(lastAgg.updatedAt)}`;
-  $('agg-status').title = running ? `Scanning, ${how}. Leave the tab open.` : `${plural(lastAgg.pagesDone, 'page')} scanned`;
+  $('agg-status').title = (running ? `Scanning, ${how}. Leave the tab open.` : `${plural(lastAgg.pagesDone, 'page')} scanned`) + sweep;
   $('agg-error').hidden = !lastAgg.error;
   $('agg-error').textContent = lastAgg.error || '';
 }
@@ -240,12 +249,19 @@ async function startAgg() {
     const st = await api.tabs.sendMessage(tabId, {
       type: 'mi-agg-start',
       pages: Number($('agg-pages').value),
+      brandMin: Number($('agg-brands').value),
       tabId,
       method: $('agg-buttons').checked ? 'pages' : 'auto',
     });
     if (st?.error) throw new Error(st.error);
+    if (st?.navigating) {
+      // a Vinted brand sweep reloads the search with its brand filter; the scan and its results tab start from there
+      $('agg-error').hidden = false;
+      $('agg-error').textContent = 'Reloading the search filtered to those brands. The scan starts when it loads, and its results open in a new tab.';
+      return;
+    }
     // a background read doesn't need this tab, so show the results; clicking through pages needs this tab, so open them behind it
-    await api.tabs.create({ url: resultsUrl(st?.id), active: st?.method === 'api' });
+    await api.tabs.create({ url: resultsUrl(st?.id), active: ['api', 'feed', 'fetch'].includes(st?.method) });
   } catch (e) {
     $('agg-error').hidden = false;
     $('agg-error').textContent = e?.message?.includes('Receiving end') ? `Reload the ${pageState?.site || 'Vinted'} page, then try again.` : String(e?.message || e);

@@ -1146,7 +1146,8 @@
       supported: aggSupported(),
       running: aggActive,
       site: site.id,
-      walkOnly: WALK_ONLY, // the popup hides "use the page buttons": there is nothing else to use
+      walkOnly: WALK_ONLY && !FAST_SCAN, // the popup hides "use the page buttons" where there is nothing else to use
+      note: sweepNote, // a brand sweep's progress before its scan starts (Vinted brand lookups)
       id: agg?.id ?? null,
       method: agg?.method ?? null,
       pagesDone: agg?.pagesDone ?? 0,
@@ -1677,9 +1678,339 @@
     }
   }
 
+  /* --- fast scans: Momox's search feed and Yoox's page data, read without scrolling or clicking --- */
+  // Momox Fashion fills its grid from a product-search feed (ac.cnstrc.com/browse/… or /search/…), called with the
+  // page's own filters and sort. The scan finds the request whose results are the grid on screen and reads on from
+  // there, 200 listings a request. Yoox sends each results page with its listings as data (__NEXT_DATA__: brand,
+  // price, RRP, category), so the scan fetches the pages without showing them. If the data isn't there or doesn't
+  // match the grid, the scan steps through the pages as before.
+  const FEED_RE = /^https:\/\/[^/]*cnstrc\.com\/(browse|search)\//;
+  const FEED_PER = 200;
+  const FAST_SCAN = site.id === 'momox' || RETAIL_SCAN;
+  const feedSeen = [];
+  if (site.id === 'momox') {
+    try {
+      performance.setResourceTimingBufferSize(2000);
+      new PerformanceObserver((list) => {
+        for (const e of list.getEntries()) if (FEED_RE.test(e.name)) feedSeen.push(e.name);
+      }).observe({ type: 'resource', buffered: true });
+    } catch {
+      /* no resource timing: the scan steps through the pages */
+    }
+  }
+  /** Feed requests the page made, latest first. */
+  const feedUrls = () => [...new Set([...performance.getEntriesByType('resource').map((e) => e.name), ...feedSeen].filter((n) => FEED_RE.test(n)).reverse())];
+  // a busy site answers "too many requests" (or a passing server error): wait once, then try again
+  const politely = (fn) =>
+    fn().catch(async (e) => {
+      if (!/HTTP (429|5\d\d)/.test(e?.message)) throw e;
+      await sleep(6000);
+      return fn();
+    });
+  async function getJson(url) {
+    const res = await pageFetch(url, { credentials: 'omit' });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.json();
+  }
+
+  /** Momox: the feed request behind the grid on screen (the largest one whose results are the grid), or null. */
+  async function momoxFeed() {
+    const grid = new Set(gridIds());
+    if (grid.size < 4) return null;
+    let best = null;
+    for (const src of feedUrls().slice(0, 8)) {
+      try {
+        const url = new URL(src);
+        if (!url.searchParams.has('page')) continue; // the category tree, not listings
+        const first = await getJson(url.href);
+        const ids = (first.response?.results || []).map((r) => r.data?.id);
+        const per = Number(url.searchParams.get('num_results_per_page')) || ids.length;
+        if (ids.length && ids.filter((id) => grid.has(id)).length >= Math.min(ids.length, grid.size) * 0.5 && (!best || per > best.per)) best = { url, per, first };
+      } catch {
+        /* try the next */
+      }
+    }
+    best?.url.searchParams.delete('_dt');
+    return best;
+  }
+
+  /** One Momox feed result as a listing; null for shoes and accessories. */
+  function fromFeed(r) {
+    const d = r?.data || {};
+    if (!d.id) return null;
+    const tags = String(d.product_type || '').split('.'); // gender_male.titlecat_clothing.maincat_outerwear.subcat_jacket
+    if (site.scope && !tags.includes(site.scope.clothing)) return null; // scans hold clothing only
+    const brandName = d.brand_name || '';
+    const name = r.value || '';
+    const title = brandName && name.toLowerCase().startsWith(brandName.toLowerCase()) ? name.slice(brandName.length).trim() : name;
+    const priceKey = Object.keys(d).find((k) => /^price_/.test(k)); // price_momoxfashion_de
+    const price = Number(d[priceKey]);
+    return {
+      id: d.id,
+      retail: true, // the price shown is what you pay
+      resale: true, // second hand, with no RRP: no deal score
+      url: d.url || location.href,
+      title: title || name,
+      brandName,
+      hint: tags.filter((t) => /^(maincat|subcat)_/.test(t)).map((t) => t.replace(/^[a-z]+cat_/, '').replace(/_(male|female)$/, '').replace(/_/g, ' ')).join(' '),
+      size: d.original_size || '',
+      condition: d.condition || '',
+      price: price > 0 ? price : NaN,
+      rrp: null,
+      discount: null,
+      total: NaN,
+      currency: 'EUR',
+      photo: d.image_url || '',
+      favourites: null,
+      views: null,
+    };
+  }
+
+  /** The brands a Momox feed response lists, with how many listings each has. */
+  const feedBrands = (first) =>
+    (first.response?.facets || []).find((f) => f.name === 'brand_name')?.options?.map((o) => ({ name: o.display_name || o.value, value: o.value, count: o.count || 0 })) ?? [];
+
+  async function runFeed(feed) {
+    agg.method = 'feed';
+    // the pages asked for, in the site's own page size; a brand sweep reads every listing of its brands (up to AGG_MAX_ITEMS)
+    const cap = agg.sweep ? Infinity : agg.maxPages * feed.per;
+    agg.read = 0;
+    try {
+      for (const group of agg.sweep?.groups ?? [null]) {
+        const url = new URL(feed.url);
+        url.searchParams.set('num_results_per_page', String(FEED_PER));
+        if (group) for (const v of group) url.searchParams.append('filters[brand_name]', v);
+        let page = group ? 1 : Math.floor(((agg.startPage - 1) * feed.per) / FEED_PER) + 1;
+        while (aggActive && agg.read < cap && agg.items.length < AGG_MAX_ITEMS) {
+          url.searchParams.set('page', String(page));
+          const d = await politely(() => getJson(url.href));
+          const rs = d.response?.results || [];
+          if (!group && agg.totalEntries == null) {
+            agg.totalEntries = d.response?.total_num_results ?? null;
+            agg.totalPages = agg.totalEntries ? Math.ceil(agg.totalEntries / feed.per) : null;
+          }
+          ingest(rs.map(fromFeed).filter(Boolean), Math.floor(agg.read / feed.per) + 1); // the site page the batch starts on
+          agg.read += rs.length;
+          agg.pagesDone = agg.sweep ? Math.ceil(agg.read / feed.per) : Math.min(agg.maxPages, Math.ceil(agg.read / feed.per));
+          await saveAgg();
+          if (rs.length < FEED_PER) break;
+          page++;
+          await sleep(600 + Math.random() * 500);
+        }
+        if (!aggActive || agg.read >= cap) break;
+      }
+      if (aggActive) await aggFinish('done');
+    } catch (e) {
+      if (aggActive) await aggFinish('done', `Stopped early: the feed failed to load (${e.message || e}).`);
+    }
+  }
+
+  /** Yoox: the listings data in a results page's __NEXT_DATA__ ({ hits, nbHits, nbPages, facets }), or null. */
+  function yooxResults(doc) {
+    try {
+      const nd = JSON.parse(doc.querySelector('#__NEXT_DATA__')?.textContent || 'null');
+      const r = nd?.props?.pageProps?.algoliaServerState?.initialResults;
+      const res = r && Object.values(r)[0]?.results?.[0];
+      return Array.isArray(res?.hits) ? res : null;
+    } catch {
+      return null;
+    }
+  }
+  async function yooxPage(url) {
+    const res = await pageFetch(url, { credentials: 'include' });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = yooxResults(new DOMParser().parseFromString(await res.text(), 'text/html'));
+    if (!data) throw new Error('the page held no listings data');
+    return data;
+  }
+  /** Yoox: a results page's address, at page N, filtered to designers (ids) if given. */
+  function yooxUrl(page, ids) {
+    const u = new URL(location.href);
+    u.hash = '';
+    u.searchParams.set('page', String(page));
+    if (ids) u.searchParams.set('d', ids.join(','));
+    return u.href;
+  }
+  /** Yoox: this page's data, fetched afresh (the page's own copy is stale after in-page filtering), if it matches the grid. */
+  async function yooxFirst() {
+    try {
+      const data = await yooxPage(yooxUrl(currentPage()));
+      const grid = new Set(gridIds());
+      const ids = data.hits.map((h) => String(h.variantId || '').toUpperCase());
+      return ids.length && (grid.size < 10 || ids.filter((id) => grid.has(id)).length >= grid.size * 0.5) ? data : null;
+    } catch {
+      return null;
+    }
+  }
+  // "FAY-175", or "GIORGIO ARMANI-150 > EMPORIO ARMANI-128" for a line within a house: the line's name and id
+  const yooxDesigner = (s) => {
+    const m = String(s || '').split(' > ').pop().match(/^(.*)-(\d+)$/);
+    return m ? { name: m[1].trim(), id: m[2] } : null;
+  };
+  /** One Yoox hit as a listing: designer, category, price and RRP, photo. */
+  function fromYoox(h) {
+    const o = h.modelBestOfferByPrice || {};
+    const price = Number(o.currentPrice);
+    const retail = Number(o.retailPrice); // the RRP ("retail-price" on the card); fullPrice is Yoox's own earlier price
+    const rrp = retail > price ? retail : null;
+    const cats = h.model?.categories || {};
+    const id = String(h.variantId || '').toUpperCase();
+    const lang = location.pathname.split('/')[1] || '';
+    return {
+      id,
+      retail: true,
+      url: `${location.origin}/${lang}/${id}/item`,
+      title: cats.micro || '',
+      brandName: yooxDesigner(h.model?.brand?.at(-1))?.name || '',
+      hint: [cats.micro, cats.macro, retailHint()].filter(Boolean).join(' '),
+      size: (h.availableSizes || []).join(' · '),
+      condition: '',
+      price: price > 0 ? price : NaN,
+      rrp,
+      discount: rrp ? Math.round((1 - price / rrp) * 100) : null,
+      total: NaN,
+      currency: o.currency || '',
+      photo: h.images?.url ? new URL(`/images/items${h.images.url.replace(/^\/~/, '')}`, location.origin).href : '',
+      favourites: null,
+      views: null,
+    };
+  }
+  /** The designers a Yoox results page lists (its 350 largest), with how many listings each has. */
+  const yooxBrands = (data) =>
+    Object.entries(data.facets?.['model.brand'] || {})
+      .filter(([k]) => k.includes(' > ')) // every designer appears as "house > line"; a house alone repeats its lines
+      .map(([k, count]) => ({ ...yooxDesigner(k), count }))
+      .filter((o) => o.id)
+      .map((o) => ({ name: o.name, value: o.id, count: o.count }));
+
+  async function runYooxFetch(first) {
+    agg.method = 'fetch';
+    try {
+      outer: for (const group of agg.sweep?.groups ?? [null]) {
+        let page = group ? 1 : agg.startPage;
+        for (let n = 0; aggActive; n++) {
+          const data = n === 0 && !group ? first : await politely(() => yooxPage(yooxUrl(page, group)));
+          if (!group && agg.totalPages == null) {
+            agg.totalPages = data.nbPages ?? null;
+            agg.totalEntries = data.nbHits ?? null;
+          }
+          ingest(data.hits.map(fromYoox), page);
+          agg.pagesDone++;
+          await saveAgg();
+          // a brand sweep reads every listing of its brands (up to AGG_MAX_ITEMS), whatever the page count asked for
+          if ((!agg.sweep && agg.pagesDone >= agg.maxPages) || agg.items.length >= AGG_MAX_ITEMS) break outer;
+          if (!data.hits.length || page >= (data.nbPages ?? 0)) break;
+          page++;
+          await sleep(700 + Math.random() * 500);
+        }
+      }
+      if (aggActive) await aggFinish('done');
+    } catch (e) {
+      if (aggActive) await aggFinish('done', `Stopped early: a page failed to load (${e.message || e}).`);
+    }
+  }
+
+  /* --- brand sweep: only the brands scoring at or above a level --- */
+  // Rather than read every listing and keep the good brands, a brand sweep asks the site for those brands only, using
+  // the site's own brand filter: Momox's feed filter, Yoox's designer filter (d=175,221), Vinted's brand_ids[]. On
+  // Momox and Yoox the brands come from the site's brand list for the page, with counts, so brands with nothing
+  // listed are skipped; requests group up to SWEEP_GROUP brands, best-scoring first.
+  const SWEEP_GROUP = 40;
+  /** Site brand options [{ name, value, count }] that are index brands scoring min or more: the sweep plan, or null. */
+  function planSweep(options, min) {
+    const picked = options
+      .filter((o) => o.count > 0)
+      .map((o) => ({ ...o, brand: lookup(o.name, { allowCommon: true }) }))
+      .filter((o) => o.brand && !o.brand.provisional && o.brand.composite >= min)
+      .sort((a, b) => b.brand.composite - a.brand.composite || b.count - a.count);
+    if (!picked.length) return null;
+    const groups = [];
+    for (let i = 0; i < picked.length; i += SWEEP_GROUP) groups.push(picked.slice(i, i + SWEEP_GROUP).map((o) => o.value));
+    return {
+      min,
+      brands: new Set(picked.map((o) => o.brand.id)).size,
+      listings: picked.reduce((s, o) => s + o.count, 0),
+      top: [...new Set(picked.map((o) => o.brand.name))].slice(0, 8),
+      groups,
+    };
+  }
+
+  // Vinted: brand ids are looked up by name (/api/v2/brands?keyword=…) and kept, so each is looked up once
+  const VINTED_IDS_KEY = 'mi-vinted-brand-ids';
+  const VINTED_SWEEP_MAX = 100; // brand_ids in one search
+  const PENDING_KEY = 'mi-agg-pending';
+  let sweepNote = '';
+
+  /** Vinted ids of the index brands scoring min or more, best first (several Vinted brands can be one index brand). */
+  async function vintedBrandIds(min) {
+    const brands = [...new Map([...index.values()].map((h) => [h.brand.id, h.brand])).values()]
+      .filter((b) => !b.provisional && b.composite >= min)
+      .sort((a, b) => b.composite - a.composite);
+    const cache = (await api.storage.local.get(VINTED_IDS_KEY))[VINTED_IDS_KEY] || {};
+    const ids = [];
+    let looked = 0;
+    for (const b of brands) {
+      if (ids.length >= VINTED_SWEEP_MAX) break;
+      if (!(b.id in cache)) {
+        sweepNote = `Looking up brands on Vinted: ${++looked}…`;
+        try {
+          const d = await politely(() => pageFetch(`${location.origin}/api/v2/brands?keyword=${encodeURIComponent(b.name)}`, { credentials: 'include', headers: { accept: 'application/json, text/plain, */*' } }).then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`)))));
+          cache[b.id] = (d.brands || []).filter((v) => lookup(v.title, { allowCommon: true })?.id === b.id).slice(0, 3).map((v) => v.id);
+        } catch {
+          continue; // not kept: tried again next time
+        }
+        if (looked % 10 === 0) await api.storage.local.set({ [VINTED_IDS_KEY]: cache });
+        await sleep(300 + Math.random() * 300);
+      }
+      ids.push(...cache[b.id]);
+    }
+    await api.storage.local.set({ [VINTED_IDS_KEY]: cache });
+    return { ids: ids.slice(0, VINTED_SWEEP_MAX), brands: brands.length };
+  }
+
+  /** Vinted: re-opens this search filtered to the good brands; the scan starts once that page has loaded. */
+  async function vintedSweep(msg) {
+    const min = Number(msg.brandMin);
+    const { ids } = await vintedBrandIds(min);
+    sweepNote = '';
+    if (!ids.length) return { ...aggStatus(), error: `No brands scoring ${min}+ could be found on Vinted.` };
+    const here = new URL(location.href);
+    const url = new URL('/catalog', location.origin);
+    for (const [k, v] of here.searchParams) if (!['brand_ids[]', 'page', 'time', 'search_id'].includes(k)) url.searchParams.append(k, v);
+    const m = here.pathname.match(/^\/(catalog|brand)\/(\d+)/); // the category in the path: /catalog/2050-clothing
+    if (m?.[1] === 'catalog' && !url.searchParams.has('catalog[]')) url.searchParams.append('catalog[]', m[2]);
+    for (const id of ids) url.searchParams.append('brand_ids[]', String(id));
+    try {
+      sessionStorage.setItem(PENDING_KEY, JSON.stringify({ pages: msg.pages, method: msg.method, brandMin: min, tabId: msg.tabId, brands: ids.length, at: Date.now() }));
+    } catch {
+      return { ...aggStatus(), error: 'This tab blocks session storage, so a brand sweep can’t carry over to the filtered page.' };
+    }
+    setTimeout(() => location.assign(url.href), 50);
+    return { ...aggStatus(), navigating: true };
+  }
+
+  /** After the brand-filtered Vinted page loads: start the scan the sweep asked for. */
+  async function aggPending() {
+    let p = null;
+    try {
+      p = JSON.parse(sessionStorage.getItem(PENDING_KEY) || 'null');
+      sessionStorage.removeItem(PENDING_KEY);
+    } catch {
+      return;
+    }
+    if (!p || Date.now() - p.at > 60000) return;
+    await waitUntil(() => gridIds().length > 0, 10000);
+    const st = await aggStart({ ...p, swept: true });
+    if (st?.id != null) send({ type: 'mi-open-results', id: st.id, tabId: p.tabId });
+  }
+
   async function aggStart(msg) {
     if (aggActive) return aggStatus();
     if (!aggSupported()) return { ...aggStatus(), error: WALK_ONLY ? `Open a ${site.name} listings page first.` : 'Open a Vinted search or catalogue page first.' };
+    const brandMin = Number(msg.brandMin) || 0;
+    if (brandMin && site.id === 'vinted' && !msg.swept) return vintedSweep(msg);
+    const fast = msg.method !== 'pages' && FAST_SCAN;
+    if (brandMin && site.id !== 'vinted' && !fast) return { ...aggStatus(), error: 'A brand sweep reads the site’s data in the background: untick Click.' };
     aggActive = true;
     agg = {
       v: 1,
@@ -1690,7 +2021,9 @@
       resale: CARD_SCAN, // and with no RRP to measure a discount from
       origin: location.origin,
       startUrl: location.href,
-      query: queryLabel(),
+      query: queryLabel() + (brandMin ? ` · brands ${brandMin}+` : ''),
+      brandMin, // a brand sweep: only brands scoring this or more
+      sweep: null,
       method: null,
       status: 'running',
       startPage: currentPage(),
@@ -1706,6 +2039,28 @@
     };
     aggIds = new Set();
     await saveAgg();
+    if (fast) {
+      // Momox's feed or Yoox's page data; a brand sweep plans its brands from the site's brand list first
+      const feed = site.id === 'momox' ? await momoxFeed() : null;
+      const yoox = RETAIL_SCAN ? await yooxFirst() : null;
+      if (feed || yoox) {
+        if (brandMin) {
+          agg.sweep = planSweep(feed ? feedBrands(feed.first) : yooxBrands(yoox), brandMin);
+          if (!agg.sweep) {
+            await aggFinish('done', `No brands scoring ${brandMin}+ are listed on this page.`);
+            return aggStatus();
+          }
+          agg.query += ` (${agg.sweep.brands} brand${agg.sweep.brands === 1 ? "" : "s"})`;
+        }
+        if (feed) runFeed(feed);
+        else runYooxFetch(yoox);
+        return aggStatus();
+      }
+      if (brandMin) {
+        await aggFinish('done', `Couldn’t read ${site.name}’s listings data, which a brand sweep needs. A scan without it still works.`);
+        return aggStatus();
+      }
+    }
     const first = msg.method === 'pages' || WALK_ONLY ? null : await apiFirstPage();
     if (first) runApi(first);
     else {
@@ -1970,6 +2325,7 @@
       recordGrid();
       observer.observe(document.body, { childList: true, subtree: true });
       aggResume().catch(orStop);
+      aggPending().catch(orStop); // a Vinted brand sweep reloaded this tab with its brand filter
     })
     .catch(orStop);
 })();
