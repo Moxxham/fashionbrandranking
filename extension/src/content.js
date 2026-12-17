@@ -253,6 +253,26 @@
       deal: 'rrp',
       prices: { now: '[data-testid="finalPrice"]', rrp: '[data-testid="originalPrice"]' },
     },
+    // Slam Jam (checked on the live site, slamjam.com/en-de/, 17 December 2026): a Shopify shop. Each listing is
+    // <li class="product-grid__item"> with the brand in <p class="vendor">. Its <div class="price"> gets the class
+    // price--on-sale when reduced: then the price is .price__sale .price-item--sale ("€299,00 EUR (35%)") and the
+    // RRP the struck .price__sale s.price-item--regular. At full price only .price__regular shows; the hidden sale
+    // block then holds a struck "€0,00" placeholder, which is never read.
+    {
+      id: 'slamjam',
+      name: 'Slam Jam',
+      host: /(^|\.)slamjam\.com$/,
+      label: 'p.vendor',
+      card: 'li.product-grid__item',
+      title: null,
+      item: 'li.product-grid__item',
+      fullPrice: true,
+      deal: 'rrp',
+      prices: {
+        now: '.price--on-sale .price__sale .price-item--sale, .price:not(.price--on-sale) .price__regular .price-item--regular',
+        rrp: '.price--on-sale .price__sale s.price-item--regular',
+      },
+    },
     {
       id: 'ebay',
       name: 'eBay',
@@ -409,7 +429,7 @@
   const CURRENCY_RE = /[£$€¥]|\b(?:usd|gbp|eur|chf|sek|dkk|nok|pln|zł|kr|kč|ft|lei)\b/i;
   // words a price may carry in the same element ("NOW £ 46", "RRP £298", "£ 298 (-84%)"), stripped before reading it
   const PRICE_WORDS = /^(?:now|sale price|sale|our price|price|rrp|was|reference price|ref\.? price|original price|originally|ursprünglich|retail price|list price|regular price|regulärer preis|uvp|statt|ab|from)\s*:?\s*/i;
-  const PRICE_PCT = /\s*\(?\s*[-−–]\s*\d{1,2}\s*%\s*\)?\s*$/;
+  const PRICE_PCT = /\s*\(?\s*[-−–]?\s*\d{1,2}\s*%\s*\)?\s*$/; // "(-84%)", "-25%", or Slam Jam's "(35%)"
   const cleanPrice = (t) => t.trim().replace(PRICE_WORDS, '').replace(PRICE_PCT, '');
   const looksLikePrice = (t) => PRICE_RE.test(t) && CURRENCY_RE.test(t);
   const isLeaf = (el) => el.childElementCount === 0;
