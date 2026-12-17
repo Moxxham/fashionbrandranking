@@ -195,7 +195,7 @@ async function sendFilter() {
   }
 }
 
-/* ---------- scan several pages (Vinted, Yoox, Momox Fashion, TK Maxx) ---------- */
+/* ---------- scan several pages (Vinted, Yoox, Momox Fashion, TK Maxx, About You) ---------- */
 const AGG_KEY = 'mi-agg';
 let pageState = null;
 let lastAgg = null; // a summary of the latest scan, without its listings
@@ -232,7 +232,7 @@ function renderAgg() {
     lastAgg.method === 'api' || lastAgg.method === 'feed' || lastAgg.method === 'fetch'
       ? 'reading in the background'
       : lastAgg.method === 'more'
-        ? 'clicking “show more” for the next listings'
+        ? (pageState?.site === 'About You' ? 'scrolling the grid for the next listings' : 'clicking “show more” for the next listings')
         : lastAgg.method === 'pages'
         ? lastAgg.retail
           ? 'clicking the next-page arrow'

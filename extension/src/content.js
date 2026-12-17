@@ -252,6 +252,16 @@
       fullPrice: true,
       deal: 'rrp',
       prices: { now: '[data-testid="finalPrice"]', rrp: '[data-testid="originalPrice"]' },
+      // "Scan several pages": no page bar. The grid grows by 30 listings each time an empty marker under it
+      // (<div data-testid="loadTriggerIntersectionObserver">) comes into view, so the scan scrolls it into view
+      // and reads each new batch. ?page=N returns the first 30 again, so pages can't be fetched.
+      more: {
+        trigger: '[data-testid="loadTriggerIntersectionObserver"]',
+        link: 'li[data-testid^="productTileTracker"] a[href*="/p/"]',
+        id: /-(\d+)(?:[?#]|$)/,
+        name: '[data-testid="productName"]',
+        photo: 'img',
+      },
     },
     // Slam Jam (checked on the live site, slamjam.com/en-de/, 17 December 2026): a Shopify shop. Each listing is
     // <li class="product-grid__item"> with the brand in <p class="vendor">. Its <div class="price"> gets the class
@@ -1201,7 +1211,7 @@
       q.get('textsearch') ||
       (CARD_SCAN && q.get('q')) ||
       document.title
-        .replace(/\s*[|–-]\s*(Vinted|YOOX|momox fashion|TK ?Maxx).*$/i, '')
+        .replace(/\s*[|–-]\s*(Vinted|YOOX|momox fashion|TK ?Maxx|ABOUT YOU).*$/i, '')
         .replace(/^TK ?Maxx(\.com)?\s*[:|–-]\s*/i, '')
         .replace(/:\s*shop online.*$/i, '')
         .replace(/^Second Hand\s+|\s+online kaufen$/gi, '')
@@ -2035,15 +2045,16 @@
 
   /** One TK Maxx listing as data: brand, name, price and UVP (its RRP), photo. */
   function harvestMore(a, id) {
-    const text = (sel) => a.querySelector(sel)?.textContent.replace(/\s+/g, ' ').trim() || '';
+    const card = (site.card && a.closest(site.card)) || a; // About You: the link wraps only the photo
+    const text = (sel) => card.querySelector(sel)?.textContent.replace(/\s+/g, ' ').trim() || '';
     const amount = (sel) => {
-      const el = a.querySelector(sel);
+      const el = card.querySelector(sel);
       return el ? parseAmount(cleanPrice((el.querySelector('span') || el).textContent)) : NaN; // "UVP <span>1.200,00 €</span>"
     };
     const price = amount(site.prices.now);
     const uvp = amount(site.prices.rrp);
     const rrp = uvp > price ? uvp : null;
-    const src = cardPhoto(a);
+    const src = cardPhoto(card);
     return {
       id,
       retail: true,
@@ -2092,14 +2103,27 @@
         if (fresh.length) agg.pagesDone++;
         await saveAgg();
         if (!aggActive || agg.pagesDone >= agg.maxPages || agg.items.length >= AGG_MAX_ITEMS) break;
-        const button = moreButton();
+        const button = site.more.trigger ? document.querySelector(site.more.trigger) : moreButton();
         if (!button) break; // every listing is showing
         await sleep(700 + Math.random() * 600);
         if (!aggActive) break;
         const before = links.size;
-        button.scrollIntoView({ block: 'center' });
-        button.click();
-        if (!(await waitUntil(() => !aggActive || moreLinks().size > before, 12000))) throw new Error('“Mehr anzeigen” added no listings');
+        if (site.more.trigger) {
+          // endless scroll (About You): the marker under the grid loads more as it comes into view, so it has to
+          // leave the screen first (it can already be showing after the cards were scrolled through). Up to three tries.
+          let grew = false;
+          for (let attempt = 0; attempt < 3 && !grew && aggActive; attempt++) {
+            window.scrollBy(0, -Math.round(window.innerHeight * 1.5));
+            await sleep(400);
+            document.querySelector(site.more.trigger)?.scrollIntoView({ block: 'end' });
+            grew = await waitUntil(() => !aggActive || moreLinks().size > before, 5000);
+          }
+          if (!grew) break; // the marker stays at the end of the listings: nothing more to load
+        } else {
+          button.scrollIntoView({ block: 'center' });
+          button.click();
+          if (!(await waitUntil(() => !aggActive || moreLinks().size > before, 12000))) throw new Error('“Mehr anzeigen” added no listings');
+        }
         await sleep(400); // let the batch finish drawing
       }
       if (aggActive) await aggFinish('done');

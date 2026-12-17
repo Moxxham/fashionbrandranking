@@ -33,7 +33,9 @@ Open the popup on any supported listings page:
 
 **About You** (`aboutyou.de` and its other country sites; checked live, 17 December 2026). Each listing is `<li data-testid="productTileTracker-…">`, with the brand in `[data-testid="brandName"]`, the name in `productName`, the price in `finalPrice` and, on sale, the earlier price in `originalPrice` ("Ursprünglich: 59,99 €"), used as the RRP. The unlabelled "last lowest price" beside it is the 30-day low and isn't read. A single price is full price. Tested live with the extension: 44 of 60 listings badged at first, no doubles, U.S. Polo's sale read as 42% off; after adding seven About You labels to the index (Wotega, Dan Fox Apparel, Yazubi, Felix Hardy, Alessandro Salvarini, A-dam, Mr Marvis), 60 of 60.
 
-Neither site has a scan yet: Zalando and About You both page with `?p=N` / `?page=N`, so the badges and the popup's brand list work, and a scan can be added.
+**Scanning About You.** About You has no page bar: its grid grows by 30 listings each time an empty marker under it (`<div data-testid="loadTriggerIntersectionObserver">`) comes into view, and `?page=N` returns the first 30 again, so pages can't be fetched in the background. Its own requests are a binary format. So the scan works in the tab, like TK Maxx's: it reads the listings on screen, scrolls up and brings the marker back into view (up to three tries, since it may already be showing), waits for the new listings, and reads only those. It stops at the number of loads chosen (the popup's menu reads "× more"), when nothing more loads, at 6,000 listings, or on Stop. Each listing is read from its whole tile (the link wraps only the photo): brand, name, price, "Ursprünglich" price as the RRP, photo. Tested live with 5 loads: 273 listings in 23 seconds, 252 from brands in the index, 110 with an RRP.
+
+Zalando has no scan yet (it pages with `?p=N`).
 
 **Reference prices on every site.** A price whose own block is labelled as a 30-day low or a median price is now kept apart from both the RRP and the price you pay. Where a card shows only such a price, there's no discount score, where before a full-price retailer would have read it as full price.
 
@@ -43,7 +45,7 @@ Neither site has a scan yet: Zalando and About You both page with `?p=N` / `?pag
 
 **Lyst** isn't supported yet. Its pages sit behind a Cloudflare bot check ("Sicherheitsüberprüfung wird durchgeführt") that the test browser never passed, even after 35 seconds, so its listing markup couldn't be read. A saved copy of a Lyst listing page (Ctrl+S in a normal browser) would be enough to build it from.
 
-## Scan several pages (Vinted, Yoox, Momox Fashion, TK Maxx)
+## Scan several pages (Vinted, Yoox, Momox Fashion, TK Maxx, About You)
 
 **On TK Maxx** there is no page bar: the **Mehr anzeigen** button (`.c-load-more .load-more-btn`) adds the next 72 listings to the same grid, under a count ("Du hast 72 von 445 Produkten gesehen"). The scan reads the cards on screen, clicks the button, waits for new cards (up to 12 s), reads only those, and repeats. TK Maxx loads photos as they scroll into view (a card further down has only `data-src` until then), so before reading a batch the scan scrolls through it a row at a time and waits up to 3 s for the photos; the photo is also read from `data-src` or `srcset` if it still hasn't loaded. It stops when the button goes (everything is showing), at the number of clicks chosen (the popup's page menu reads "3 × more", "10 × more"…; each click is one page), at 6,000 listings, or on Stop. The total comes from the count. Each card gives its product code (`/p/29264643`), brand, name, price (`.c-product-card__price-val`, or `.c-product-card__sale-price` when TK Maxx has cut it) and UVP (`.c-product-card__rrp`), so the results have the same RRP discount score as the badges. Only clothing is kept. The scan works in the tab, so leave it open. There's no brand sweep on TK Maxx yet.
 
