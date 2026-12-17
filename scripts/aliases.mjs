@@ -328,6 +328,14 @@ const UNSCORED = {
   Zegna: ['Ermenegildo Zegna', 'Z Zegna'],
 };
 
+/** Zalando's and About You's labels for indexed brands (December 2026). */
+const ZALANDO_ABOUTYOU = {
+  Nike: ['Nike Performance'],
+  'Pier One': ['Pier One by Zalando'],
+  Olymp: ['OLYMP Level Five'],
+  'Blauer USA': ['Blauer.USA'],
+};
+
 export const ALIASES = { ...BASE };
-for (const extra of [MOMOX, UNSCORED])
+for (const extra of [MOMOX, UNSCORED, ZALANDO_ABOUTYOU])
   for (const [name, list] of Object.entries(extra)) ALIASES[name] = [...new Set([...(ALIASES[name] ?? []), ...list])];

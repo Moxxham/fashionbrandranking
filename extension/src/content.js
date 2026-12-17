@@ -219,6 +219,40 @@
       // 445 Produkten gesehen"), so the scan clicks it and reads each new batch of cards.
       more: { button: '.c-load-more .load-more-btn', count: '.c-load-more .result-count-text', link: 'a.c-product-card', id: /\/p\/(\d+)/, name: '.c-product-card__text--label', photo: 'img.c-product-card__thumbnail' },
     },
+    // Zalando (checked on the live German site, December 2026): class names are generated, so only the structure is
+    // relied on. Each listing is an <article> in a grid <li>; its <header> holds <h3><span>Calvin Klein</span>
+    // <span>3 PACK - Kurze Boxershorts - black</span></h3> and a <section> of prices, each a <p>: the price ("ab
+    // 33,85 €"), then any reference price with its label, struck through, and a percentage. "Regulärer Preis" /
+    // "Regular price" is the regular price, used as the RRP. "Medianpreis" (the median price of the last month) and
+    // the 30-day low are neither an RRP nor what you pay, so they are ignored, and a card showing only those has no
+    // discount (not "full price"). A lone price is full price.
+    {
+      id: 'zalando',
+      name: 'Zalando',
+      host: /(^|\.)zalando\.[a-z.]+$/,
+      label: 'article header h3 > span:first-child',
+      card: 'article',
+      title: null,
+      item: 'li:has(article header h3)',
+      fullPrice: true,
+      deal: 'rrp',
+    },
+    // About You (checked on the live German site, December 2026): each listing is <li data-testid="productTileTracker-…">
+    // with the brand in [data-testid="brandName"], the name in "productName", the price in "finalPrice" and, on sale,
+    // the earlier price in "originalPrice" ("Originally: € 59.99" / "Ursprünglich"), used as the RRP. The unlabelled
+    // "last lowest price" beside it is the 30-day low and isn't read. A lone price is full price.
+    {
+      id: 'aboutyou',
+      name: 'About You',
+      host: /(^|\.)aboutyou\.[a-z.]+$/,
+      label: '[data-testid="brandName"]',
+      card: 'li[data-testid^="productTileTracker"]',
+      title: null,
+      item: 'li[data-testid^="productTileTracker"]',
+      fullPrice: true,
+      deal: 'rrp',
+      prices: { now: '[data-testid="finalPrice"]', rrp: '[data-testid="originalPrice"]' },
+    },
     {
       id: 'ebay',
       name: 'eBay',
@@ -374,7 +408,7 @@
   const PRICE_RE = /^[^\d]{0,5}\d[\d.,\s]*[^\d]{0,5}$/;
   const CURRENCY_RE = /[£$€¥]|\b(?:usd|gbp|eur|chf|sek|dkk|nok|pln|zł|kr|kč|ft|lei)\b/i;
   // words a price may carry in the same element ("NOW £ 46", "RRP £298", "£ 298 (-84%)"), stripped before reading it
-  const PRICE_WORDS = /^(?:now|sale price|sale|our price|price|rrp|was|reference price|ref\.? price|original price|retail price|list price|regular price|uvp|statt)\s*:?\s*/i;
+  const PRICE_WORDS = /^(?:now|sale price|sale|our price|price|rrp|was|reference price|ref\.? price|original price|originally|ursprünglich|retail price|list price|regular price|regulärer preis|uvp|statt|ab|from)\s*:?\s*/i;
   const PRICE_PCT = /\s*\(?\s*[-−–]\s*\d{1,2}\s*%\s*\)?\s*$/;
   const cleanPrice = (t) => t.trim().replace(PRICE_WORDS, '').replace(PRICE_PCT, '');
   const looksLikePrice = (t) => PRICE_RE.test(t) && CURRENCY_RE.test(t);
@@ -383,11 +417,15 @@
   // in English, Italian, French, German, Spanish and Dutch
   const RRP_LABEL =
     /\b(?:rrp|was|reference price|ref\.? price|original price|retail price|list price|regular price|compare at|uvp|statt|prezzo retail|prezzo di listino|prezzo originale|prezzo consigliato|prix de vente conseill[ée]|prix d'origine|prix initial|prix retail|ursprünglich|unverbindliche preisempfehlung|precio original|precio de venta recomendado|pvpr|adviesprijs|oorspronkelijke prijs)\b/i;
-  // the EU's "lowest price in the last 30 days": shown beside sale prices, but neither the RRP nor what you pay
-  const LOW30_LABEL = /lowest price|30[- ]?(?:day|gg|giorni|jours|tage|días|dagen)|prezzo più basso|prix le plus bas|niedrigste[rn]? preis|precio más bajo|laagste prijs/i;
+  // the EU's "lowest price in the last 30 days", and Zalando's "median price" of the last month: shown beside sale
+  // prices, but neither the RRP nor what you pay
+  const LOW30_LABEL = /lowest price|30[- ]?(?:day|gg|giorni|jours|tage|días|dagen)|prezzo più basso|prix le plus bas|niedrigste[rn]? preis|precio más bajo|laagste prijs|median|mittelpreis|prix médian|prezzo mediano|precio medio/i;
   const low30 = (el) => {
     for (let n = el, d = 0; n && d < 3; n = n.parentElement, d++) {
       if (n.matches?.('[data-ta="minimum-price"]')) return true;
+      // the label belongs to this price only within a block holding no other price (Zalando: <p>Medianpreis: 44,95 €
+      // -25%</p> beside <p>ab 33,85 €</p>, whose shared parent holds both)
+      if (d > 0 && (n.textContent.match(PRICE_COUNT) || []).length > 1) return false;
       if (d > 0 && n.textContent.length <= 60 && LOW30_LABEL.test(n.textContent)) return true;
     }
     return false;
@@ -452,9 +490,10 @@
         .map(([el, was]) => ({ el, value: parseAmount(cleanPrice(el.textContent)), was }))
         .filter((p) => p.value > 0);
     }
+    // a 30-day low or median price is kept as a reference (ref), which is neither the RRP nor the price
     return [...node.querySelectorAll('span, div, p, s, del, strong, b, ins, mark, em')]
-      .filter((el) => isLeaf(el) && el.textContent.trim().length <= 32 && looksLikePrice(cleanPrice(el.textContent)) && !low30(el))
-      .map((el) => ({ el, value: parseAmount(cleanPrice(el.textContent)), was: struck(el) || labelledRrp(el) }))
+      .filter((el) => isLeaf(el) && el.textContent.trim().length <= 32 && looksLikePrice(cleanPrice(el.textContent)))
+      .map((el) => (low30(el) ? { el, value: parseAmount(cleanPrice(el.textContent)), was: false, ref: true } : { el, value: parseAmount(cleanPrice(el.textContent)), was: struck(el) || labelledRrp(el) }))
       .filter((p) => p.value > 0);
   }
 
@@ -464,11 +503,12 @@
       const prices = pricesIn(node);
       if (!prices.length) continue;
       const was = prices.filter((p) => p.was).map((p) => p.value);
-      const now = prices.filter((p) => !p.was).map((p) => p.value);
+      const now = prices.filter((p) => !p.was && !p.ref).map((p) => p.value);
       if (!now.length) return null;
       // one price and nothing struck through: full price on a retailer, unknown anywhere else
-      // (two different unstruck prices could be a sale we failed to read, so they stay unknown)
-      if (!was.length) return site.fullPrice && new Set(now).size === 1 ? 0 : null;
+      // (two different unstruck prices could be a sale we failed to read, so they stay unknown; so does a price
+      // shown against only a 30-day low or median price: reduced, but from no RRP)
+      if (!was.length) return site.fullPrice && new Set(now).size === 1 && !prices.some((p) => p.ref) ? 0 : null;
       const rrp = Math.max(...was);
       const cur = Math.min(...now);
       if (!(cur < rrp)) return null;

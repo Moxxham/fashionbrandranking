@@ -402,4 +402,14 @@ export default [
   b('Entire Studios', 'ZZ', 'streetwear', 'premium', 'Oversized puffers and basics', 'Label of oversized basics and puffer jackets.'),
   b('North Bend', 'ZZ', 'technical', 'mainstream', 'Outdoor clothing', 'Outdoor-clothing brand.'),
   b('Silver Creek', 'ZZ', 'contemporary', 'mainstream', 'Casual menswear', 'Casual menswear label.'),
+
+  // Seen on Zalando and About You's men's clothing pages when those sites were added (17 December 2026)
+  b('SNOCKS', 'DE', 'essentials', 'mainstream', 'Multipack underwear and socks', 'German online basics brand.'),
+  b('A-dam', 'NL', 'essentials', 'accessible', 'Organic-cotton underwear', 'Amsterdam underwear brand.'),
+  b('Mr Marvis', 'NL', 'contemporary', 'accessible', 'Shorts and chinos', 'Dutch online menswear brand.'),
+  b('Wotega', 'DE', 'contemporary', 'mainstream', 'Jeans and casualwear', 'Menswear label sold by About You.'),
+  b('Yazubi', 'DE', 'essentials', 'mainstream', 'Hoodies and basics', 'German online menswear brand.'),
+  b('Felix Hardy', 'DE', 'streetwear', 'mainstream', 'Casual streetwear', 'German online menswear brand.'),
+  b('Dan Fox Apparel', 'DE', 'contemporary', 'mainstream', 'Casual menswear', 'Menswear label sold by About You.'),
+  b('Alessandro Salvarini', 'DE', 'contemporary', 'mainstream', 'Casual menswear', 'German online menswear label with an Italian name.'),
 ];

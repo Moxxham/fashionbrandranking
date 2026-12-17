@@ -25,6 +25,9 @@ const version = JSON.parse(readFileSync('package.json', 'utf8')).version;
 
 // Sites the content script runs on. Match patterns can't wildcard a TLD, so country sites are listed.
 const VINTED = ['co.uk', 'com', 'fr', 'de', 'it', 'es', 'nl', 'be', 'at', 'ie', 'pl', 'pt', 'lu', 'lt', 'cz', 'sk', 'se', 'dk', 'fi', 'hu', 'ro', 'hr', 'gr'];
+// Zalando and About You country sites (zalando-lounge.de is a different site, behind a login)
+const ZALANDO = ['de', 'at', 'ch', 'co.uk', 'fr', 'it', 'es', 'nl', 'be', 'pl', 'se', 'dk', 'fi', 'no', 'ie', 'cz', 'sk', 'lu'];
+const ABOUTYOU = ['de', 'at', 'ch', 'nl', 'be', 'pl', 'cz', 'sk', 'hu', 'ro', 'se', 'dk', 'fi', 'no', 'ie', 'es', 'it', 'fr', 'pt', 'gr', 'lt', 'lv', 'ee', 'si', 'hr', 'bg'];
 const EBAY = ['com', 'co.uk', 'de', 'fr', 'it', 'es', 'ca', 'com.au', 'ie', 'at', 'ch', 'nl', 'be'];
 const MATCHES = [
   '*://*.yoox.com/*',
@@ -37,6 +40,8 @@ const MATCHES = [
   '*://*.tkmaxx.de/*',
   ...VINTED.map((t) => `*://*.vinted.${t}/*`),
   ...EBAY.map((t) => `*://*.ebay.${t}/*`),
+  ...ZALANDO.map((t) => `*://*.zalando.${t}/*`),
+  ...ABOUTYOU.map((t) => `*://*.aboutyou.${t}/*`),
 ];
 
 /* ---------- icons: the three-bar mark, drawn as PNG without dependencies ---------- */
@@ -92,7 +97,7 @@ function manifest(target) {
     manifest_version: 3,
     name: 'Menswear Index',
     version,
-    description: 'Shows Menswear Index scores, tiers and buy-at verdicts next to brand names on Yoox, Farfetch, SSENSE, Grailed, Vinted, eBay, Momox Fashion, END. and TK Maxx.',
+    description: 'Shows Menswear Index scores, tiers and buy-at verdicts next to brand names on Yoox, Farfetch, SSENSE, Grailed, Vinted, eBay, Momox Fashion, END., TK Maxx, Zalando and About You.',
     icons,
     action: { default_title: 'Menswear Index', default_popup: 'popup.html', default_icon: icons },
     permissions: ['storage', 'unlimitedStorage', 'alarms'],
