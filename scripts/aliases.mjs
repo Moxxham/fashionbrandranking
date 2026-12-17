@@ -328,9 +328,12 @@ const UNSCORED = {
   Zegna: ['Ermenegildo Zegna', 'Z Zegna'],
 };
 
-/** Zalando's and About You's labels for indexed brands (December 2026). */
+/** Zalando's, Lounge by Zalando's and About You's labels for indexed brands (December 2026). */
 const ZALANDO_ABOUTYOU = {
   Nike: ['Nike Performance'],
+  Adidas: ['adidas Performance'],
+  Scott: ['SCOTT Sports'],
+  Superdry: ['Superdry & Co'],
   'Pier One': ['Pier One by Zalando'],
   Olymp: ['OLYMP Level Five'],
   'Blauer USA': ['Blauer.USA'],

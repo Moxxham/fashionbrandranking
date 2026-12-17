@@ -25,8 +25,10 @@ const version = JSON.parse(readFileSync('package.json', 'utf8')).version;
 
 // Sites the content script runs on. Match patterns can't wildcard a TLD, so country sites are listed.
 const VINTED = ['co.uk', 'com', 'fr', 'de', 'it', 'es', 'nl', 'be', 'at', 'ie', 'pl', 'pt', 'lu', 'lt', 'cz', 'sk', 'se', 'dk', 'fi', 'hu', 'ro', 'hr', 'gr'];
-// Zalando and About You country sites (zalando-lounge.de is a different site, behind a login)
+// Zalando and About You country sites, and Lounge by Zalando's (zalando-lounge.de, a members' club; its countries are
+// the ones its page config lists locales for)
 const ZALANDO = ['de', 'at', 'ch', 'co.uk', 'fr', 'it', 'es', 'nl', 'be', 'pl', 'se', 'dk', 'fi', 'no', 'ie', 'cz', 'sk', 'lu'];
+const LOUNGE = ['de', 'at', 'ch', 'co.uk', 'fr', 'it', 'es', 'nl', 'be', 'pl', 'se', 'dk', 'fi', 'no', 'cz', 'sk', 'lu', 'pt', 'ro', 'hu', 'hr', 'si', 'ee', 'lv', 'lt'];
 const ABOUTYOU = ['de', 'at', 'ch', 'nl', 'be', 'pl', 'cz', 'sk', 'hu', 'ro', 'se', 'dk', 'fi', 'no', 'ie', 'es', 'it', 'fr', 'pt', 'gr', 'lt', 'lv', 'ee', 'si', 'hr', 'bg'];
 const EBAY = ['com', 'co.uk', 'de', 'fr', 'it', 'es', 'ca', 'com.au', 'ie', 'at', 'ch', 'nl', 'be'];
 const MATCHES = [
@@ -42,6 +44,7 @@ const MATCHES = [
   ...VINTED.map((t) => `*://*.vinted.${t}/*`),
   ...EBAY.map((t) => `*://*.ebay.${t}/*`),
   ...ZALANDO.map((t) => `*://*.zalando.${t}/*`),
+  ...LOUNGE.map((t) => `*://*.zalando-lounge.${t}/*`),
   ...ABOUTYOU.map((t) => `*://*.aboutyou.${t}/*`),
 ];
 

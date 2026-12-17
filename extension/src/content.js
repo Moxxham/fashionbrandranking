@@ -263,6 +263,36 @@
         photo: 'img',
       },
     },
+    // Lounge by Zalando (members only; read from a saved logged-in page, zalando-lounge.de/articles/categories/…,
+    // 17 December 2026): each listing is <li id="article-IC142F0M7-K11-0"> holding a [data-testid="lux-article-card"].
+    // Its link holds the brand, followed by a screen-reader-only span with the model, type and colour
+    // (<span>Icepeak<span class="sr-only">- BYHALIA - Softshelljacke - dunkelblau</span></span>), which is left out
+    // when the brand is read. Prices: "UVP <span class="line-through">99,99 €</span>", used as the RRP, then the
+    // bold reduced price <span class="text-function-100">57,90 €</span>; footnote marks sit in <sup>s outside both.
+    {
+      id: 'lounge',
+      name: 'Lounge by Zalando',
+      host: /(^|\.)zalando-lounge\.[a-z.]+$/,
+      label: '[data-testid="article-card-content"] > a > span:first-child',
+      card: '[data-testid="lux-article-card"]',
+      title: null,
+      item: 'li[id^="article-"]',
+      fullPrice: true,
+      deal: 'rrp',
+      prices: { now: 'div.font-bold > span.text-function-100', rrp: 'span.line-through' },
+      heading: '[data-testid="campaign-header"] h3, [data-testid="breadcrumbs-wrapper"] [data-testid="last-item"]',
+      // "Scan several pages": no page bar or button; 60 more listings load when the end of the grid is reached, so
+      // the scan scrolls the last listing into view, then to the bottom of the page. The total is "628 Artikel".
+      more: {
+        trigger: 'li[id^="article-"]:last-of-type',
+        bottom: true,
+        total: '[data-testid="tags-wrapper"] [role="status"], #sub-header-mobile',
+        link: 'li[id^="article-"] a[href*="/articles/"]',
+        id: /\/articles\/([A-Z0-9]+-[A-Z0-9]+)/i,
+        name: 'a[href*="/articles/"] .sr-only',
+        photo: 'img',
+      },
+    },
     // Slam Jam (checked on the live site, slamjam.com/en-de/, 17 December 2026): a Shopify shop. Each listing is
     // <li class="product-grid__item"> with the brand in <p class="vendor">. Its <div class="price"> gets the class
     // price--on-sale when reduced: then the price is .price__sale .price-item--sale ("€299,00 EUR (35%)") and the
@@ -1210,6 +1240,8 @@
       q.get('search_text') ||
       q.get('textsearch') ||
       (CARD_SCAN && q.get('q')) ||
+      // Lounge: every tab has the same title, so the page's heading and breadcrumb ("Herren · Bekleidung - Jacken & Mäntel")
+      (site.heading && [...new Set([...document.querySelectorAll(site.heading)].map((el) => el.textContent.replace(/\s+/g, ' ').trim()).filter(Boolean))].join(' · ')) ||
       document.title
         .replace(/\s*[|–-]\s*(Vinted|YOOX|momox fashion|TK ?Maxx|ABOUT YOU).*$/i, '')
         .replace(/^TK ?Maxx(\.com)?\s*[:|–-]\s*/i, '')
@@ -2013,6 +2045,16 @@
 
   /* --- "show more" grids (TK Maxx): click the button, read the cards it adds --- */
 
+  // The text a reader sees, without screen-reader-only spans (Lounge's brand link:
+  // <span>Icepeak<span class="sr-only">- BYHALIA - Softshelljacke - dunkelblau</span></span> reads "Icepeak").
+  const HIDDEN_TEXT = '.sr-only, .visually-hidden';
+  function visibleText(el) {
+    if (!el) return '';
+    let t = el.textContent;
+    for (const h of el.querySelectorAll(HIDDEN_TEXT)) t = t.replace(h.textContent, ' ');
+    return t.replace(/\s+/g, ' ').trim();
+  }
+
   // A card's photo loads as it scrolls into view: until then its src can be empty, a data: placeholder or a
   // blank image, with the real address waiting in data-src / srcset.
   const realSrc = (s) => (s && !/^data:|placeholder|blank|spacer|lazy/i.test(s) ? s : '');
@@ -2047,6 +2089,7 @@
   function harvestMore(a, id) {
     const card = (site.card && a.closest(site.card)) || a; // About You: the link wraps only the photo
     const text = (sel) => card.querySelector(sel)?.textContent.replace(/\s+/g, ' ').trim() || '';
+    const name = text(site.more.name).replace(/^[-–]\s*/, ''); // Lounge: "- BYHALIA - Softshelljacke - dunkelblau"
     const amount = (sel) => {
       const el = card.querySelector(sel);
       return el ? parseAmount(cleanPrice((el.querySelector('span') || el).textContent)) : NaN; // "UVP <span>1.200,00 €</span>"
@@ -2059,8 +2102,8 @@
       id,
       retail: true,
       url: new URL(a.getAttribute('href'), location.href).href,
-      title: text(site.more.name),
-      brandName: text(site.label),
+      title: name,
+      brandName: visibleText(card.querySelector(site.label)),
       hint: '',
       size: '',
       condition: '',
@@ -2089,8 +2132,10 @@
         if (!batch) batch = links.size; // the site's batch size, from the first grid
         // "Du hast 72 von 445 Produkten gesehen" / "You've seen 72 of 445 products": the total
         const of = document.querySelector(site.more.count)?.textContent.match(/(\d[\d.,]*)\s*(?:von|of|sur|di|de)\s*(\d[\d.,]*)/i);
-        if (of) {
-          agg.totalEntries = parseInt(of[2].replace(/[.,]/g, ''), 10) || null;
+        // Lounge: just the total, "628 Artikel"
+        const all = !of && site.more.total && document.querySelector(site.more.total)?.textContent.match(/(\d[\d.,]*)\s*\p{L}/u);
+        if (of || all) {
+          agg.totalEntries = parseInt((of ? of[2] : all[1]).replace(/[.,]/g, ''), 10) || null;
           agg.totalPages = agg.totalEntries && batch ? Math.ceil(agg.totalEntries / batch) : null;
         }
         const fresh = [...links].filter(([id]) => !aggIds.has(id));
@@ -2116,7 +2161,11 @@
             window.scrollBy(0, -Math.round(window.innerHeight * 1.5));
             await sleep(400);
             document.querySelector(site.more.trigger)?.scrollIntoView({ block: 'end' });
-            grew = await waitUntil(() => !aggActive || moreLinks().size > before, 5000);
+            if (site.more.bottom) {
+              await sleep(300);
+              window.scrollTo(0, document.documentElement.scrollHeight); // Lounge loads on reaching the page's end
+            }
+            grew =await waitUntil(() => !aggActive || moreLinks().size > before, 5000);
           }
           if (!grew) break; // the marker stays at the end of the listings: nothing more to load
         } else {
@@ -2398,11 +2447,12 @@
     const sel = [site.label, GENERIC_LABEL].filter(Boolean).join(',');
     for (const el of root.querySelectorAll(sel)) {
       if (el.hasAttribute(DONE) || el.closest('.mi-badge-host') || el.childElementCount > 2) continue;
-      const text = el.textContent.trim();
+      const text = visibleText(el);
       if (!text || text.length > 60) continue;
       const brand = lookup(text, { allowCommon: true });
       if (brand) inject(el, brand);
-      else if (el.childElementCount === 0 && inListing(el) && !outOfScope(containerOf(el), [text])) noteUnknown(text); // a bare label, not a wrapper holding more text
+      // a bare label (screen-reader text aside), not a wrapper holding more text
+      else if ([...el.children].every((c) => c.matches(HIDDEN_TEXT)) && inListing(el) && !outOfScope(containerOf(el), [text])) noteUnknown(text);
     }
   }
 

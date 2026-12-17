@@ -14,6 +14,7 @@ const SITES = [
   ['end', 'END.'],
   ['tkmaxx', 'TK Maxx'],
   ['zalando', 'Zalando'],
+  ['lounge', 'Lounge by Zalando'],
   ['aboutyou', 'About You'],
   ['slamjam', 'Slam Jam'],
 ];
@@ -89,7 +90,7 @@ async function renderPage(page) {
     $('page-count').textContent = '';
     empty.hidden = false;
     empty.textContent = 'Open a listings page on a supported site.';
-    empty.title = 'Vinted, Yoox, SSENSE, Farfetch, Grailed, eBay, Momox Fashion, END., TK Maxx, Zalando, About You or Slam Jam. Reload the page if it was already open.';
+    empty.title = 'Vinted, Yoox, SSENSE, Farfetch, Grailed, eBay, Momox Fashion, END., TK Maxx, Zalando, Lounge by Zalando, About You or Slam Jam. Reload the page if it was already open.';
     return;
   }
   const n = page.brands.length;
@@ -195,7 +196,7 @@ async function sendFilter() {
   }
 }
 
-/* ---------- scan several pages (Vinted, Yoox, Momox Fashion, TK Maxx, About You) ---------- */
+/* ---------- scan several pages (Vinted, Yoox, Momox Fashion, TK Maxx, About You, Lounge) ---------- */
 const AGG_KEY = 'mi-agg';
 let pageState = null;
 let lastAgg = null; // a summary of the latest scan, without its listings
@@ -232,7 +233,7 @@ function renderAgg() {
     lastAgg.method === 'api' || lastAgg.method === 'feed' || lastAgg.method === 'fetch'
       ? 'reading in the background'
       : lastAgg.method === 'more'
-        ? (pageState?.site === 'About You' ? 'scrolling the grid for the next listings' : 'clicking “show more” for the next listings')
+        ? (pageState?.site === 'About You' || pageState?.site === 'Lounge by Zalando' ? 'scrolling the grid for the next listings' : 'clicking “show more” for the next listings')
         : lastAgg.method === 'pages'
         ? lastAgg.retail
           ? 'clicking the next-page arrow'

@@ -275,7 +275,7 @@ const dealWord = (retail = retailScan()) => (retail ? 'Discount score' : 'Price 
 function renderRun() {
   const box = $('run');
   if (!agg) {
-    box.replaceChildren(h('div', { class: 'q' }, 'No scan yet'), h('div', { class: 's' }, 'Open a Vinted search, or a Yoox, Momox Fashion, TK Maxx or About You listings page, open the Menswear Index popup, and choose Scan.'));
+    box.replaceChildren(h('div', { class: 'q' }, 'No scan yet'), h('div', { class: 's' }, 'Open a Vinted search, or a Yoox, Momox Fashion, TK Maxx, About You or Lounge by Zalando listings page, open the Menswear Index popup, and choose Scan.'));
     $('stop').hidden = true;
     return;
   }
