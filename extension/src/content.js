@@ -1845,12 +1845,19 @@
     if (!data) throw new Error('the page held no listings data');
     return data;
   }
-  /** Yoox: a results page's address, at page N, filtered to designers (ids) if given. */
-  function yooxUrl(page, ids) {
+  /**
+   * Yoox: a results page's address, at page N, filtered to designers if given. The filter is brand[0]=…&brand[1]=…
+   * with the designer list's own labels ("FAY-175 > FAY-175"), which Yoox reads as "any of" in both forms of its
+   * address. The shorter d=175,221 is ignored once the page has loaded (dept[0]=clothingmen&area=men), so not used.
+   */
+  function yooxUrl(page, designers) {
     const u = new URL(location.href);
     u.hash = '';
     u.searchParams.set('page', String(page));
-    if (ids) u.searchParams.set('d', ids.join(','));
+    if (designers) {
+      for (const k of [...u.searchParams.keys()]) if (k === 'd' || /^brand\[\d*\]$/.test(k)) u.searchParams.delete(k);
+      designers.forEach((v, i) => u.searchParams.set(`brand[${i}]`, v));
+    }
     return u.href;
   }
   /** Yoox: this page's data, fetched afresh (the page's own copy is stale after in-page filtering), if it matches the grid. */
@@ -1901,9 +1908,9 @@
   const yooxBrands = (data) =>
     Object.entries(data.facets?.['model.brand'] || {})
       .filter(([k]) => k.includes(' > ')) // every designer appears as "house > line"; a house alone repeats its lines
-      .map(([k, count]) => ({ ...yooxDesigner(k), count }))
+      .map(([k, count]) => ({ ...yooxDesigner(k), key: k, count }))
       .filter((o) => o.id)
-      .map((o) => ({ name: o.name, value: o.id, count: o.count }));
+      .map((o) => ({ name: o.name, value: o.key, count: o.count }));
 
   async function runYooxFetch(first) {
     agg.method = 'fetch';
@@ -1912,6 +1919,8 @@
         let page = group ? 1 : agg.startPage;
         for (let n = 0; aggActive; n++) {
           const data = n === 0 && !group ? first : await politely(() => yooxPage(yooxUrl(page, group)));
+          // a filter Yoox didn't apply would return every designer: stop rather than scan the whole catalogue
+          if (group && data.hits.some((h) => !group.includes(h.model?.brand?.at(-1)))) throw new Error('Yoox didn’t apply the brand filter');
           if (!group && agg.totalPages == null) {
             agg.totalPages = data.nbPages ?? null;
             agg.totalEntries = data.nbHits ?? null;
@@ -1934,6 +1943,36 @@
 
   /* --- "show more" grids (TK Maxx): click the button, read the cards it adds --- */
 
+  // A card's photo loads as it scrolls into view: until then its src can be empty, a data: placeholder or a
+  // blank image, with the real address waiting in data-src / srcset.
+  const realSrc = (s) => (s && !/^data:|placeholder|blank|spacer|lazy/i.test(s) ? s : '');
+  const firstOfSet = (s) => (s || '').split(',')[0].trim().split(/\s+/)[0];
+  function cardPhoto(a) {
+    const img = a.querySelector(site.more.photo) || a.querySelector('img');
+    if (!img) return '';
+    const src =
+      realSrc(img.currentSrc) ||
+      realSrc(img.getAttribute('src')) ||
+      realSrc(img.getAttribute('data-src')) ||
+      realSrc(firstOfSet(img.getAttribute('srcset'))) ||
+      realSrc(firstOfSet(img.getAttribute('data-srcset'))) ||
+      realSrc(firstOfSet(img.closest('picture')?.querySelector('source')?.getAttribute('srcset')));
+    return src ? new URL(src, location.href).href : '';
+  }
+  /** Scrolls new cards into view a row at a time so their photos load, then waits briefly for them. */
+  async function revealCards(links) {
+    let lastTop = null;
+    for (const a of links) {
+      if (!aggActive) return;
+      const top = Math.round(a.getBoundingClientRect().top + window.scrollY);
+      if (top === lastTop) continue; // same row
+      lastTop = top;
+      a.scrollIntoView({ block: 'center' });
+      await sleep(120);
+    }
+    await waitUntil(() => !aggActive || links.every((a) => cardPhoto(a)), 3000);
+  }
+
   /** One TK Maxx listing as data: brand, name, price and UVP (its RRP), photo. */
   function harvestMore(a, id) {
     const text = (sel) => a.querySelector(sel)?.textContent.replace(/\s+/g, ' ').trim() || '';
@@ -1944,8 +1983,7 @@
     const price = amount(site.prices.now);
     const uvp = amount(site.prices.rrp);
     const rrp = uvp > price ? uvp : null;
-    const img = a.querySelector(site.more.photo);
-    const src = img?.currentSrc || img?.getAttribute('src') || '';
+    const src = cardPhoto(a);
     return {
       id,
       retail: true,
@@ -1985,6 +2023,8 @@
           agg.totalPages = agg.totalEntries && batch ? Math.ceil(agg.totalEntries / batch) : null;
         }
         const fresh = [...links].filter(([id]) => !aggIds.has(id));
+        await revealCards(fresh.map(([, a]) => a)); // photos load only once a card has been on screen
+        if (!aggActive) break;
         ingest(
           fresh.map(([id, a]) => harvestMore(a, id)),
           agg.pagesDone + 1,
